@@ -6,6 +6,12 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #181 (Ancien script de déploiement retiré)
+
+### Removed
+- `deploy.sh`, qui affichait les identifiants FTP dans sa trace et désactivait SSL : les déploiements passent par GitHub Actions.
+- L'image Docker de production inutilisée (`Dockerfile.prod`, `docker-compose.prod.yml`, `nginx.conf`) et les clés `FTP_*` de `.env.example`.
+
 ## [2026-11-29] — PR #179 (Construire sans secret, envoyer sans paquet)
 
 ### Security
