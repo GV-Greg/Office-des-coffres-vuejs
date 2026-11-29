@@ -6,6 +6,12 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #178 (Déploiement chiffré)
+
+### Security
+- Le déploiement envoyait le mot de passe FTP en clair : FTPS explicite (chiffré ; le certificat n'est pas encore vérifié).
+- Toutes les actions des workflows sont désignées par leur commit, et le jeton GitHub est limité à la lecture.
+
 ## [2026-11-28] — PR #177 (Le Livre des naissances)
 
 ### Added
