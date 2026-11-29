@@ -1,7 +1,7 @@
 // Garde-fous des workflows : aucune action désignée par une étiquette déplaçable, un jeton GitHub en
 // lecture seule, et jamais d'envoi FTP en clair vers la production.
 import { describe, it, expect } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const dir = resolve(__dirname, '../../.github/workflows')
@@ -68,5 +68,12 @@ describe('suivi des actions épinglées', () => {
     expect(config).toMatch(/package-ecosystem: "github-actions"\n\s+directory: "\/"\n\s+schedule:\n\s+interval: "monthly"/)
     expect(config.match(/^\s+patterns:$/gm)).toHaveLength(1)
     expect(config).toMatch(/ignore:\n(\s+#.*\n)*\s+- dependency-name: "SamKirkland\/FTP-Deploy-Action"/)
+  })
+})
+
+describe('un seul chemin d\'envoi', () => {
+  // L'ancien script affichait le mot de passe FTP et désactivait SSL.
+  it('deploy.yml : aucun script de déploiement à la main', () => {
+    expect(existsSync(resolve(__dirname, '../../deploy.sh'))).toBe(false)
   })
 })
