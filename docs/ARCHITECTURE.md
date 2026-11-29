@@ -149,6 +149,7 @@ Namespaces : `Cookies`, `Common`, `Profil`, `Validation`, `Welcome`, `Home`, `No
 - **`goBackOrWelcome.js`** — retour sûr (welcome si pas d'historique).
 - **`.htaccess`** — SPA fallback (exclut `/assets/`, `/.well-known/`, `/api/`), cache immutable assets, `no-cache` index.html. **Origine canonique** : www et http → `https://officedescoffres.creacube.be`. Gardes-fous + sonde prod dans `deploy.yml`.
 - **`public/images/email/logo-horizontal.png`** — logo emails backend, PNG 480 px, ne pas renommer.
+- **Déploiement** : `deploy.yml`, en **FTPS** (`protocol: ftps`, `security: loose` : chiffré, certificat non vérifié). L'action n'envoie que ce qui change (fichier d'état `.ftp-deploy-sync-state.json`, à ne pas supprimer) et **supprime** les fichiers qu'elle avait envoyés et que `dist/` ne contient plus. Actions désignées par commit, jeton `contents: read` — gardé par `workflow-security.unit.test.js`. Voir `DECISIONS.md`.
 - **`scripts/`** — `vite-bundle-budget.mjs` (budget taille), `docs-sync-check.sh` (CI), `whatsNewAnnounce.mjs` (Discord).
 
 ## Tests (`frontend/tests/`)

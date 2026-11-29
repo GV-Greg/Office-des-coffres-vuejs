@@ -4,6 +4,19 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Déploiement en FTPS, actions désignées par commit (29/11/2026)
+
+**Contexte** — Le déploiement envoyait le mot de passe FTP de production en clair.
+
+**Décision** — FTPS explicite avec le même compte limité (`protocol: ftps`, `security: loose` :
+chiffré, certificat non vérifié pour l'instant), actions désignées par leur commit, jeton des
+workflows en lecture seule. Le SFTP est écarté (il aurait exigé de confier à GitHub un jeton cPanel
+à portée totale). Contexte complet, conséquences et suite prévue : `docs/DECISIONS.md` du backend,
+même titre de date.
+
+**Conséquences** — Une montée de version d'une action est un geste volontaire (nouveau commit à
+reporter, avec la version en commentaire).
+
 ## Une seule catégorie de cookie "comfort" plutôt que fonctionnel/essentiel séparés
 
 **Contexte** — Le modèle initial distinguait "fonctionnel" (connexion persistante) des

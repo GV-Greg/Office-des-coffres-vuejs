@@ -1,0 +1,33 @@
+// Garde-fous des workflows : aucune action désignée par une étiquette déplaçable, un jeton GitHub en
+// lecture seule, et jamais d'envoi FTP en clair vers la production.
+import { describe, it, expect } from 'vitest'
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const dir = resolve(__dirname, '../../.github/workflows')
+const files = readdirSync(dir).filter((name) => name.endsWith('.yml'))
+const read = (name) => readFileSync(resolve(dir, name), 'utf-8').replace(/\r\n/g, '\n')
+
+describe('workflows', () => {
+  it('sont lus', () => {
+    expect(files).toEqual(expect.arrayContaining(['announce.yml', 'deploy.yml', 'tests.yml']))
+  })
+
+  it.each(files)('%s : chaque action est désignée par son commit complet, version en commentaire', (name) => {
+    const uses = [...read(name).matchAll(/^\s*(?:- )?uses:\s*(.+?)\s*$/gm)].map((match) => match[1])
+    const loose = uses.filter((value) => !value.startsWith('./') && !/^[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v?\d+\.\d+\.\d+$/.test(value))
+    expect(loose).toEqual([])
+  })
+
+  it.each(files)('%s : le jeton GitHub est en lecture seule', (name) => {
+    const content = read(name)
+    expect(content).toContain('\npermissions:\n  contents: read\n')
+    expect(content.match(/permissions:/g)).toHaveLength(1)
+  })
+
+  it('l\'envoi du déploiement exige le chiffrement', () => {
+    const deploy = read('deploy.yml')
+    expect(deploy.match(/uses: SamKirkland\/FTP-Deploy-Action@/g)).toHaveLength(1)
+    expect(deploy).toMatch(/^\s+protocol: ftps$/m)
+  })
+})

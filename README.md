@@ -37,7 +37,9 @@ Voir `docs/ARCHITECTURE.md` (source unique — vues, stores, composants, i18n, t
 
 Déploiement automatique via **GitHub Actions** sur push `main` :
 1. Build Vite (`npm run build`) — variable `VITE_API_ENDPOINT_PROD` injectée depuis les secrets GitHub
-2. Transfert FTP du dossier `dist/` vers `officedescoffres.creacube.be` (O2Switch, dossier `/front/`)
+2. Transfert **FTPS** (chiffré, certificat non vérifié) du dossier `dist/` vers `officedescoffres.creacube.be`
+   (O2Switch, dossier `/front/`). Les fichiers envoyés auparavant et absents de la nouvelle construction sont
+   **supprimés** du serveur. Secrets GitHub : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Voir `docs/DECISIONS.md`.
 
 ### Développement local
 
