@@ -31,3 +31,42 @@ describe('workflows', () => {
     expect(deploy).toMatch(/^\s+protocol: ftps$/m)
   })
 })
+
+describe('construction et envoi séparés', () => {
+  const deploy = read('deploy.yml')
+  const jobs = deploy.slice(deploy.indexOf('\njobs:\n'))
+  const build = jobs.slice(jobs.indexOf('\n  build:\n'), jobs.indexOf('\n  deploy:\n'))
+  const send = jobs.slice(jobs.indexOf('\n  deploy:\n'))
+  // Les commandes seules, sans les commentaires qui les décrivent.
+  const code = (text) => text.replace(/^\s*#.*$/gm, '')
+
+  it('la construction ne reçoit que l\'adresse publique de l\'API', () => {
+    expect(build.length).toBeGreaterThan(100)
+    const secrets = [...build.matchAll(/secrets\.(\w+)/g)].map((match) => match[1])
+    expect(secrets).toEqual(['VITE_API_ENDPOINT_PROD'])
+    expect(build).not.toContain('secrets: inherit')
+  })
+
+  it('le job qui détient les secrets n\'installe ni ne construit aucun paquet', () => {
+    expect(send).toContain('needs: build')
+    expect(code(send)).not.toMatch(/\b(npm|npx|yarn|pnpm|composer)\s/)
+  })
+
+  it('le site passe en archive, seul dist/ est extrait, et .htaccess est exigé avant l\'envoi', () => {
+    expect(build).toContain('tar -cf site.tar dist')
+    expect(send).toContain('path: ${{ runner.temp }}/construction')
+    expect(send).toContain('site.tar" dist')
+    expect(send).toContain('dist/.htaccess')
+    expect(send.indexOf('Déballer et contrôler le site')).toBeLessThan(send.indexOf('uses: SamKirkland/FTP-Deploy-Action@'))
+  })
+})
+
+describe('suivi des actions épinglées', () => {
+  const config = readFileSync(resolve(dir, '../dependabot.yml'), 'utf-8').replace(/\r\n/g, '\n')
+
+  it('les propose chaque mois en un seul groupe, sauf l\'action d\'envoi', () => {
+    expect(config).toMatch(/package-ecosystem: "github-actions"\n\s+directory: "\/"\n\s+schedule:\n\s+interval: "monthly"/)
+    expect(config.match(/^\s+patterns:$/gm)).toHaveLength(1)
+    expect(config).toMatch(/ignore:\n(\s+#.*\n)*\s+- dependency-name: "SamKirkland\/FTP-Deploy-Action"/)
+  })
+})
