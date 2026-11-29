@@ -30,6 +30,13 @@ jobs:
       - name: Préparer l'outil et les fichiers témoins
         run: |
           cat > "$RUNNER_TEMP/ftps.sh" <<'EOF'
+          # Comme l'action d'envoi, qui ignore les blancs en début et fin de ses réglages.
+          trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; printf '%s' "${v%"${v##*[![:space:]]}"}"; }
+          if [ -n "${FTP_SERVER:-}" ]; then
+            FTP_SERVER="$(trim "$FTP_SERVER")"
+            FTP_USERNAME="$(trim "$FTP_USERNAME")"
+            FTP_PASSWORD="$(trim "$FTP_PASSWORD")"
+          fi
           ftps() {
             curl --silent --show-error --fail --max-time 120 --ssl-reqd --insecure \
               --user "${FTP_USERNAME}:${FTP_PASSWORD}" "$@"
@@ -39,6 +46,23 @@ jobs:
           mkdir -p ftps-probe-files
           for i in $(seq -w 1 20); do echo "temoin $i - essai ${GITHUB_RUN_ID}" > "ftps-probe-files/temoin-$i.txt"; done
           head -c 5242880 /dev/urandom > ftps-probe-files/gros.bin
+
+      - name: Diagnostiquer la forme des secrets (oui / non seulement)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          yes_no() { if [[ "$1" =~ $2 ]]; then echo oui; else echo non; fi; }
+          edge='^[[:space:]]|[[:space:]]$'
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            echo "$name - blanc en début ou fin : $(yes_no "${!name}" "$edge")"
+          done
+          . "$RUNNER_TEMP/ftps.sh"
+          echo "FTP_SERVER nettoyé - blanc au milieu : $(yes_no "$FTP_SERVER" '[[:space:]]')"
+          echo "FTP_SERVER nettoyé - préfixe « :// » : $(yes_no "$FTP_SERVER" '://')"
+          echo "FTP_SERVER nettoyé - barre oblique : $(yes_no "$FTP_SERVER" '/')"
+          echo "FTP_SERVER nettoyé - uniquement lettres, chiffres, points et tirets : $(yes_no "$FTP_SERVER" '^[A-Za-z0-9.-]+$')"
 
       - name: Vérifier la racine du compte et l'absence du dossier d'essai
         id: absent
