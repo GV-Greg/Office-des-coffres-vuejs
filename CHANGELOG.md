@@ -6,6 +6,12 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-11-29] — PR #179 (Construire sans secret, envoyer sans paquet)
+
+### Security
+- Le déploiement est scindé : la construction du site ne reçoit plus aucun identifiant de production, et le job d'envoi n'installe aucun paquet ; il reçoit le seul site construit et le contrôle avant l'envoi.
+- Dependabot propose chaque mois les mises à jour des actions des workflows (sauf l'action d'envoi).
+
 ## [2026-11-29] — PR #178 (Déploiement chiffré)
 
 ### Security
