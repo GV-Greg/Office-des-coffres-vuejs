@@ -60,3 +60,13 @@ describe('construction et envoi séparés', () => {
     expect(send.indexOf('Déballer et contrôler le site')).toBeLessThan(send.indexOf('uses: SamKirkland/FTP-Deploy-Action@'))
   })
 })
+
+describe('suivi des actions épinglées', () => {
+  const config = readFileSync(resolve(dir, '../dependabot.yml'), 'utf-8').replace(/\r\n/g, '\n')
+
+  it('les propose chaque mois en un seul groupe, sauf l\'action d\'envoi', () => {
+    expect(config).toMatch(/package-ecosystem: "github-actions"\n\s+directory: "\/"\n\s+schedule:\n\s+interval: "monthly"/)
+    expect(config.match(/^\s+patterns:$/gm)).toHaveLength(1)
+    expect(config).toMatch(/ignore:\n(\s+#.*\n)*\s+- dependency-name: "SamKirkland\/FTP-Deploy-Action"/)
+  })
+})

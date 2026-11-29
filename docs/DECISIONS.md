@@ -24,7 +24,8 @@ workflows en lecture seule. Le SFTP est écarté (il aurait exigé de confier à
 même titre de date.
 
 **Conséquences** — Une montée de version d'une action est un geste volontaire (nouveau commit à
-reporter, avec la version en commentaire).
+reporter, avec la version en commentaire). Dependabot les propose chaque mois en une PR groupée,
+sauf l'action d'envoi, gardée dans sa version essayée (`.github/dependabot.yml`).
 
 ## Une seule catégorie de cookie "comfort" plutôt que fonctionnel/essentiel séparés
 
