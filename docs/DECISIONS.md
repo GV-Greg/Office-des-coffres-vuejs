@@ -4,6 +4,15 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Construire sans secret, envoyer sans paquet (29/11/2026)
+
+**Contexte** — Un paquet npm compromis, installé dans le job d'envoi, aurait pu lire les identifiants
+de production.
+
+**Décision** — Deux jobs : `build` (aucun secret sensible) et `deploy` (aucun paquet). Le site passe de
+l'un à l'autre en archive, pour ne perdre aucun fichier caché. Détail : `docs/DECISIONS.md` du
+backend, même titre.
+
 ## Déploiement en FTPS, actions désignées par commit (29/11/2026)
 
 **Contexte** — Le déploiement envoyait le mot de passe FTP de production en clair.

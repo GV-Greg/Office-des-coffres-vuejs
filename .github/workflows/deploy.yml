@@ -18,15 +18,16 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
-  build-and-deploy:
+  # Construction SANS secret sensible : `npm ci` exécute le code de centaines de paquets, qui ne doit
+  # jamais côtoyer les identifiants de production. La seule valeur lue ici, l'adresse de l'API, est
+  # publique (elle finit dans le JavaScript du site).
+  build:
     needs: tests
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0 # historique complet nécessaire pour diffuser whatsNew.json via github.event.before
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -41,6 +42,53 @@ jobs:
         run: npm run build
         env:
           VITE_API_ENDPOINT_PROD: ${{ secrets.VITE_API_ENDPOINT_PROD }}
+
+      # En archive : le transfert entre jobs écarte les fichiers cachés, or dist/ contient .htaccess,
+      # que l'envoi supprimerait alors du serveur.
+      - name: Empaqueter le site
+        run: tar -cf site.tar dist
+
+      - name: Transmettre le résultat au job d'envoi
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  # Envoi, avec les secrets : aucun paquet n'est installé ici.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # historique complet nécessaire pour diffuser whatsNew.json via github.event.before
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      # Reçu à part, hors du dépôt : ce que fabrique le job de construction ne peut rien y écraser.
+      - name: Recevoir le résultat de la construction
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/construction
+
+      # Seul le dossier dist/ est extrait. Un site incomplet n'est jamais envoyé : l'action SUPPRIME du
+      # serveur les fichiers qu'elle ne trouve plus.
+      - name: Déballer et contrôler le site
+        run: |
+          tar -xf "$RUNNER_TEMP/construction/site.tar" dist
+          for file in dist/index.html dist/.htaccess; do
+            [ -f "$file" ] || { echo "::error::$file absent du site construit : rien n'est envoyé."; exit 1; }
+          done
+          [ -n "$(ls -A dist/assets)" ] || { echo "::error::dist/assets est vide : rien n'est envoyé."; exit 1; }
+          [ -z "$(find dist -type l)" ] || { echo "::error::Lien symbolique dans le site construit : rien n'est envoyé."; exit 1; }
 
       - name: Deploy to O2Switch
         uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
