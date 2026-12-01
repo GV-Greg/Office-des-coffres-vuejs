@@ -34,6 +34,7 @@
     "LoadingRoom": "Vous entrez dans la salle…",
     "LoadingOffice": "Vous entrez dans l'Office…",
     "LoadingApi": "Le greffe traite votre demande…",
+    "PageLoadFailed": "La porte de cette salle est restée close. Vérifiez votre connexion, puis rechargez la page.",
     "Theme": {
       "Title": "Thème",
       "Light": "Mode clair",

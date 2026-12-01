@@ -8,6 +8,7 @@ import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { setBypass } from '@/use/useMaintenance'
+import { recoverFromChunkFailure } from '@/modules/chunkReload'
 
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   const authStore = useAuthStore()
@@ -449,8 +450,9 @@ router.afterEach(() => {
   stopNavigationLoading()
 })
 
-router.onError(() => {
+router.onError((error, to, from) => {
   stopNavigationLoading()
+  recoverFromChunkFailure(router, error, to, from)
 })
 
 export default router

@@ -34,6 +34,7 @@
     "LoadingRoom": "You step into the room…",
     "LoadingOffice": "You step into the Office…",
     "LoadingApi": "The clerk is handling your request…",
+    "PageLoadFailed": "The door to this room stayed shut. Check your connection, then reload the page.",
     "Theme": {
       "Title": "Theme",
       "Light": "Light mode",
