@@ -10,6 +10,14 @@ on:
 permissions:
   contents: read
 
+# Un seul envoi à la fois, dans l'ordre d'arrivée, sans jamais en annuler un en cours ni un en attente
+# (`queue: max`, jusqu'à 100) : par défaut, GitHub ne garde qu'un passage en attente et le remplace par
+# le suivant. Le groupe est propre à ce dépôt ; l'envoi du backend est dans un autre dossier du serveur
+# (/back/), avec son propre fichier d'état : les deux peuvent partir en même temps.
+concurrency:
+  group: deploy-production
+  queue: max
+
 jobs:
   # Le déploiement est conditionné aux tests : jusqu'ici les deux workflows se
   # déclenchaient en parallèle sur un push, donc un commit aux tests rouges partait
@@ -24,6 +32,7 @@ jobs:
   build:
     needs: tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -60,6 +69,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -90,18 +100,31 @@ jobs:
           [ -n "$(ls -A dist/assets)" ] || { echo "::error::dist/assets est vide : rien n'est envoyé."; exit 1; }
           [ -z "$(find dist -type l)" ] || { echo "::error::Lien symbolique dans le site construit : rien n'est envoyé."; exit 1; }
 
+      # Nom que le certificat du serveur porte aujourd'hui : celui de la MACHINE d'hébergement, jamais l'adresse
+      # de connexion (secret FTP_SERVER, qui reste la seule adresse utilisée pour se connecter). Si un
+      # certificat futur porte l'adresse de connexion, elle est essayée la première et ce secret devient
+      # inutile. Secret GitHub (masqué même dans les journaux publics), à créer dans chaque dépôt : voir README,
+      # « Déploiement ».
+      - name: Contrôler le secret du nom attendu dans le certificat
+        env:
+          FTP_CERT_NAME: ${{ secrets.FTP_CERT_NAME }}
+        run: |
+          [ -n "$FTP_CERT_NAME" ] || { echo "::error::Secret GitHub FTP_CERT_NAME absent : rien n'est envoyé (README, « Déploiement »)."; exit 1; }
+
+      # Action locale (.github/actions/deploy-site) : vérifie le certificat du serveur, épingle sa clé publique
+      # et n'envoie que les fichiers modifiés, connexion chiffrée obligatoire. Même fichier d'état que
+      # l'ancienne action d'envoi (tierce) : annuler cette étape suffit à y revenir.
       - name: Deploy to O2Switch
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        uses: ./.github/actions/deploy-site
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # FTP chiffré (FTPS explicite). `loose` : le certificat de l'hébergeur ne porte pas le nom
-          # saisi, il n'est donc pas vérifié. Un serveur qui refuse TLS fait échouer l'envoi.
-          protocol: ftps
-          security: loose
+          expected-name: ${{ secrets.FTP_CERT_NAME }}
           local-dir: ./dist/
           server-dir: /front/
+          # index.html part en dernier : tant qu'il n'est pas remplacé, le site sert l'ancienne version complète.
+          last-files: index.html
 
       # Performance #7 : filet de sécurité contre une régression silencieuse des headers de
       # cache — override PowerBoost, .htaccess supprimé/mal déployé, changement de config vhost.
@@ -161,7 +184,26 @@ jobs:
           PROBE="/app/profil?verif=1"
           FAILED=0
 
-          STATUS=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "${CANONICAL}${PROBE}")
+          # Nouvel essai pour les seules erreurs RÉSEAU (nom introuvable, délai dépassé, connexion refusée ou
+          # coupée : curl sort en erreur, comme le 01/12/2026 sur « Resolving timed out »). Une réponse du
+          # serveur, bonne ou mauvaise (code, destination), n'est jamais rejouée. Cinq essais, 5 s entre eux,
+          # comme la vérification des en-têtes de cache ; sans réponse, le jeton « erreur-réseau » fait échouer
+          # la comparaison.
+          probe() {
+            local out
+            for attempt in 1 2 3 4 5; do
+              if out=$(curl -sS -o /dev/null --max-time 10 -w "$1" "$2"); then
+                printf '%s' "$out"
+                return 0
+              fi
+              echo "Tentative $attempt/5 ($2) : erreur réseau, nouvel essai dans 5s..." >&2
+              sleep 5
+            done
+            echo "erreur-réseau"
+            return 0
+          }
+
+          STATUS=$(probe '%{http_code}' "${CANONICAL}${PROBE}")
           echo "${CANONICAL}${PROBE} → ${STATUS}"
           if [ "$STATUS" != "200" ]; then
             echo "::error::L'origine canonique répond ${STATUS} au lieu de 200 (boucle de redirection ?)."
@@ -169,7 +211,7 @@ jobs:
           fi
 
           for VARIANT in https://www.officedescoffres.creacube.be http://officedescoffres.creacube.be http://www.officedescoffres.creacube.be; do
-            RESULT=$(curl -sS -o /dev/null --max-time 10 -w '%{http_code} %{redirect_url}' "${VARIANT}${PROBE}")
+            RESULT=$(probe '%{http_code} %{redirect_url}' "${VARIANT}${PROBE}")
             echo "${VARIANT}${PROBE} → ${RESULT}"
             case "$RESULT" in
               "301 ${CANONICAL}${PROBE}"|"302 ${CANONICAL}${PROBE}") ;;

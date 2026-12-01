@@ -11,6 +11,3 @@ updates:
       actions:
         patterns:
           - "*"
-    ignore:
-      # Gardée dans la version essayée en FTPS jusqu'à son remplacement par un script.
-      - dependency-name: "SamKirkland/FTP-Deploy-Action"
