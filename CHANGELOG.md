@@ -9,7 +9,7 @@ foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `adm
 ## [2026-12-01] — PR #182 (Onglet resté ouvert pendant un déploiement)
 
 ### Fixed
-- Une page dont le fichier a été retiré par un déploiement ne reste plus bloquée : la destination demandée est rechargée, au plus une fois et sans rien stocker. Réseau coupé ou échec à l'arrivée : un message demande de recharger.
+- Une page dont le fichier a été retiré par un déploiement ne reste plus bloquée : la destination demandée est rechargée, au plus une fois et sans rien stocker. Échec à l'arrivée : une page « La porte est restée close » propose de recharger ou de revenir à l'entrée. Réseau coupé en cours de navigation : un message, la page affichée reste.
 
 ## [2026-11-29] — PR #181 (Ancien script de déploiement retiré)
 

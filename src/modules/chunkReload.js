@@ -10,15 +10,21 @@
     INITIALE, qui ne recharge jamais.
   - Réseau coupé : recharger remplacerait le site par la page d'erreur du navigateur. On vérifie
     d'abord que le site répond, sinon on le dit.
+  - À l'arrivée il n'y aurait rien à l'écran : la page « porte close » prend la place. En cours
+    de navigation, la page affichée reste, avec un message.
   - Les autres erreurs de navigation ne sont pas touchées : seules celles que Vite signale par
     `vite:preloadError` (construction de production uniquement) sont reconnues.
 */
+import { ref } from 'vue'
 import { START_LOCATION } from 'vue-router'
 import { push } from 'notivue'
 import i18n, { setLocale, DEFAULT_LOCALE } from '@/i18n/index'
 import { useCookieStore } from '@/stores/cookieStore'
 
 export const SITE_CHECK_TIMEOUT_MS = 5000
+
+// Lu par App.vue ; refermé par le routeur dès qu'une navigation aboutit.
+export const closedDoor = ref(false)
 
 const chunkFailures = new WeakSet()
 
@@ -52,9 +58,11 @@ export async function recoverFromChunkFailure(router, error, to, from, assign = 
     return
   }
 
-  // À la navigation initiale, la langue mémorisée n'est pas forcément déjà chargée.
-  if (initial) await setLocale(useCookieStore().getComfortData('locale', DEFAULT_LOCALE))
-  const message = i18n.global.t('Common.PageLoadFailed')
-  // À l'arrivée, la page est vide : le message reste jusqu'à ce qu'on le ferme.
-  push.error(initial ? { message, duration: Infinity } : message)
+  if (initial) {
+    // À la navigation initiale, la langue mémorisée n'est pas forcément déjà chargée.
+    await setLocale(useCookieStore().getComfortData('locale', DEFAULT_LOCALE))
+    closedDoor.value = true
+    return
+  }
+  push.error(i18n.global.t('Common.PageLoadFailed'))
 }

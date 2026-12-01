@@ -4,7 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { setActivePinia, createPinia } from 'pinia'
 import { push } from 'notivue'
 import i18n from '@/i18n/index'
-import { recoverFromChunkFailure, SITE_CHECK_TIMEOUT_MS } from '@/modules/chunkReload'
+import { recoverFromChunkFailure, closedDoor, SITE_CHECK_TIMEOUT_MS } from '@/modules/chunkReload'
 
 vi.mock('notivue', () => ({ push: { error: vi.fn() } }))
 
@@ -49,6 +49,7 @@ describe('page à la demande dont le fichier manque', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     push.error.mockClear()
+    closedDoor.value = false
     i18n.global.locale.value = 'fr'
   })
   afterEach(() => {
@@ -76,8 +77,9 @@ describe('page à la demande dont le fichier manque', () => {
 
     expect(assign).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
-    // Rien d'autre à l'écran : le message ne s'efface pas tout seul.
-    expect(push.error).toHaveBeenCalledExactlyOnceWith({ message: message(), duration: Infinity })
+    // Rien d'autre à l'écran : la page « porte close » plutôt qu'un message.
+    expect(closedDoor.value).toBe(true)
+    expect(push.error).not.toHaveBeenCalled()
   })
 
   it.each([

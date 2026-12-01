@@ -267,6 +267,13 @@
     "Hint": "L'adresse a peut-être été mal recopiée, ou la page a changé de place depuis votre dernière visite.",
     "BackHome": "Retour à l'Office"
   },
+  "ClosedDoor": {
+    "Title": "La porte est restée close",
+    "Lead": "Le greffier n'a pas pu ouvrir cette salle.",
+    "Hint": "Vérifiez votre connexion, puis rechargez la page.",
+    "Reload": "Recharger la page",
+    "Back": "Retour à l'entrée"
+  },
   "Auth": {
     "UsernamePlaceholder": "Entrez votre pseudo",
     "PasswordPlaceholder": "Entrez votre mot de passe",

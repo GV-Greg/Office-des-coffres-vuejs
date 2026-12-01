@@ -8,7 +8,7 @@ import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { setBypass } from '@/use/useMaintenance'
-import { recoverFromChunkFailure } from '@/modules/chunkReload'
+import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
 
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   const authStore = useAuthStore()
@@ -446,8 +446,9 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-router.afterEach(() => {
+router.afterEach((to, from, failure) => {
   stopNavigationLoading()
+  if (!failure) closedDoor.value = false
 })
 
 router.onError((error, to, from) => {
