@@ -6,6 +6,11 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-01] — PR #182 (Onglet resté ouvert pendant un déploiement)
+
+### Fixed
+- Une page dont le fichier a été retiré par un déploiement ne reste plus bloquée : la destination demandée est rechargée, au plus une fois et sans rien stocker. Réseau coupé ou échec à l'arrivée : un message demande de recharger.
+
 ## [2026-11-29] — PR #181 (Ancien script de déploiement retiré)
 
 ### Removed
