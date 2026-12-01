@@ -4,6 +4,33 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Une action d'envoi unique, vérifiée, dans le dépôt frontend (01/12/2026)
+
+**Contexte** — L'action d'envoi tierce ne savait pas épingler la clé du serveur (certificat jamais vérifié),
+tournait sur un Node que GitHub peut cesser d'accepter et manipulait les secrets. Un envoi interrompu puis un commit
+annulé laissait en outre le serveur dans la mauvaise version, sans signal.
+
+**Décision** — Une **action JavaScript sans dépendance** (`.github/actions/deploy-site`) : certificat lu et vérifié
+(OpenSSL ; les intermédiaires lus sur le serveur ne sont jamais des autorités de confiance), clé épinglée pour
+`curl` (chiffrement obligatoire, contrôlée à chaque connexion), même fichier d'état que l'ancienne action (retour
+possible en annulant la PR), **état d'intention** écrit avant le premier transfert, ordre sûr, 4 connexions. Le
+**backend l'appelle par son commit complet** : un seul code, plus de copie à tenir identique. Voir
+`docs/DECISIONS.md` du backend.
+
+**Écarts voulus avec l'action remplacée** — un dossier retiré du dépôt n'est supprimé que vide (elle effaçait aussi
+les fichiers non suivis) ; sans fichier d'état, arrêt (elle renvoyait tout en silence) sauf `allow-missing-state` ;
+seuls `*`, `?` et `**` sont admis dans les motifs d'exclusion (équivalence vérifiée sur 120 000 chemins et sur les
+arbres réels : 227 et 471 entrées, celles de l'état de production).
+
+**Conséquences** — **Renommer ce dépôt casse le déploiement du backend** (GitHub ne redirige pas les actions) ;
+**le passer en privé demande d'ouvrir l'accès à ses actions** dans ses réglages. Le backend peut avoir une version de
+retard : Dependabot est ignoré pour cette action (il proposerait la tête de `main` à presque chaque fusion), la mise
+à jour est manuelle et un contrôle du déploiement du backend avertit en cas de retard. Le **secret**
+`FTP_CERT_NAME` (nom de la machine d'hébergement, pas l'adresse de connexion) est à tenir à jour dans les deux
+dépôts ; c'est un secret et non une variable, pour qu'il n'apparaisse pas dans les journaux publics. Essais du
+01/12/2026 : renommage par-dessus un fichier existant accepté par le serveur, 8 sessions simultanées sans refus,
+essai à blanc contre la production : zéro opération.
+
 ## Un fichier manquant recharge la page, sans conserver les anciens fichiers (01/12/2026)
 
 **Contexte** — Un déploiement retire aussitôt les fichiers de la version précédente : un onglet resté

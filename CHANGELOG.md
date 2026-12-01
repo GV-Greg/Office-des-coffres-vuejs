@@ -6,6 +6,16 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-01] — PR #183 (Action d'envoi vérifiée à la place de l'action tierce)
+
+### Changed
+- Le déploiement passe par une action locale (`.github/actions/deploy-site`) : certificat du serveur vérifié et clé publique épinglée (connexion chiffrée obligatoire, clé contrôlée à chaque connexion), seuls les fichiers modifiés envoyés sur 4 connexions, `index.html` en dernier, même fichier d'état que l'ancienne action. Un envoi interrompu puis un commit annulé ramènent le serveur à l'état voulu.
+- Un dossier retiré du dépôt n'est supprimé que vide ; sans fichier d'état sur le serveur, l'envoi s'arrête.
+- File d'attente sans annulation (`queue: max`), délais sur les jobs, nouvel essai des redirections pour les seules erreurs réseau.
+
+### Added
+- Secret GitHub `FTP_CERT_NAME` (nom de la machine d'hébergement), à créer dans chaque dépôt. Le backend appellera cette action par son commit.
+
 ## [2026-12-01] — PR #182 (Onglet resté ouvert pendant un déploiement)
 
 ### Fixed

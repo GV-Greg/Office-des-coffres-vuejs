@@ -1,0 +1,65 @@
+name: 'Envoi vérifié du site'
+description: >-
+  Envoie vers l'hébergement les seuls fichiers modifiés, en connexion chiffrée, après avoir vérifié le
+  certificat du serveur et épinglé sa clé publique. Même fichier d'état que l'ancienne action d'envoi. La
+  commande `pin` seule vérifie le certificat et renvoie la clé, pour la maintenance.
+
+inputs:
+  command:
+    description: "deploy (par défaut) ou pin"
+    required: false
+    default: 'deploy'
+  server:
+    description: "Adresse de connexion (secret)"
+    required: true
+  username:
+    description: "Identifiant (secret)"
+    required: true
+  password:
+    description: "Mot de passe (secret)"
+    required: true
+  port:
+    description: "Port du serveur"
+    required: false
+    default: '21'
+  expected-name:
+    description: >-
+      Nom que le certificat du serveur doit porter, en plus de l'adresse de connexion (essayée la première).
+      C'est le nom de la machine d'hébergement, PAS l'adresse de connexion.
+    required: true
+  local-dir:
+    description: "Dossier à envoyer"
+    required: false
+    default: './'
+  server-dir:
+    description: "Dossier du compte où envoyer, jamais la racine"
+    required: false
+  state-name:
+    description: "Nom du fichier d'état (par défaut, celui de l'ancienne action d'envoi)"
+    required: false
+  exclude:
+    description: "Motifs à exclure, un par ligne (*, ? et ** seulement). Vide : **/.git*, **/.git*/** et **/node_modules/**"
+    required: false
+  last-files:
+    description: "Fichiers envoyés en dernier, un par ligne (au frontend, index.html)"
+    required: false
+  connections:
+    description: "Connexions simultanées pour les fichiers (1 à 8)"
+    required: false
+    default: '4'
+  dry-run:
+    description: "Affiche les opérations sans rien écrire"
+    required: false
+    default: 'false'
+  allow-missing-state:
+    description: "Autorise un premier envoi sans fichier d'état sur le serveur (sinon : arrêt)"
+    required: false
+    default: 'false'
+
+outputs:
+  pinned-pubkey:
+    description: "Clé publique du serveur à épingler (sha256//…), renvoyée par la commande pin"
+
+runs:
+  using: node24
+  main: src/main.mjs

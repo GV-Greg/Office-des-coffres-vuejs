@@ -25,10 +25,62 @@ describe('workflows', () => {
     expect(content.match(/permissions:/g)).toHaveLength(1)
   })
 
-  it('l\'envoi du déploiement exige le chiffrement', () => {
+  it('l\'envoi du déploiement passe par l\'action locale, qui exige le chiffrement et la clé épinglée', () => {
     const deploy = read('deploy.yml')
-    expect(deploy.match(/uses: SamKirkland\/FTP-Deploy-Action@/g)).toHaveLength(1)
-    expect(deploy).toMatch(/^\s+protocol: ftps$/m)
+    expect(deploy.match(/uses: \.\/\.github\/actions\/deploy-site$/gm)).toHaveLength(1)
+    expect(deploy).not.toMatch(/uses: SamKirkland/) // citée en commentaire, plus utilisée
+    expect(deploy).toMatch(/expected-name: \$\{\{ secrets\.FTP_CERT_NAME \}\}/)
+    expect(deploy).toMatch(/server-dir: \/front\/$/m)
+    expect(deploy).toMatch(/last-files: index\.html$/m)
+  })
+
+  it('le déploiement s\'arrête, sans rien envoyer, quand le secret du nom attendu manque', () => {
+    const deploy = read('deploy.yml')
+    expect(deploy.indexOf('FTP_CERT_NAME absent')).toBeGreaterThan(0)
+    expect(deploy.indexOf('FTP_CERT_NAME absent')).toBeLessThan(deploy.indexOf('uses: ./.github/actions/deploy-site'))
+  })
+})
+
+describe('action d\'envoi', () => {
+  const action = resolve(__dirname, '../../.github/actions/deploy-site')
+  const source = (name) => readFileSync(resolve(action, 'src', name), 'utf-8')
+
+  it('chiffrement obligatoire, clé épinglée à chaque connexion, un seul protocole autorisé', () => {
+    const transport = source('transport.mjs')
+    expect(transport).toContain("'ssl-reqd'")
+    expect(transport).toContain('pinnedpubkey')
+    expect(transport).toContain('proto = "=ftp"')
+    expect(transport.match(/spawn\(/g)).toHaveLength(1)
+    // Identifiants par l'entrée standard, jamais sur la ligne de commande.
+    expect(transport).toContain("['--config', '-']")
+  })
+
+  it('les certificats lus sur le serveur ne deviennent jamais des autorités de confiance', () => {
+    const certificate = source('certificate.mjs')
+    expect(certificate).toContain("'-untrusted'")
+    expect(certificate).not.toMatch(/\bca\s*:/)
+  })
+
+  it('JavaScript sans dépendance : aucun paquet à installer dans le job qui détient les secrets', () => {
+    const manifest = readFileSync(resolve(action, 'action.yml'), 'utf-8')
+    expect(manifest).toMatch(/using: node24$/m)
+    expect(existsSync(resolve(action, 'package.json'))).toBe(false)
+    expect(existsSync(resolve(action, 'node_modules'))).toBe(false)
+    const imports = readdirSync(resolve(action, 'src')).flatMap((name) => [...source(name).matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]))
+    expect(imports.filter((from) => !from.startsWith('node:') && !from.startsWith('./'))).toEqual([])
+  })
+})
+
+describe('file d\'attente et délais', () => {
+  const deploy = read('deploy.yml')
+
+  it('un seul envoi à la fois, dans l\'ordre, sans jamais en annuler un', () => {
+    expect(deploy).toContain('\nconcurrency:\n  group: deploy-production\n  queue: max\n')
+    expect(deploy).not.toContain('cancel-in-progress: true')
+  })
+
+  it('une exécution bloquée ne fige pas la file : un délai sur la construction et sur l\'envoi', () => {
+    expect(deploy.match(/^ {4}timeout-minutes: \d+$/gm)).toHaveLength(2)
   })
 })
 
@@ -57,17 +109,19 @@ describe('construction et envoi séparés', () => {
     expect(send).toContain('path: ${{ runner.temp }}/construction')
     expect(send).toContain('site.tar" dist')
     expect(send).toContain('dist/.htaccess')
-    expect(send.indexOf('Déballer et contrôler le site')).toBeLessThan(send.indexOf('uses: SamKirkland/FTP-Deploy-Action@'))
+    expect(send.indexOf('Déballer et contrôler le site')).toBeLessThan(send.indexOf('uses: ./.github/actions/deploy-site'))
   })
 })
 
 describe('suivi des actions épinglées', () => {
   const config = readFileSync(resolve(dir, '../dependabot.yml'), 'utf-8').replace(/\r\n/g, '\n')
 
-  it('les propose chaque mois en un seul groupe, sauf l\'action d\'envoi', () => {
+  it('les propose chaque mois en un seul groupe', () => {
     expect(config).toMatch(/package-ecosystem: "github-actions"\n\s+directory: "\/"\n\s+schedule:\n\s+interval: "monthly"/)
     expect(config.match(/^\s+patterns:$/gm)).toHaveLength(1)
-    expect(config).toMatch(/ignore:\n(\s+#.*\n)*\s+- dependency-name: "SamKirkland\/FTP-Deploy-Action"/)
+    // L'action d'envoi est locale : plus d'action tierce à garder dans une version essayée.
+    expect(config).not.toContain('ignore:')
+    expect(config).not.toContain('SamKirkland')
   })
 })
 

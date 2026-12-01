@@ -22,6 +22,7 @@
     "test:common": "vitest run tests/common",
     "test:legal": "vitest run tests/legal",
     "test:enforcement": "vitest run tests/enforcement",
+    "test:deploy": "vitest run tests/deploy",
     "test:coverage": "vitest run --coverage",
     "test:contrast": "node tests/browser/textContrast.mjs",
     "lint": "eslint . --fix",

@@ -37,9 +37,33 @@ Voir `docs/ARCHITECTURE.md` (source unique — vues, stores, composants, i18n, t
 
 Déploiement automatique via **GitHub Actions** sur push `main` :
 1. Build Vite (`npm run build`) — variable `VITE_API_ENDPOINT_PROD` injectée depuis les secrets GitHub
-2. Transfert **FTPS** (chiffré, certificat non vérifié) du dossier `dist/` vers `officedescoffres.creacube.be`
-   (O2Switch, dossier `/front/`). Les fichiers envoyés auparavant et absents de la nouvelle construction sont
-   **supprimés** du serveur. Secrets GitHub : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Voir `docs/DECISIONS.md`.
+2. Envoi par l'**action locale `.github/actions/deploy-site`** du dossier `dist/` vers l'hébergement
+   (`officedescoffres.creacube.be`) : certificat du serveur **vérifié** et sa clé **épinglée** (connexion chiffrée
+   obligatoire), seuls les fichiers modifiés sont envoyés (`index.html` en dernier), les fichiers suivis et
+   disparus du dépôt sont supprimés (jamais un fichier ajouté à la main, un dossier seulement vide). Un envoi
+   interrompu se rattrape au passage suivant, même si le commit est annulé. Secrets GitHub : `FTP_SERVER`,
+   `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_CERT_NAME`. Voir `docs/DECISIONS.md`.
+
+#### Secret `FTP_CERT_NAME`
+
+Le nom que le certificat du serveur porte **aujourd'hui** : celui de la **machine d'hébergement** (le nom que
+l'hébergeur donne au serveur du compte, volontairement pas écrit ici), **pas** l'adresse de connexion (secret
+`FTP_SERVER`, toujours la seule adresse utilisée pour se connecter). **Secret** (pas une variable : une variable
+s'afficherait dans les journaux publics) à créer **dans chaque dépôt** (Settings, Secrets and variables, Actions,
+onglet Secrets) ; le backend utilise la même valeur. Sans lui, le déploiement s'arrête avant tout envoi.
+
+Quand la vérification échoue (« Certificat du serveur refusé »), relever les noms que le certificat porte avec
+l'outil de lecture de certificats de votre poste, puis mettre à jour le secret **dans les deux dépôts** (le
+message d'erreur les liste, mais le secret est masqué dans les journaux). Si un certificat futur porte l'adresse
+de connexion, elle est essayée la première (un avis l'écrit au journal) et le secret devient inutile.
+
+#### Modifier l'action d'envoi
+
+Le **backend appelle cette action par son commit** (`deploy.yml` et `maintenance.yml`, trois lignes identiques,
+Dependabot ignoré) : une modification ici n'a **aucun effet** sur lui avant sa PR de réépinglage. Toute PR qui
+touche `.github/actions/deploy-site/` le dit dans sa description et rappelle la PR backend à faire. **Ne pas
+renommer ce dépôt** (GitHub ne redirige pas les actions : le déploiement du backend casserait) et, s'il passait en
+privé, ouvrir l'accès à ses actions dans ses réglages.
 
 ### Développement local
 
