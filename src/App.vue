@@ -7,6 +7,8 @@
   import LoadingOverlay from './components/LoadingOverlay.vue'
   import AppFooter from './components/AppFooter.vue'
   import MaintenanceNotice from './components/MaintenanceNotice.vue'
+  import ClosedDoor from './components/ClosedDoor.vue'
+  import { closedDoor } from './modules/chunkReload'
 
   const cookieStore = useCookieStore()
   const route = useRoute()
@@ -32,7 +34,8 @@
     <!-- <main> et non <div> : c'est le repère qui permet aux lecteurs d'écran d'atteindre
          directement le contenu, et il manquait sur toutes les pages. -->
     <main class="flex-1 flex flex-col">
-      <RouterView />
+      <ClosedDoor v-if="closedDoor" />
+      <RouterView v-else />
     </main>
     <!-- Un seul design de footer partout (Cookies #12), toujours hors du cadre de contenu.
          WelcomeView a son propre footer fusionné (disclaimer + liens légaux, voir WelcomeView.vue).

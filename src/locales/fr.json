@@ -34,6 +34,7 @@
     "LoadingRoom": "Vous entrez dans la salle…",
     "LoadingOffice": "Vous entrez dans l'Office…",
     "LoadingApi": "Le greffe traite votre demande…",
+    "PageLoadFailed": "La porte de cette salle est restée close. Vérifiez votre connexion, puis rechargez la page.",
     "Theme": {
       "Title": "Thème",
       "Light": "Mode clair",
@@ -265,6 +266,13 @@
     "Lead": "Ce coffre ne figure sur aucun registre de l'Office.",
     "Hint": "L'adresse a peut-être été mal recopiée, ou la page a changé de place depuis votre dernière visite.",
     "BackHome": "Retour à l'Office"
+  },
+  "ClosedDoor": {
+    "Title": "La porte est restée close",
+    "Lead": "Le greffier n'a pas pu ouvrir cette salle.",
+    "Hint": "Vérifiez votre connexion, puis rechargez la page.",
+    "Reload": "Recharger la page",
+    "Back": "Retour à l'entrée"
   },
   "Auth": {
     "UsernamePlaceholder": "Entrez votre pseudo",

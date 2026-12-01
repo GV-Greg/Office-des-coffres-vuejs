@@ -34,6 +34,7 @@
     "LoadingRoom": "You step into the room…",
     "LoadingOffice": "You step into the Office…",
     "LoadingApi": "The clerk is handling your request…",
+    "PageLoadFailed": "The door to this room stayed shut. Check your connection, then reload the page.",
     "Theme": {
       "Title": "Theme",
       "Light": "Light mode",
@@ -265,6 +266,13 @@
     "Lead": "This chest appears on none of the Office's ledgers.",
     "Hint": "The address may have been mistyped, or the page has moved since your last visit.",
     "BackHome": "Back to the Office"
+  },
+  "ClosedDoor": {
+    "Title": "The door stayed shut",
+    "Lead": "The clerk could not open this room.",
+    "Hint": "Check your connection, then reload the page.",
+    "Reload": "Reload the page",
+    "Back": "Back to the entrance"
   },
   "Auth": {
     "UsernamePlaceholder": "Enter your username",

@@ -4,6 +4,20 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Un fichier manquant recharge la page, sans conserver les anciens fichiers (01/12/2026)
+
+**Contexte** — Un déploiement retire aussitôt les fichiers de la version précédente : un onglet resté
+ouvert ne peut plus charger les pages à la demande, et un `import()` raté reste en échec jusqu'au
+rechargement.
+
+**Décision** — Charger en entier la destination demandée (`src/modules/chunkReload.js`). La garde
+contre une boucle ne stocke rien : après un rechargement, la destination est la navigation initiale,
+qui ne recharge jamais. Garder les anciens fichiers sur le serveur a été écarté : une version de plus
+protège quelques minutes les jours à plusieurs déploiements, et une durée en jours changerait la règle
+de suppression sans couvrir les onglets plus anciens.
+
+**Conséquences** — Les onglets ouverts avant la mise en ligne de cette reprise n'en profitent pas.
+
 ## Construire sans secret, envoyer sans paquet (29/11/2026)
 
 **Contexte** — Un paquet npm compromis, installé dans le job d'envoi, aurait pu lire les identifiants
