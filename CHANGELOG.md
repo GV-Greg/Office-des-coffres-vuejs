@@ -6,7 +6,7 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
-## [JJ/MM/2026 — date du merge à remplir] — PR #184 (Audit npm : `cross-spawn`)
+## [2026-12-02] — PR #184 (Audit npm : `cross-spawn`)
 
 ### Security
 - `cross-spawn` 7.0.6 → 7.1.2 dans `package-lock.json` (alerte critique : injection de commande à l'exécution de fichiers de commandes sous Windows). Dépendance **de développement** (apportée par `eslint`) : `npm audit --omit=dev` donnait déjà 0, rien ne change dans le site livré.
