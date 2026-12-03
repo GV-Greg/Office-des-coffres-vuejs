@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import WelcomeView from '../../src/views/WelcomeView.vue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
 
@@ -29,15 +29,7 @@ const i18n = createI18n({
 })
 
 function mountWelcome() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/login', name: 'login', component: { template: '<div/>' } },
-      { path: '/legal/cookies', name: 'legal-cookies', component: { template: '<div/>' } },
-      { path: '/legal/privacy', name: 'legal-privacy', component: { template: '<div/>' } },
-      { path: '/legal/mentions', name: 'legal-mentions', component: { template: '<div/>' } },
-    ],
-  })
+  const router = createTestRouter()
 
   return mount(WelcomeView, {
     global: {

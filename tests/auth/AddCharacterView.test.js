@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import AddCharacterView from '../../src/views/auth/AddCharacterView.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { withRealLocales } from '../helpers/withRealLocales.js'
@@ -50,10 +50,7 @@ const i18n = createI18n({
 })
 
 async function mountView() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/app/profil', name: 'profil', component: { template: '<div/>' } }]
-  })
+  const router = createTestRouter('/app/character/new')
 
   const wrapper = mount(AddCharacterView, {
     global: {

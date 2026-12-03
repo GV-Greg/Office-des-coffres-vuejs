@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,7 +34,6 @@ const FIXTURE = `Encombrement : 29950
 121Morceaux de viande605
 1Objet inconnu et fantaisiste999`
 
-const ROUTES = [{ path: '/app/mon-bureau/:section?', name: 'province', component: { template: '<div/>' } }]
 const ok = data => Promise.resolve({ data })
 const SCOPE = { level: 'personal', id: 7 }
 
@@ -58,7 +57,7 @@ async function mountPage({ locale = 'fr', loggedIn = true, ...serverOptions } = 
   if (loggedIn) useAuthStore().$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }] }, token: 'jeton' })
   serve(serverOptions)
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const router = createRouter({ history: createMemoryHistory(), routes: ROUTES })
+  const router = createTestRouter('/app/eco/inventaire')
   const w = mount(EconomyInventory, { global: { plugins: [i18n, router] } })
   await flushPromises()
   await w.find('[data-testid="inventory-paste"]').setValue(FIXTURE)

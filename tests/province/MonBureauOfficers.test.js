@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,10 +32,7 @@ async function mountAt(url, { decider = DECIDER, locale = 'fr' } = {}) {
     return { data: HISTORY }
   })
   localStorage.clear()
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/app/mon-bureau/:section(province|prix|douaniers|categories)?', name: 'province', component: { template: '<div/>' } }],
-  })
+  const router = createTestRouter()
   router.push(url)
   await router.isReady()
   const wrapper = mount(MonBureauView, {

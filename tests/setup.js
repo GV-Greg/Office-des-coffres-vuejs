@@ -1,5 +1,13 @@
 import { config } from '@vue/test-utils'
+import { afterAll, afterEach } from 'vitest'
 import { timing } from '../src/modules/chestTiming'
+import { createWarningGuard } from './helpers/warningGuard'
+
+// Un avertissement de Vue ou de Vue Router imprévu fait échouer le test (voir helpers/warningGuard.js). `afterAll` rattrape ce qui arrive après le
+// dernier test du fichier.
+const warnings = createWarningGuard()
+afterEach(() => warnings.verify())
+afterAll(() => warnings.verify())
 
 // Le coffre de chargement attend (délai anti-flash, ouverture) : en test, tout est synchrone. Les tests du coffre
 // lui-même remettent `timing.instant = false` et pilotent des faux minuteurs.

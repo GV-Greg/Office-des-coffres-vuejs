@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import HomeView from '../../src/views/HomeView.vue'
 
 vi.mock('../../src/data/whatsNew.json', () => ({
@@ -36,14 +36,7 @@ const i18n = createI18n({
 })
 
 function mountHome(initialState = {}) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/app/', name: 'home', component: { template: '<div/>' } },
-      { path: '/login', name: 'login', component: { template: '<div/>' } }
-    ]
-  })
-  router.push('/app/')
+  const router = createTestRouter('/app/')
 
   return mount(HomeView, {
     global: {

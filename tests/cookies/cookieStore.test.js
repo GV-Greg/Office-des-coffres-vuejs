@@ -137,8 +137,12 @@ describe('Cookie Store', () => {
       localStorageMock.setItem.mockImplementationOnce(() => {
         throw new Error('QuotaExceededError')
       })
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
 
       expect(store.setConsent(true)).toBe(false)
+      // L'échec est journalisé, avec sa cause.
+      expect(logged).toHaveBeenCalledExactlyOnceWith('Error saving consent:', expect.objectContaining({ message: 'QuotaExceededError' }))
+      logged.mockRestore()
       // L'état en mémoire change quand même : la session en cours reste utilisable.
       expect(store.consent.preferences).toBe(true)
     })

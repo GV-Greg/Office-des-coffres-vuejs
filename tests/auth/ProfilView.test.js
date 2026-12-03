@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import ProfilView from '../../src/views/auth/ProfilView.vue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
 
@@ -28,13 +28,7 @@ const i18n = createI18n({
 })
 
 function mountProfil(user) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/app/profil', name: 'profil', component: { template: '<div/>' } },
-      { path: '/app/character/new', name: 'character-new', component: { template: '<div/>' } },
-    ]
-  })
+  const router = createTestRouter('/app/profil')
 
   return mount(ProfilView, {
     global: {
