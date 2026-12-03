@@ -6,7 +6,7 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
-## [à dater au merge] — PR #186 (Plus de cartes des sources dans le site livré)
+## [2026-12-04] — PR #186 (Plus de cartes des sources dans le site livré)
 
 ### Changed
 - La construction de production ne génère plus de cartes des sources (`.map`) : 99 fichiers, environ 17 Mo, que rien ne consommait. L'envoi les retire du serveur. Pour déboguer un build de production : `npm run build -- --sourcemap`.
