@@ -12,6 +12,7 @@ import { useAuthStore } from '../../src/stores/authStore'
 import { http } from '../../src/api.js'
 import { push } from 'notivue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
+import { createTestRouter } from '../helpers/testRouter'
 
 /*
   « Mot de passe oublié » côté joueur (24/11/2026). Le serveur répond TOUJOURS pareil à la demande (pas d'oracle) : la page
@@ -188,7 +189,7 @@ describe('ResetPasswordView — le nouveau mot de passe', () => {
 
 describe('LoginView — le lien « Mot de passe oublié ? »', () => {
   it('la connexion propose le lien vers la demande, sous le champ du mot de passe', () => {
-    const w = mount(LoginView, { global: { plugins: [createTestingPinia({ createSpy: vi.fn }), i18n('fr')], stubs: { RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' }, SelectorMenu: true } } })
+    const w = mount(LoginView, { global: { plugins: [createTestingPinia({ createSpy: vi.fn }), i18n('fr'), createTestRouter('/login')], stubs: { RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' }, SelectorMenu: true } } })
     const link = find(w, 'forgot-link')
 
     expect(link.exists()).toBe(true)

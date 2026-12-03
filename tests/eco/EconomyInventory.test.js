@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import EconomyInventory from '../../src/views/modules/economy/EconomyInventory.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { useCookieStore } from '../../src/stores/cookieStore'
@@ -28,12 +28,10 @@ const FIXTURE = `Encombrement : 29950
 1Clarabelle3
 1Objet inconnu et fantaisiste999`
 
-const ROUTER_ROUTES = [{ path: '/app/mon-bureau/:section?', name: 'province', component: { template: '<div/>' } }]
-
 function mountPage(locale = 'fr') {
   setActivePinia(createPinia())
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const router = createRouter({ history: createMemoryHistory(), routes: ROUTER_ROUTES })
+  const router = createTestRouter('/app/eco/inventaire')
   return mount(EconomyInventory, { global: { plugins: [i18n, router] } })
 }
 
@@ -42,7 +40,7 @@ function mountPageLoggedIn(locale = 'fr') {
   const auth = useAuthStore()
   auth.token = 'fake-token'  // isLoggedIn → true
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const router = createRouter({ history: createMemoryHistory(), routes: ROUTER_ROUTES })
+  const router = createTestRouter('/app/eco/inventaire')
   return mount(EconomyInventory, { global: { plugins: [i18n, router] } })
 }
 
@@ -405,7 +403,7 @@ function mountWithCatConfig(catConfig, locale = 'fr', customCats = {}) {
   useCookieStore().setComfortData('inventory_cat_config', catConfig)
   useCookieStore().setComfortData('inventory_custom_cats', customCats)
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const router = createRouter({ history: createMemoryHistory(), routes: ROUTER_ROUTES })
+  const router = createTestRouter('/app/eco/inventaire')
   return mount(EconomyInventory, { global: { plugins: [i18n, router] } })
 }
 

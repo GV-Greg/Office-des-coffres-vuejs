@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import PrivacyPolicyView from '../../src/views/legal/PrivacyPolicyView.vue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
+import { createTestRouter } from '../helpers/testRouter'
 
 // Mock api.js (importé par authStore.js, lui-même importé par router/index.js)
 vi.mock('../../src/api.js', () => ({
@@ -190,7 +191,7 @@ const RouterLinkStub = {
 function mountView() {
   return mount(PrivacyPolicyView, {
     global: {
-      plugins: [createPinia(), i18n],
+      plugins: [createPinia(), i18n, createTestRouter('/legal/privacy')],
       stubs: { RouterLink: RouterLinkStub },
     },
   })

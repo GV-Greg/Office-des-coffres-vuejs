@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,13 +41,7 @@ async function mountAt(url, { access = NO_PRICE_ACCESS, locale = 'fr' } = {}) {
   respond(access)
   localStorage.clear()
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/app/mon-bureau/:section(province|prix|categories)?', name: 'province', component: { template: '<div/>' } },
-      { path: '/app/eco/registre/prix', name: 'economy-prices', component: { template: '<div/>' } },
-    ],
-  })
+  const router = createTestRouter()
   router.push(url)
   await router.isReady()
   const wrapper = mount(MonBureauView, {
@@ -172,13 +166,7 @@ describe('Mon bureau — une section à la fois', () => {
   it("sans personnage : le message d'invitation, pas de menu", async () => {
     respond(NO_PRICE_ACCESS)
     const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr, en } })
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-      { path: '/app/mon-bureau/:section(province|prix|categories)?', name: 'province', component: { template: '<div/>' } },
-      { path: '/app/eco/registre/prix', name: 'economy-prices', component: { template: '<div/>' } },
-    ],
-    })
+    const router = createTestRouter()
     router.push('/app/mon-bureau')
     await router.isReady()
     const wrapper = mount(MonBureauView, {

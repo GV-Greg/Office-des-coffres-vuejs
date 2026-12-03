@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,7 +57,7 @@ async function mountPage({ scopes, snapshots, citySnapshots, loggedIn = true } =
   if (loggedIn) useAuthStore().$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }] }, token: 'jeton' })
   serve({ scopes, snapshots, citySnapshots })
   const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr, en } })
-  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/app/mon-bureau/:section?', name: 'province', component: { template: '<div/>' } }, { path: '/app/eco/registre-stocks', name: 'economy-inventory-registry', component: { template: '<div/>' } }] })
+  const router = createTestRouter('/app/eco/inventaire')
   const wrapper = mount(EconomyInventory, { global: { plugins: [i18n, router], stubs: { 'v-icon': true } } })
   await flushPromises()
   return wrapper

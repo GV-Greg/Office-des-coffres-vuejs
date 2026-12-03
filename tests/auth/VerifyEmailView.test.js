@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
-import { createRouter, createMemoryHistory } from 'vue-router'
+import { createTestRouter } from '../helpers/testRouter'
 import VerifyEmailView from '../../src/views/auth/VerifyEmailView.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 
@@ -30,14 +30,7 @@ const i18n = createI18n({
 })
 
 async function mountView(query, { checkAuthResult = true, hasCharacters = false, confirmEmail } = {}) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/verify-email', name: 'verify-email', component: VerifyEmailView },
-      { path: '/app/profil', name: 'profil', component: { template: '<div/>' } },
-      { path: '/app/character/new', name: 'character-new', component: { template: '<div/>' } },
-    ]
-  })
+  const router = createTestRouter()
   router.push({ path: '/verify-email', query })
   await router.isReady()
 

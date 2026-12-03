@@ -7,6 +7,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import DataPageView from '../../src/views/legal/DataPageView.vue'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections'
+import { createTestRouter } from '../helpers/testRouter'
 
 // Page « Vos données, outil par outil ».
 // Montée avec les VRAIS textes : un import de fr.json est précompilé par le plugin vue-i18n et rend
@@ -24,7 +25,7 @@ const RouterLinkStub = {
 
 function mountView(lang = 'fr') {
   const i18n = createI18n({ legacy: false, locale: lang, messages: { [lang]: locale(lang) } })
-  return mount(DataPageView, { global: { plugins: [createPinia(), i18n], stubs: { RouterLink: RouterLinkStub } } })
+  return mount(DataPageView, { global: { plugins: [createPinia(), i18n, createTestRouter('/legal/data')], stubs: { RouterLink: RouterLinkStub } } })
 }
 
 describe('DataPageView', () => {

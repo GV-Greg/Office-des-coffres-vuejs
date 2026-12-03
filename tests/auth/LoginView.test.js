@@ -7,6 +7,7 @@ import SelectorMenu from '../../src/components/SelectorMenu.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { useCookieStore } from '../../src/stores/cookieStore'
 import { withRealLocales } from '../helpers/withRealLocales.js'
+import { createTestRouter } from '../helpers/testRouter'
 
 vi.mock('notivue', () => ({
   push: { error: vi.fn() }
@@ -58,7 +59,7 @@ const i18n = createI18n({
 function mountLogin() {
   return mount(LoginView, {
     global: {
-      plugins: [createTestingPinia({ createSpy: vi.fn }), i18n],
+      plugins: [createTestingPinia({ createSpy: vi.fn }), i18n, createTestRouter('/login')],
       stubs: { RouterLink: true, SelectorMenu: true }
     }
   })
@@ -137,7 +138,7 @@ describe('LoginView — pré-remplissage "Rester connecté" (Refinement Option B
 
     const wrapper = mount(LoginView, {
       global: {
-        plugins: [pinia, i18n],
+        plugins: [pinia, i18n, createTestRouter('/login')],
         stubs: { RouterLink: true, SelectorMenu: true }
       }
     })
