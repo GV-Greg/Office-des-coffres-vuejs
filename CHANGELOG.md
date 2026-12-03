@@ -6,7 +6,7 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement, 
 foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
 `admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
 
-## [à dater au merge] — PR #185 (Tests sans avertissements Vue)
+## [2026-12-03] — PR #185 (Tests sans avertissements Vue)
 
 ### Changed
 - Tests : un routeur de test commun reprend la vraie table des routes (`tests/helpers/testRouter.js`) à la place des tables partielles redéclarées dans les tests.
