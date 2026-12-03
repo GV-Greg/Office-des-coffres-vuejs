@@ -76,7 +76,8 @@ Le conteneur de dev reste en `NODE_ENV=development` (serveur Vite, rechargement 
 Pour contrôler ponctuellement un build de production depuis le conteneur, l'option n'est posée que pour cette commande :
 `docker exec -e NODE_ENV=production odc-frontend npm run build` (sans elle, le build suit le mode développement, produit un bundle plus gros
 et échoue au budget de taille). Ainsi construit, le build du conteneur (Node 22) donne les mêmes fichiers, à l'octet près, que ceux servis
-par le site (vérifié le 18/11/2026). Après un merge qui
+par le site (vérifié le 18/11/2026). Le site livré ne contient **aucune carte des sources** : pour déboguer un build de production (erreur vue
+en ligne), ajouter `-- --sourcemap` à cette commande, sur le commit déployé (voir `docs/DECISIONS.md`). Après un merge qui
 change `package-lock.json` : `docker exec odc-frontend npm install` puis `docker restart odc-frontend` (le conteneur a ses propres `node_modules`).
 
 Variables d'environnement à configurer dans `.env` (voir `.env.example`) :

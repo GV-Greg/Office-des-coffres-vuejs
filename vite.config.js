@@ -48,6 +48,8 @@ export default defineConfig(({ mode }) => {
         usePolling: true
       }
     },
+    // Pas de cartes des sources dans le site livré : rien ne les consomme et elles pesaient bien plus
+    // lourd que le site lui-même. Pour déboguer un build de production : `npm run build -- --sourcemap`.
     build: {
       rollupOptions: {
         output: {
@@ -57,8 +59,7 @@ export default defineConfig(({ mode }) => {
             'icons': ['oh-vue-icons']
           }
         }
-      },
-      sourcemap: true
+      }
     }
   }
 })

@@ -35,7 +35,6 @@
   }
 
   onMounted(() => {
-    console.log('Theme component mounted')
     const currentTheme = cookieStore.comfortData.theme
     if (currentTheme === 'dark') {
       document.documentElement.classList.add('dark')

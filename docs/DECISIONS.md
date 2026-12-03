@@ -4,6 +4,18 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Pas de cartes des sources dans le site livré (03/12/2026)
+
+**Contexte** — La construction de production générait 99 cartes (`.map`), environ 17 Mo sur 19 Mo construits, envoyées et
+servies avec le site, code source inclus. Aucun outil de suivi d'erreurs, script ni test ne les consommait.
+
+**Décision** — Ne plus les générer. Écartés : une exclusion `**/*.map` à l'envoi (l'action retire de son état ce qui est
+exclu et n'y touche plus : les cartes déjà en ligne seraient restées servies) et `sourcemap: 'hidden'` (cartes toujours
+envoyées, à une adresse devinable).
+
+**Conséquences** — Pour une erreur vue en production, reconstruire le commit déployé avec `--sourcemap` (README,
+« Développement local ») : le réglage ne change pas les noms des fichiers. Le serveur de dev garde ses cartes.
+
 ## Une action d'envoi unique, vérifiée, dans le dépôt frontend (01/12/2026)
 
 **Contexte** — L'action d'envoi tierce ne savait pas épingler la clé du serveur (certificat jamais vérifié),
