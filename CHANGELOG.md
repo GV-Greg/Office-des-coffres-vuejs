@@ -12,6 +12,7 @@ workspace ; ce fichier n'en retient que le résumé daté.
 
 ### Added
 - Workflow `controles.yml`, non appelé par le déploiement : secrets dans les commits de la PR, motifs dangereux nouveaux, workflows, scripts modifiés, ESLint sans correction automatique (`npm run lint:check`), audits des dépendances de production (aussi chaque lundi). Détail : `docs/CONTROLES.md`.
+- Un téléchargement d'image refusé par le registre est redemandé jusqu'à cinq fois avant l'échec.
 - Règle des textes en dur dans les gabarits Vue : symboles et noms propres admis, cinq chaînes anciennes figées dans `eslint-suppressions.json`. Aucun fichier de `src/` modifié.
 
 ## [2026-12-04] — PR #186 (Plus de cartes des sources dans le site livré)

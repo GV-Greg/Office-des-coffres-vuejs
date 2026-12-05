@@ -24,6 +24,7 @@ Chaque travail garde 30 jours son rapport (JSON ou SARIF) en artefact.
 
 Les quatre contrôles en image Docker (images désignées par empreinte) portent sur **l'état commité** : le dépôt est
 cloné dans un dossier temporaire.
+Un téléchargement refusé (image ou règles) est redemandé jusqu'à cinq fois avant l'échec (code 4).
 
 ```bash
 bash scripts/controles.sh secrets     # depuis l'ancêtre commun avec origin/main jusqu'à HEAD
