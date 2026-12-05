@@ -1,0 +1,22 @@
+{
+  "src/components/anim/DecodeActivityCard.vue": {
+    "vue/no-bare-strings-in-template": {
+      "count": 1
+    }
+  },
+  "src/components/anim/RewardsGridLegend.vue": {
+    "vue/no-bare-strings-in-template": {
+      "count": 2
+    }
+  },
+  "src/components/mandates/MandateRequestModal.vue": {
+    "vue/no-bare-strings-in-template": {
+      "count": 1
+    }
+  },
+  "src/views/legal/MentionsLegalesView.vue": {
+    "vue/no-bare-strings-in-template": {
+      "count": 1
+    }
+  }
+}

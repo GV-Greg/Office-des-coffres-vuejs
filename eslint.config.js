@@ -45,6 +45,25 @@ export default [
     },
   },
 
+  // Textes en dur dans les gabarits : tout texte passe par vue-i18n. Sont admis les symboles et les noms
+  // propres ; le reste ancien est figé dans eslint-suppressions.json (docs/CONTROLES.md).
+  {
+    files: ['src/**/*.vue'],
+    rules: {
+      'vue/no-bare-strings-in-template': ['error', {
+        allowlist: [
+          // liste par défaut de la règle
+          '(', ')', ',', '.', '&', '+', '-', '=', '*', '/', '#', '%', '!', '?', ':', '[', ']', '{', '}', '<', '>',
+          '\u00b7', '\u2022', '\u2010', '\u2013', '\u2014', '\u2212', '|',
+          // symboles
+          '×', '→', '✕', '▼', '✂', '«', '»',
+          // noms propres
+          'Renaissance Kingdoms', 'APD', 'Office-des-coffres-vuejs', 'Office-des-coffres-backend',
+        ],
+      }],
+    },
+  },
+
   // Nom imposé par la route 404 : la règle « nom de composant en plusieurs
   // mots » n'a pas de sens ici.
   {
