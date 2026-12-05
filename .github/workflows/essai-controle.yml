@@ -1,0 +1,15 @@
+name: Essai du controle workflows
+
+# Défaut VOLONTAIRE : essai du contrôle « workflows ». Cette PR ne sera pas fusionnée.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "${{ github.propriete_inconnue }}"
