@@ -3,6 +3,8 @@
 Référence structurelle chargée à la demande (voir `_IA/ODC/ODC-strategie-tests.md` pour le
 raisonnement complet). Le décompte s'affiche à la fin de la suite et dans la CI (plus recopié, 25/11/2026).
 
+Les contrôles automatiques d'une PR (ESLint, secrets, motifs dangereux, audits) sont à part : voir `CONTROLES.md`.
+
 ## Principe : adapter la portée du test au périmètre du changement
 
 Pendant le développement, ne lancer que les tests du domaine concerné. La suite complète est

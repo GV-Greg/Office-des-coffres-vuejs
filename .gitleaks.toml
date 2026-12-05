@@ -1,0 +1,15 @@
+# Recherche de secrets (job « secrets » de controles.yml, docs/CONTROLES.md). Règles par défaut de gitleaks.
+# Aucune exception de dossier : les valeurs d'essai anciennes sont désignées une à une, par empreinte d'alerte,
+# dans .gitleaksignore.
+
+[extend]
+useDefault = true
+
+# Faux positif : dans un gabarit Vue, une clé de traduction écrite après keypath= est prise pour une clé d'API.
+[[allowlists]]
+description = "Clé de traduction après keypath= dans un gabarit Vue"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "line"
+regexes = ['''keypath="[A-Za-z0-9]+(\.[A-Za-z0-9]+)+"''']
+paths = ['''^src/.*\.vue$''']

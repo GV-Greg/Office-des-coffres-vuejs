@@ -46,7 +46,7 @@ case "$SRC/" in "$DEST"/*) die "le dossier de travail ($SRC) est dans la copie (
 case "$SRC" in
   /mnt/*) ;;
   *) echo "→ le dossier de travail n'est pas sous /mnt : il est déjà sur le système de fichiers Linux. Lancement direct."; cd "$SRC" || exit 2
-     [ "$ONLY_LINT" = "1" ] || exec npx vitest run "${ARGS[@]}"; exec ./node_modules/.bin/eslint src tests scripts ;;
+     [ "$ONLY_LINT" = "1" ] || exec npx vitest run "${ARGS[@]}"; exec ./node_modules/.bin/eslint src tests scripts --pass-on-unpruned-suppressions ;;
 esac
 
 T_ALL=$(now)
@@ -73,7 +73,7 @@ fi
 RC=0
 if [ "$LINT" = "1" ]; then
   t0=$(now)
-  ./node_modules/.bin/eslint src tests scripts; RC=$?
+  ./node_modules/.bin/eslint src tests scripts --pass-on-unpruned-suppressions; RC=$?
   echo "→ eslint : $(secs "$t0" "$(now)") s (code $RC)"
 fi
 if [ "$ONLY_LINT" != "1" ]; then

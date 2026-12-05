@@ -1,10 +1,19 @@
 # Changelog — Office des Coffres (frontend)
 
-Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Une entrée par PR
-mergée sur `main` (ou merge direct pour les deux entrées antérieures aux PR GitHub). Pas de
-versionnage sémantique — chaque merge sur `main` déclenche un déploiement, la date de merge fait
-foi. L'historique détaillé (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et
-`admin/archives/` à la racine du workspace ; ce fichier n'en retient que le résumé daté.
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Une entrée par PR vers
+`main` (ou merge direct pour les deux entrées antérieures aux PR GitHub), datée du jour du **commit**
+et sans numéro de PR (inconnu à ce moment ; le squash l'ajoute au commit de `main`). Une PR fusionnée
+plus tard garde cette date. Les entrées plus anciennes portent la date de merge et le numéro. Pas de
+versionnage sémantique — chaque merge sur `main` déclenche un déploiement. L'historique détaillé
+(raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
+workspace ; ce fichier n'en retient que le résumé daté.
+
+## [2026-12-05] — Contrôles automatiques à la proposition de fusion
+
+### Added
+- Workflow `controles.yml`, non appelé par le déploiement : secrets dans les commits de la PR, motifs dangereux nouveaux, workflows, scripts modifiés, ESLint sans correction automatique (`npm run lint:check`), audits des dépendances de production (aussi chaque lundi). Détail : `docs/CONTROLES.md`.
+- Les images de Docker Hub sont demandées d'abord à un miroir public, à empreinte identique, puis à Docker Hub. Un téléchargement refusé est redemandé jusqu'à cinq fois avant l'échec.
+- Règle des textes en dur dans les gabarits Vue : symboles et noms propres admis, cinq chaînes anciennes figées dans `eslint-suppressions.json`. Aucun fichier de `src/` modifié.
 
 ## [2026-12-04] — PR #186 (Plus de cartes des sources dans le site livré)
 

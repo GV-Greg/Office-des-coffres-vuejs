@@ -1,0 +1,165 @@
+name: Controles
+
+# Contrôles automatiques d'une proposition de fusion. Workflow à part, volontairement NON appelé par deploy.yml :
+# il bloque la fusion, jamais le déploiement. Détail, lancement en local et lignes de base : docs/CONTROLES.md.
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Le lundi, les audits de dépendances seuls : un avis peut paraître sans qu'aucune PR ne soit ouverte.
+    - cron: '17 6 * * 1'
+
+# Jeton GitHub en lecture seule : aucun workflow n'écrit sur le dépôt ni n'appelle l'API.
+permissions:
+  contents: read
+
+
+jobs:
+
+  secrets:
+    name: secrets
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # HEAD est la fusion d'essai de la PR : HEAD^1 la base, HEAD^2 la branche.
+      - name: Chercher des secrets dans les commits de la PR
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh secrets HEAD^1 HEAD^2
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: secrets
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  motifs:
+    name: motifs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Chercher des motifs dangereux nouveaux (Semgrep)
+        run: SEMGREP_REGLES="$RUNNER_TEMP/regles" CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh motifs HEAD^1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: motifs
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  workflows:
+    name: workflows
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Vérifier les workflows (actionlint)
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh workflows HEAD
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: workflows
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  scripts:
+    name: scripts
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Vérifier les scripts modifiés (shellcheck)
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh scripts HEAD^1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scripts
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  # `lint:check` : sans `--fix`, avec les suppressions d'eslint-suppressions.json.
+  eslint:
+    name: eslint
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Analyse du code (ESLint, sans rien modifier)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rapports"
+          if ! npm run lint:check -- --format json --output-file "$RUNNER_TEMP/rapports/eslint.json"; then
+            npm run lint:check || true
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eslint
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
+  audits:
+    name: audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # npm sort en erreur dès qu'il trouve un avis : la décision est prise par scripts/audits.mjs, qui échoue
+      # aussi quand le rapport est absent ou illisible. Dépendances de production seulement.
+      - name: Auditer les dépendances de production
+        run: |
+          mkdir -p "$RUNNER_TEMP/rapports"
+          npm audit --package-lock-only --omit=dev --json > "$RUNNER_TEMP/rapports/npm-audit.json" || true
+          node scripts/audits.mjs --exceptions=scripts/audit-exceptions.json \
+            --npm="$RUNNER_TEMP/rapports/npm-audit.json" \
+            --rapport="$RUNNER_TEMP/rapports/audits.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audits
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30

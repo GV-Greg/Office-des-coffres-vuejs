@@ -1,0 +1,4 @@
+# Alertes anciennes écartées une à une (commit:fichier:règle:ligne). Ajouter une ligne écarte une alerte pour de
+# bon : c'est une décision. Les deux sont des valeurs d'essai écrites dans les tests.
+1bc002420ed28e71fe3abb84ddd73731a6292cae:tests/auth/PasswordReset.test.js:generic-api-key:122
+3f609eda63377468bb2db23d31e327b92b27b6e9:tests/common/maintenance.test.js:generic-api-key:15

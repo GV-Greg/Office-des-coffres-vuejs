@@ -26,6 +26,7 @@
     "test:coverage": "vitest run --coverage",
     "test:contrast": "node tests/browser/textContrast.mjs",
     "lint": "eslint . --fix",
+    "lint:check": "eslint . --pass-on-unpruned-suppressions",
     "format": "prettier --write src/"
   },
   "dependencies": {
