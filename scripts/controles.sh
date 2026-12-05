@@ -22,6 +22,8 @@ GITLEAKS='ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a
 SEMGREP='semgrep/semgrep@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8'                 # 1.188.0
 ACTIONLINT='rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667'            # 1.7.12
 SHELLCHECK='koalaman/shellcheck@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149'         # v0.12.0
+# Navigateurs et leurs bibliothèques : la version doit être celle de @playwright/test dans package.json.
+PLAYWRIGHT='mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27'          # v1.63.0-noble
 
 REGLES_DEPOT='https://github.com/semgrep/semgrep-rules.git'
 REGLES_COMMIT='a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2'
@@ -81,10 +83,10 @@ image() {
   echo "Image : $reference" >&2
 }
 
-usage() { echo "Usage : bash scripts/controles.sh secrets|motifs|workflows|scripts [base] [tête]" >&2; exit 2; }
+usage() { echo "Usage : bash scripts/controles.sh secrets|motifs|workflows|scripts|navigateur [base] [tête]" >&2; exit 2; }
 
 CONTROLE="${1:-}"
-case "$CONTROLE" in secrets|motifs|workflows|scripts) ;; *) usage ;; esac
+case "$CONTROLE" in secrets|motifs|workflows|scripts|navigateur) ;; *) usage ;; esac
 
 RACINE="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 TETE="$(git -C "$RACINE" rev-parse --verify "${3:-HEAD}^{commit}")"
@@ -163,6 +165,18 @@ case "$CONTROLE" in
       LANCER=("${CONTENEUR[@]}" -v "$DEPOT:/depot:ro" -w /depot "$SHELLCHECK" -S warning)
       "${LANCER[@]}" -f json1 "${FICHIERS[@]}" > "$SORTIE/scripts.json" || CODE=$?
       if [ "$CODE" -eq 0 ]; then echo "shellcheck : rien à signaler"; else "${LANCER[@]}" -f gcc "${FICHIERS[@]}" || true; fi
+    fi
+    ;;
+
+  navigateur)
+    image PLAYWRIGHT
+    NAVIGATEUR=(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp --shm-size=1g -v "$DEPOT:/depot" -v "$SORTIE:/sortie" -w /depot)
+    echo "Navigateur : paquets du verrou, état ${TETE:0:7}"
+    # Seule étape avec réseau. La construction et les pages tournent ensuite sans réseau.
+    "${NAVIGATEUR[@]}" "$PLAYWRIGHT" npm ci --no-audit --no-fund > "$TRAVAIL/journal" 2>&1 || { CODE=$?; tail -n 30 "$TRAVAIL/journal"; }
+    if [ "$CODE" -eq 0 ]; then
+      "${NAVIGATEUR[@]}" --network none -e RAPPORTS=/sortie -e ACTUALISER_REFERENCE_AXE="${ACTUALISER_REFERENCE_AXE:-0}" \
+        "$PLAYWRIGHT" npx playwright test || CODE=$?
     fi
     ;;
 esac

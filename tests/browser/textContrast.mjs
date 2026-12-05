@@ -169,24 +169,46 @@ export async function auditPage(browser, baseURL, path, theme) {
 // défaut disparaisse), mais thème, page, élément et texte.
 const keyOf = (theme, path, r) => `${theme} ${path} ${r.element} « ${r.text} »`
 
+export const lireReference = () => JSON.parse(readFileSync(BASELINE, 'utf-8'))
+
+export async function releverContraste(browser, baseURL) {
+  const releve = { belowThreshold: [], unmeasurable: [] }
+  for (const theme of THEMES) for (const path of PUBLIC_PAGES) {
+    const results = await auditPage(browser, baseURL, path, theme)
+    for (const r of results) {
+      if (r.status === 'fail') releve.belowThreshold.push(`${keyOf(theme, path, r)} — ${r.ratio}:1 < ${r.threshold}:1 (${r.color} sur ${r.background})`)
+      if (r.status === 'unmeasurable') releve.unmeasurable.push(`${keyOf(theme, path, r)} — ${r.reason}`)
+    }
+  }
+  releve.belowThreshold.sort(); releve.unmeasurable.sort()
+  return releve
+}
+
+// Un message par constat apparu ou disparu ; liste vide quand le relevé est conforme à la référence.
+export function comparerContraste(reference, releve) {
+  const strip = (line) => line.split(' — ')[0]
+  const messages = []
+  for (const kind of ['belowThreshold', 'unmeasurable']) {
+    const before = new Set(reference[kind].map(strip))
+    const now = new Map(releve[kind].map((l) => [strip(l), l]))
+    const label = kind === 'belowThreshold' ? 'sous le seuil' : 'non mesurable'
+    for (const [k, line] of now) if (!before.has(k)) messages.push(`✗ NOUVEAU ${label} : ${line}`)
+    for (const k of before) if (!now.has(k)) messages.push(`✓ DISPARU (${label}) : ${k} — si c'est une correction, mettre à jour la référence DANS LE MÊME COMMIT`)
+  }
+  return messages
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2)
   const update = args.includes('--update-baseline')
   const [baseURL, executablePath] = args.filter((a) => !a.startsWith('--'))
   const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] })
-  const current = { belowThreshold: [], unmeasurable: [] }
+  let current
   try {
-    for (const theme of THEMES) for (const path of PUBLIC_PAGES) {
-      const results = await auditPage(browser, baseURL, path, theme)
-      for (const r of results) {
-        if (r.status === 'fail') current.belowThreshold.push(`${keyOf(theme, path, r)} — ${r.ratio}:1 < ${r.threshold}:1 (${r.color} sur ${r.background})`)
-        if (r.status === 'unmeasurable') current.unmeasurable.push(`${keyOf(theme, path, r)} — ${r.reason}`)
-      }
-    }
+    current = await releverContraste(browser, baseURL)
   } finally {
     await browser.close()
   }
-  current.belowThreshold.sort(); current.unmeasurable.sort()
 
   if (update) {
     // La régénération n'est jamais silencieuse : le diff s'affiche, ligne par ligne.
@@ -208,19 +230,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
 
   if (!existsSync(BASELINE)) { console.error('Référence absente : lancer avec --update-baseline, puis relire.'); process.exit(1) }
-  const baseline = JSON.parse(readFileSync(BASELINE, 'utf-8'))
-  const strip = (line) => line.split(' — ')[0]
-  let changed = 0
-  for (const kind of ['belowThreshold', 'unmeasurable']) {
-    const before = new Set(baseline[kind].map(strip))
-    const now = new Map(current[kind].map((l) => [strip(l), l]))
-    const added = [...now.keys()].filter((k) => !before.has(k))
-    const removed = [...before].filter((k) => !now.has(k))
-    const label = kind === 'belowThreshold' ? 'sous le seuil' : 'non mesurable'
-    for (const k of added) console.log(`  ✗ NOUVEAU ${label} : ${now.get(k)}`)
-    for (const k of removed) console.log(`  ✓ DISPARU (${label}) : ${k} — si c'est une correction, mettre à jour la référence DANS LE MÊME COMMIT`)
-    changed += added.length + removed.length
-  }
+  const baseline = lireReference()
+  const messages = comparerContraste(baseline, current)
+  for (const message of messages) console.log(`  ${message}`)
+  const changed = messages.length
   console.log(`\n${current.belowThreshold.length} sous le seuil (référence : ${baseline.belowThreshold.length}) · ${current.unmeasurable.length} non mesurables (référence : ${baseline.unmeasurable.length})`)
   if (changed) {
     console.log(`BILAN : l'ensemble a CHANGÉ (${changed} ligne(s)). Seuil WCAG 1.4.3 : 4,5:1, 3:1 pour le grand texte. Corriger, ou — si c'est une correction voulue — régénérer avec --update-baseline et relire le diff.`)

@@ -16,13 +16,14 @@ parité FR/EN) restent les seuls à garder le déploiement.
 | `workflows` | PR, à la demande | une erreur dans `.github/workflows/` (`actionlint`) | le seul message sur `queue` est écarté |
 | `scripts` | PR | une alerte « warning » ou plus (`shellcheck`) dans un `.sh` ajouté ou modifié | sans objet |
 | `eslint` | PR, à la demande | une erreur ESLint, dont un **texte en dur** nouveau dans un gabarit Vue | `eslint-suppressions.json` |
+| `navigateur` | PR, à la demande | sur cinq pages publiques : page absente, erreur en console, défaut d'accessibilité nouveau (axe-core), contraste différent de la référence | `tests/browser/axe.baseline.json`, `tests/browser/textContrast.baseline.json` |
 | `audits` | PR, à la demande, chaque lundi | un avis « high », « critical » ou sans gravité sur une dépendance de production, ou une exception expirée | `scripts/audit-exceptions.json` (vide) |
 
 Chaque travail garde 30 jours son rapport (JSON ou SARIF) en artefact.
 
 ## Lancer en local
 
-Les quatre contrôles en image Docker (images désignées par empreinte) portent sur **l'état commité** : le dépôt est
+Les contrôles en image Docker (images désignées par empreinte) portent sur **l'état commité** : le dépôt est
 cloné dans un dossier temporaire.
 Les images de Docker Hub sont demandées d'abord à son miroir public chez Google (`mirror.gcr.io`), puis à Docker Hub,
 avec la même empreinte. Un téléchargement refusé (image ou règles) est redemandé jusqu'à cinq fois avant l'échec (code 4).
@@ -32,6 +33,7 @@ bash scripts/controles.sh secrets     # depuis l'ancêtre commun avec origin/mai
 bash scripts/controles.sh motifs
 bash scripts/controles.sh workflows
 bash scripts/controles.sh scripts
+bash scripts/controles.sh navigateur   # construit le site et ouvre les pages, environ 1 min (image de 2 Go au premier lancement)
 ```
 
 Les autres :
@@ -43,6 +45,16 @@ node scripts/audits.mjs --exceptions=scripts/audit-exceptions.json --npm=npm-aud
 ```
 
 `npm run lint` corrige le code : aucun contrôle ne l'appelle.
+
+## Navigateur
+
+Le site est construit puis servi par `vite preview` dans l'image officielle de Playwright, **sans réseau** après
+l'installation des paquets ; l'API est placée sur la même origine et simulée. Pages : `/`, `/app/secu/guet`,
+`/app/eco/mines`, `/login`, `/legal/privacy` (`tests/browser/pages.pw.js`). La règle de contraste d'axe est éteinte :
+`tests/browser/textContrast.mjs` mesure le contraste sur sa propre liste de pages, en clair et en sombre.
+
+La version de l'image (`scripts/controles.sh`) doit être celle de `@playwright/test` et `playwright-core` :
+un test le vérifie. Monter de version, c'est changer les trois, empreinte comprise.
 
 ## Textes en dur
 
@@ -56,6 +68,9 @@ Corriger un défaut ancien n'oblige à rien.
 
 - **ESLint** : `npx eslint . --suppress-rule vue/no-bare-strings-in-template` ajoute les violations présentes ;
   `npx eslint . --prune-suppressions` retire les lignes devenues inutiles.
+- **Accessibilité** : `ACTUALISER_REFERENCE_AXE=1 CONTROLES_SORTIE=<dossier> bash scripts/controles.sh navigateur` écrit
+  `axe.baseline.json` dans ce dossier ; le recopier dans `tests/browser/` et relire le diff.
+- **Contraste** : voir l'en-tête de `textContrast.mjs` ; un défaut corrigé se retire de la référence dans le même commit.
 - **Secrets** : ajouter l'empreinte donnée par le rapport dans `.gitleaksignore`, avec une ligne de commentaire. Un
   secret réel ne s'écarte pas : il se remplace.
 - **Audits** : une faille sans correctif s'écarte par une entrée de `scripts/audit-exceptions.json`, les trois champs
