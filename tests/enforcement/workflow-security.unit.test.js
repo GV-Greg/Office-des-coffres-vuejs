@@ -34,6 +34,19 @@ describe('workflows', () => {
     expect(deploy).toMatch(/last-files: index\.html$/m)
   })
 
+  it('chaque appel de l\'action passe adresse, identifiant, mot de passe et nom attendu par secrets.*, jamais en clair', () => {
+    for (const name of files) {
+      const content = read(name)
+      const calls = content.split(/uses: \.\/\.github\/actions\/deploy-site/).slice(1)
+      for (const call of calls) {
+        const block = call.split(/\n\s*- (?:name|uses):/)[0]
+        for (const key of ['server', 'username', 'password', 'expected-name']) {
+          expect(block, `${name} ${key}`).toMatch(new RegExp(`^\\s+${key}: \\$\\{\\{ secrets\\.[A-Z_]+ \\}\\}\\s*$`, 'm'))
+        }
+      }
+    }
+  })
+
   it('le déploiement s\'arrête, sans rien envoyer, quand le secret du nom attendu manque', () => {
     const deploy = read('deploy.yml')
     expect(deploy.indexOf('FTP_CERT_NAME absent')).toBeGreaterThan(0)
@@ -55,10 +68,38 @@ describe('action d\'envoi', () => {
     expect(transport).toContain("['--config', '-']")
   })
 
-  it('les certificats lus sur le serveur ne deviennent jamais des autorités de confiance', () => {
+  it('le certificat est vérifié PENDANT la négociation : aucune option qui affaiblit la vérification, nulle part', () => {
+    for (const name of readdirSync(resolve(action, 'src'))) {
+      const code = source(name).split('\n').filter((line) => !line.trim().startsWith('//') && !line.trim().startsWith('*')).join('\n')
+      expect(code, name).not.toMatch(/rejectUnauthorized/)
+      expect(code, name).not.toMatch(/\binsecure\b/)
+      expect(code, name).not.toMatch(/NODE_TLS_REJECT_UNAUTHORIZED/)
+      expect(code, name).not.toContain('-untrusted')
+    }
+  })
+
+  it('les autorités de confiance de la vérification ne viennent jamais du serveur : `roots` (essais) est la seule entrée, jamais alimentée par la production', () => {
     const certificate = source('certificate.mjs')
-    expect(certificate).toContain("'-untrusted'")
-    expect(certificate).not.toMatch(/\bca\s*:/)
+    expect(certificate.match(/options\.ca = roots/g)).toHaveLength(1)
+    expect(source('main.mjs')).not.toMatch(/roots/)
+    // Les certificats lus sur le serveur ne vont qu'à `cacert` de curl, après la négociation vérifiée.
+    expect(source('main.mjs')).toMatch(/establishPin\(\{ host: inputs\.server, expectedName: inputs\.expectedName, log/)
+  })
+
+  it('curl vérifie lui-même la chaîne et le nom : jamais `insecure`, adresse du certificat et connect-to', () => {
+    const transport = source('transport.mjs')
+    expect(transport).not.toMatch(/'insecure'/)
+    expect(transport).toContain('connect-to')
+    expect(transport).toContain('cacert')
+  })
+
+  it('aucun ::add-mask:: : les entrées viennent de secrets.*, que GitHub masque, et les blancs sont refusés plutôt que rognés', () => {
+    for (const name of readdirSync(resolve(action, 'src'))) {
+      const code = source(name).split('\n').filter((line) => !line.trim().startsWith('//') && !line.trim().startsWith('*')).join('\n')
+      expect(code, name).not.toContain('add-mask')
+    }
+    // Les secrets (adresse, identifiant, nom attendu) ne sont jamais rognés en silence.
+    expect(source('inputs.mjs')).not.toMatch(/get\('(server|username|expected-name)'\)\.trim\(\)/)
   })
 
   it('JavaScript sans dépendance : aucun paquet à installer dans le job qui détient les secrets', () => {

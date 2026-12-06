@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { normalizeDir, readInputs } from '../../.github/actions/deploy-site/src/inputs.mjs'
 
 const env = (extra = {}) => ({
-  INPUT_SERVER: ' hote.exemple.test \n',
+  INPUT_SERVER: 'hote.exemple.test',
   INPUT_USERNAME: 'compte',
   INPUT_PASSWORD: 'se cret',
   'INPUT_EXPECTED-NAME': 'machine.exemple.test',
@@ -13,10 +13,25 @@ const env = (extra = {}) => ({
 })
 
 describe('entrées de l\'action', () => {
-  it('retire les blancs autour du serveur (secret du frontend, 29/11/2026), pas ceux du mot de passe', () => {
-    const inputs = readInputs(env({ INPUT_PASSWORD: ' mot de passe ' }))
-    expect(inputs.server).toBe('hote.exemple.test')
-    expect(inputs.password).toBe(' mot de passe ')
+  it('refuse un blanc ou un saut de ligne autour du serveur, de l\'identifiant et du nom attendu : rien n\'est rogné (secret du frontend, 29/11/2026)', () => {
+    // GitHub masque les secrets tels qu'ils sont : une valeur rognée, imprimée dans un message, pourrait lui échapper.
+    for (const input of ['INPUT_SERVER', 'INPUT_USERNAME', 'INPUT_EXPECTED-NAME'.replace('INPUT_', 'INPUT_')]) {
+      for (const value of [' valeur', 'valeur ', 'valeur\n', '\tvaleur']) {
+        expect(() => readInputs(env({ [input]: value }))).toThrow(/commence ou finit par un blanc/)
+      }
+    }
+  })
+
+  it('le message du refus ne reprend jamais la valeur du secret', () => {
+    expect(() => readInputs(env({ INPUT_SERVER: ' hote-secret.exemple.test ' }))).toThrow(/^(?!.*hote-secret)/s)
+  })
+
+  it('garde le mot de passe tel quel, blancs compris (il n\'est jamais imprimé)', () => {
+    expect(readInputs(env({ INPUT_PASSWORD: ' mot de passe ' })).password).toBe(' mot de passe ')
+  })
+
+  it('un nom attendu vide est permis (le certificat peut porter l\'adresse de connexion)', () => {
+    expect(readInputs(env({ 'INPUT_EXPECTED-NAME': '' })).expectedName).toBe('')
   })
 
   it('normalise les dossiers', () => {

@@ -22,9 +22,11 @@ envoyées, à une adresse devinable).
 tournait sur un Node que GitHub peut cesser d'accepter et manipulait les secrets. Un envoi interrompu puis un commit
 annulé laissait en outre le serveur dans la mauvaise version, sans signal.
 
-**Décision** — Une **action JavaScript sans dépendance** (`.github/actions/deploy-site`) : certificat lu et vérifié
-(OpenSSL ; les intermédiaires lus sur le serveur ne sont jamais des autorités de confiance), clé épinglée pour
-`curl` (chiffrement obligatoire, contrôlée à chaque connexion), même fichier d'état que l'ancienne action (retour
+**Décision** — Une **action JavaScript sans dépendance** (`.github/actions/deploy-site`) : certificat vérifié **pendant la
+négociation TLS** (Node, autorités du système ; le serveur de fichiers n'envoie pas ses intermédiaires, le port 443 du
+même hébergement les envoie avec la même clé : la vérification se fait là, sans aucune connexion non vérifiée ; décision
+de Greg du 06/12/2026, alertes CodeQL), clé épinglée pour `curl` (chiffrement obligatoire, contrôlée à chaque
+connexion) et `curl` vérifie lui-même chaîne et nom (`connect-to`, `cacert` = les intermédiaires vérifiés), sans `insecure`, même fichier d'état que l'ancienne action (retour
 possible en annulant la PR), **état d'intention** écrit avant le premier transfert, ordre sûr, 4 connexions. Le
 **backend l'appelle par son commit complet** : un seul code, plus de copie à tenir identique. Voir
 `docs/DECISIONS.md` du backend.

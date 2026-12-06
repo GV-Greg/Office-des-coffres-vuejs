@@ -52,10 +52,13 @@ l'hébergeur donne au serveur du compte, volontairement pas écrit ici), **pas**
 s'afficherait dans les journaux publics) à créer **dans chaque dépôt** (Settings, Secrets and variables, Actions,
 onglet Secrets) ; le backend utilise la même valeur. Sans lui, le déploiement s'arrête avant tout envoi.
 
-Quand la vérification échoue (« Certificat du serveur refusé »), relever les noms que le certificat porte avec
-l'outil de lecture de certificats de votre poste, puis mettre à jour le secret **dans les deux dépôts** (le
-message d'erreur les liste, mais le secret est masqué dans les journaux). Si un certificat futur porte l'adresse
-de connexion, elle est essayée la première (un avis l'écrit au journal) et le secret devient inutile.
+Quand la vérification échoue (« Certificat du serveur refusé (CODE) »), le journal ne dit que le code de l'erreur
+(les journaux sont publics : ni nom ni adresse). `ERR_TLS_CERT_ALTNAME_INVALID` : le nom attendu n'est plus celui du
+certificat ; relever les noms que le certificat porte avec l'outil de lecture de certificats de votre poste, puis
+mettre à jour le secret **dans les deux dépôts**. Les autres codes disent une chaîne non reconnue ou un serveur
+injoignable. Si un certificat futur porte l'adresse de connexion, elle est essayée la première (un avis l'écrit au
+journal) et le secret devient inutile. Un secret qui commence ou finit par un blanc est **refusé** avec un message
+clair (rien n'est rogné) : le recopier sans espace.
 
 #### Modifier l'action d'envoi
 
