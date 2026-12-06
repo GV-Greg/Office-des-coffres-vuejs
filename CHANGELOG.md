@@ -8,6 +8,16 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Contrôles dans un navigateur à la proposition de fusion
+
+### Added
+- Travail `navigateur` de `controles.yml` : cinq pages publiques du site construit, API simulée, doivent s'afficher sans erreur en console et sans défaut d'accessibilité nouveau (axe-core) ; la mesure de contraste existante s'y ajoute. Même commande en local : `bash scripts/controles.sh navigateur`.
+- Dépendances de développement `@playwright/test` et `@axe-core/playwright`. Aucun fichier de `src/` modifié.
+- Référence de contraste : trois lignes retirées (bouton de retour des pages légales, corrigé depuis son dernier relevé).
+
+### Security
+- `glob` imposé en 14.0.6 au moins (`overrides`) : la version tirée par `@vue/test-utils` portait un avis de gravité moyenne, côté développement.
+
 ## [2026-12-05] — Contrôles automatiques à la proposition de fusion
 
 ### Added

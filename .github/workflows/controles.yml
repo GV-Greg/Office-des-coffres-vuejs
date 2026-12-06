@@ -134,6 +134,27 @@ jobs:
           path: ${{ runner.temp }}/rapports
           retention-days: 30
 
+  # Image officielle de Playwright, la même qu'en local : rendu, polices et navigateur identiques.
+  navigateur:
+    name: navigateur
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pages publiques dans un navigateur (console, accessibilité, contraste)
+        run: CONTROLES_SORTIE="$RUNNER_TEMP/rapports" bash scripts/controles.sh navigateur HEAD
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: navigateur
+          path: ${{ runner.temp }}/rapports
+          retention-days: 30
+
   audits:
     name: audits
     runs-on: ubuntu-latest
