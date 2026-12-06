@@ -8,6 +8,10 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Test des entrées de l'action : un remplacement sans effet retiré (alerte CodeQL 5)
+
+### Fixed
+- `tests/deploy/inputs.unit.test.js` : la liste des entrées contenait un `replace` qui remplaçait un texte par lui-même ; liste écrite directement. Aucun changement de comportement.
 ## [2026-12-06] — Maintenance : le secret n'est plus gardé par le site, cookie HttpOnly (alerte CodeQL 2)
 
 ### Security
