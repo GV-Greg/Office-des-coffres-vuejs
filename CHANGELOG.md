@@ -8,6 +8,14 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Action d'envoi : la commande `pin` dépose la chaîne et le nom pour `curl`
+
+### Changed
+- La commande `pin` de l'action d'envoi écrit, dans un dossier créé pour l'occasion sous le dossier temporaire du runner (droits du propriétaire seul), le **nom que le certificat vérifié porte** et les **intermédiaires** de sa chaîne (PEM), et renvoie leurs **chemins** (`cert-name-file`, `cert-chain-file`). Le nom ne passe jamais par une sortie ni par le journal. But : permettre au backend (`scripts/maintenance.sh`) de vérifier chaîne et nom avec `curl`, comme l'envoi, et de retirer `--insecure`. Aucun changement pour la commande `deploy`.
+
+### Tests
+- `trust.unit.test.js` : contenu du nom et de la chaîne, absence de fichier de chaîne sans intermédiaire, droits des fichiers, dossiers distincts.
+
 ## [2026-12-06] — Test des entrées de l'action : un remplacement sans effet retiré (alerte CodeQL 5)
 
 ### Fixed
