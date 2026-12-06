@@ -12,6 +12,28 @@ workspace ; ce fichier n'en retient que le résumé daté.
 
 ### Fixed
 - `tests/deploy/inputs.unit.test.js` : la liste des entrées contenait un `replace` qui remplaçait un texte par lui-même ; liste écrite directement. Aucun changement de comportement.
+## [2026-12-06] — Maintenance : le secret n'est plus gardé par le site, cookie HttpOnly (alerte CodeQL 2)
+
+### Security
+- L'administrateur **tape** le secret dans le champ de la page de maintenance ; il est envoyé **une fois** à l'API, qui répond par un cookie HttpOnly de 12 h (sans le secret dedans). Le site ne garde plus le secret : ni `sessionStorage`, ni en-tête `X-Maintenance-Bypass` sur chaque appel, ni adresse.
+- Seul un **drapeau** « accès actif » (`maintenance_access` = `1`, onglet) est gardé : il fait envoyer le cookie (`withCredentials`) aux seuls appels de cet administrateur. L'ancienne clé, qui gardait le secret, est effacée au chargement.
+- `/maintenance/<secret>` ne lit plus rien : il renvoie à l'accueil (le secret ne reste pas dans l'historique).
+
+### Changed
+- Texte légal (non substantiel, FR et EN) : la section 5 de `/legal/cookies` ne dit plus qu'aucun cookie HTTP n'est utilisé et cite **l'exception unique** (cookie HTTP d'accès de maintenance, HttpOnly, 12 h au plus, sans le secret, posé seulement quand un administrateur saisit le secret ; exempté du consentement, art. 129) ; la section 3 gagne une phrase de renvoi, **sans carte** : un cookie réservé aux administrateurs ne s'y décrit pas comme ceux que reçoit un joueur.
+- Le champ de la page de maintenance dit que le secret n'est pas gardé.
+- ⚠️ Dépend de back #140 (route `maintenance/bypass`, CORS avec identifiants) : en ligne et mis en cache le 06/12/2026.
+## [2026-12-06] — Textes des pages légales chargés à la demande (bundle principal sous son budget)
+
+### Changed
+- Le bloc `Legal` des locales (un tiers de `fr.json` / `en.json`) passe dans `legal.fr.json` / `legal.en.json`, **chargés à la demande** avec la page : la vue et ses textes arrivent ensemble (`legalPage` dans les quatre routes `/legal/*`). Seuls les trois libellés de liens du pied de page, de l'accueil et de l'inscription restent dans les fichiers principaux.
+- **Bundle principal : 102 301 → 89 327 octets brotli** (−13 Ko ; budget 102 400, qui n'avait plus que 99 octets de marge et bloquait toute phrase de texte légal). Budget **inchangé**. Deux chunks à part : `legal.fr` (≈ 66 Ko brut) et `legal.en` (≈ 59 Ko), chargés une seule fois par langue.
+- Changer de langue sur une page légale charge aussi les textes de la nouvelle langue ; s'ils manquent, la langue ne bascule pas. Un fichier de textes introuvable est traité comme n'importe quelle page à la demande (`chunkReload.js`) : jamais une page légale aux clés brutes.
+- Les messages d'une langue sont **fusionnés** et non plus remplacés : sans cela, `en.json`, arrivé après les textes légaux, les écrasait (régression attrapée en navigateur avant la PR, gardée par un test).
+
+### Tests
+- `i18nLegalLoading.test.js` (chargement, bascule, échec, démarrage en anglais, ordre d'arrivée) ; parité FR/EN sur la langue assemblée et garde du découpage ; aide `readLocale.js` pour les tests qui lisent un texte légal.
+- Vérifié en navigateur sur les constructions de production de `main` et de la branche : **les quatre pages légales, en français et en anglais, affichent exactement le même texte** ; rien de légal n'est téléchargé sur l'accueil ; un chunk manquant donne la page « La porte est restée close ».
 
 ## [2026-12-06] — Action d'envoi : certificat vérifié à la négociation, plus de `::add-mask::` (alertes CodeQL 1 et 2)
 

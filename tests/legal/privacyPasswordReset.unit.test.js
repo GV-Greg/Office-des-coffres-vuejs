@@ -1,8 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — « Mot de passe oublié » dans la politique (§4 et §5). Texte proposé par Claude Code le 24/11/2026, VALIDÉ par Greg (03, toutes les recommandations) : modification NON substantielle, aucun email aux comptes. Les engagements ci-dessous sont
@@ -12,8 +10,7 @@ import { fileURLToPath } from 'node:url'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8'))
+const locale = lang => readLocale(lang)
 
 describe('Politique — réinitialisation du mot de passe', () => {
   it.each(['fr', 'en'])('%s : une ligne du §4 (jeton haché, finalité, base légale) et un paragraphe du §5', (lang) => {

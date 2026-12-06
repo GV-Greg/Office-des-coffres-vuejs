@@ -11,7 +11,8 @@ import fr from '../locales/fr.json'
   d'authentification — restait en français même après un passage en anglais. Une seule
   instance supprime la classe de bug entière.
 
-  Le français est embarqué dans le bundle d'entrée, l'anglais est chargé à la demande.
+  Le français est embarqué dans le bundle d'entrée, l'anglais est chargé à la demande. Les TEXTES DES PAGES LÉGALES
+  (le bloc `Legal`, un tiers des locales) sont chargés à la demande dans les deux langues : voir plus bas, « Pages légales ».
   Charger aussi le français à la demande gagnait ~40 Ko de plus, mais au prix d'un mode de
   défaillance que le site n'avait pas : si la requête de la locale échoue (réseau coupé,
   chunk absent après un déploiement, cache empoisonné), l'interface affiche ses clés brutes
@@ -28,6 +29,14 @@ const loaders = {
   en: () => import('../locales/en.json'),
 }
 
+// Textes des pages légales, un fichier par langue (le bloc `Legal`, sauf les trois libellés de liens du pied de page, de
+// l'accueil et de l'inscription, qui restent dans `fr.json`/`en.json`). Chemins littéraux, pour la même raison que ci-dessus.
+// Une Map plutôt qu'un objet indexé par la langue : pas d'appel de fonction par clé calculée (règle de sécurité du dépôt).
+const legalLoaders = new Map([
+  ['fr', () => import('../locales/legal.fr.json')],
+  ['en', () => import('../locales/legal.en.json')],
+])
+
 const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
@@ -41,6 +50,10 @@ const i18n = createI18n({
 })
 
 const loaded = new Set([DEFAULT_LOCALE])
+const legalLoaded = new Set()
+// Langue VISÉE par la bascule en cours (renseignée dès l'appel de `setLocale`, avant la fin du chargement) : au démarrage, la
+// première navigation part avant que l'anglais ne soit prêt ; sans elle, un visiteur anglais téléchargerait d'abord les textes légaux français.
+let targetLocale = DEFAULT_LOCALE
 
 /*
   ⚠️ EXCEPTION ASSUMÉE à la règle du projet « tout texte d'interface vit dans fr.json ET
@@ -83,8 +96,33 @@ export function loadFailedMessage(locale) {
 export async function loadLocaleMessages(locale) {
   if (loaded.has(locale)) return
   const messages = await loaders[locale]()
-  i18n.global.setLocaleMessage(locale, messages.default ?? messages)
+  // FUSION, jamais remplacement : les textes légaux de cette langue peuvent être arrivés AVANT elle (la première navigation part
+  // avant la fin du chargement de la langue) ; les remplacer les ferait réafficher en clés brutes.
+  i18n.global.mergeLocaleMessage(locale, messages.default ?? messages)
   loaded.add(locale)
+}
+
+/*
+  Pages légales — textes chargés à la demande (06/12/2026).
+
+  Le bloc `Legal` pesait un tiers des locales embarquées dans le bundle d'entrée, alors que seules les quatre pages
+  `/legal/*` le lisent : le bundle principal était au ras de son budget (99 octets de marge), et la moindre phrase de texte
+  légal le faisait dépasser. Il est maintenant chargé AVANT l'affichage d'une page légale, par la route (voir
+  `legalPage` dans `router/index.js`) : une page légale ne s'affiche donc jamais avec ses clés brutes. Si le fichier ne se
+  charge pas, c'est l'échec d'une page chargée à la demande comme les autres — `chunkReload.js` le traite, le message dit de
+  recharger — et jamais une page vide.
+
+  ⚠️ Les libellés de liens vers ces pages (pied de page, accueil, inscription) restent dans `fr.json`/`en.json` : ils
+  s'affichent partout, la page légale pas. Tout nouveau texte légal va dans `legal.<langue>.json` ; tout texte lu ailleurs que
+  dans les quatre pages reste dans le fichier principal (gardé par `tests/enforcement/i18n-parity.unit.test.js`).
+*/
+export async function loadLegalMessages(locale = targetLocale) {
+  if (legalLoaded.has(locale)) return
+  const load = legalLoaders.get(locale)
+  if (!load) throw new Error(`Textes légaux : langue inconnue « ${locale} »`)
+  const messages = await load()
+  i18n.global.mergeLocaleMessage(locale, messages.default ?? messages)
+  legalLoaded.add(locale)
 }
 
 /*
@@ -95,10 +133,15 @@ export async function loadLocaleMessages(locale) {
 */
 export async function setLocale(locale) {
   const target = SUPPORTED_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE
+  targetLocale = target
   try {
     await loadLocaleMessages(target)
+    // Une page légale a déjà été ouverte : elle est peut-être affichée en ce moment, ses textes doivent suivre la langue.
+    // Un échec ici laisse la langue courante, comme celui de la langue elle-même.
+    if (legalLoaded.size > 0) await loadLegalMessages(target)
   } catch (error) {
     console.warn(`[i18n] Impossible de charger la langue « ${target} », l'interface reste en « ${i18n.global.locale.value} ».`, error)
+    targetLocale = i18n.global.locale.value
     return i18n.global.locale.value
   }
   i18n.global.locale.value = target

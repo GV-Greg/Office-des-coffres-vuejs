@@ -41,6 +41,9 @@ scripts pointent sur le dossier entier (`vitest run tests/<domaine>`).
   attend un l'intercepte (`vi.spyOn(console, 'warn').mockImplementation(…)`) et le vérifie.
 - **Un composant qui a besoin du routeur** : `createTestRouter('/adresse/de/départ')` (`tests/helpers/testRouter.js`) dans `global.plugins`. Il porte
   la vraie table des routes, pages remplacées par un bouchon et gardes retirées : ne pas redéclarer de routes à la main.
+- **Lire les textes réels d'une langue** : `readLocale(lang)` (`tests/helpers/readLocale.js`) — le fichier principal PLUS les textes des pages légales, chargés à la
+  demande dans l'application (`legal.<langue>.json`) mais toujours réunis dans un test ; `withRealLocales` s'en sert. Jamais un `import` de `src/locales/*.json`
+  (précompilé par le plugin, inutilisable en test), ni une lecture de `fr.json` seul pour un texte légal.
 - ⚠️ **Sortie console masquée dans une session d'agent** : quand Vitest détecte un agent de code (variables d'environnement posées par l'outil, par
   exemple `CLAUDECODE`), il prend le rapporteur `minimal`, qui n'affiche la console que des tests **en échec**. La CI et un terminal ordinaire
   affichent tout. Pour voir la même chose qu'eux : `npm run test:fast -- --reporter=default`.

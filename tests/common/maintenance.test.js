@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { http } from '../../src/api.js'
 import router from '../../src/router/index.js'
 import useMaintenance, {
-  BYPASS_HEADER, DEFAULT_RETRY_SECONDS, clearBypass, getBypass, isMaintenanceError, setBypass,
+  DEFAULT_RETRY_SECONDS, clearBypass, grantBypass, hasBypassAccess, isMaintenanceError, isValidBypassSecret,
 } from '../../src/use/useMaintenance.js'
 import MaintenanceNotice from '../../src/components/MaintenanceNotice.vue'
 import LoadingOverlay from '../../src/components/LoadingOverlay.vue'
@@ -63,26 +63,28 @@ describe('useMaintenance', () => {
 
   it('n\'accepte qu\'un secret de la forme que le déploiement impose', () => {
     for (const bad of ['', 'a b', 'a"b', 'é', 'x'.repeat(129), undefined]) {
-      expect(setBypass(bad)).toBe(false)
+      expect(isValidBypassSecret(bad)).toBe(false)
     }
-    expect(getBypass()).toBe('')
-    expect(setBypass(SECRET)).toBe(true)
-    expect(getBypass()).toBe(SECRET)
+    expect(isValidBypassSecret(SECRET)).toBe(true)
   })
 
-  it('garde le secret pour l\'onglet seulement, et le retire à la demande', () => {
-    setBypass(SECRET)
-    expect(sessionStorage.getItem('maintenance_bypass')).toBe(SECRET)
-    expect(localStorage.getItem('maintenance_bypass')).toBeNull()
+  it('ne garde qu\'un DRAPEAU pour l\'onglet, jamais le secret, et le retire à la demande', () => {
+    expect(hasBypassAccess()).toBe(false)
+    grantBypass()
+    expect(hasBypassAccess()).toBe(true)
+    expect(sessionStorage.getItem('maintenance_access')).toBe('1')
+    expect(localStorage.getItem('maintenance_access')).toBeNull()
+    // Rien de ce qui est gardé ne ressemble à un secret : une seule clé, la valeur est toujours « 1 ».
+    expect(Object.keys(sessionStorage)).toEqual(['maintenance_access'])
 
     clearBypass()
-    expect(sessionStorage.getItem('maintenance_bypass')).toBeNull()
-    expect(getBypass()).toBe('')
+    expect(sessionStorage.getItem('maintenance_access')).toBeNull()
+    expect(hasBypassAccess()).toBe(false)
   })
 
-  it('un secret présenté retire la page de maintenance affichée avant', () => {
+  it('un accès ouvert retire la page de maintenance affichée avant', () => {
     state.isMaintenance.value = true
-    setBypass(SECRET)
+    grantBypass()
     expect(state.isMaintenance.value).toBe(false)
   })
 })
@@ -109,18 +111,21 @@ describe('api.js', () => {
     expect(state.isMaintenance.value).toBe(false)
   })
 
-  it('présente le secret dans X-Maintenance-Bypass, et seulement s\'il existe', async () => {
+  it('envoie les identifiants (le cookie de maintenance) SEULEMENT une fois l\'accès ouvert, et jamais le secret', async () => {
     const seen = []
     http.defaults.adapter = (config) => {
-      seen.push(config.headers[BYPASS_HEADER])
+      seen.push({ withCredentials: config.withCredentials, headers: Object.keys(config.headers.toJSON()) })
       return Promise.resolve({ data: {}, status: 200, statusText: 'OK', headers: {}, config })
     }
 
     await http.get('map')
-    setBypass(SECRET)
+    grantBypass()
     await http.get('map')
 
-    expect(seen).toEqual([undefined, SECRET])
+    expect(seen[0].withCredentials).toBeFalsy()
+    expect(seen[1].withCredentials).toBe(true)
+    // L'ancien en-tête de secret n'existe plus.
+    for (const call of seen) expect(call.headers.map((h) => h.toLowerCase())).not.toContain('x-maintenance-bypass')
   })
 })
 
@@ -159,7 +164,7 @@ describe('MaintenanceNotice', () => {
   })
 
   it('rappelle à l\'administrateur qu\'il voit l\'Office fermé, et lui laisse sortir', async () => {
-    setBypass(SECRET)
+    grantBypass()
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload })
 
@@ -169,7 +174,7 @@ describe('MaintenanceNotice', () => {
 
     await wrapper.get('[data-testid="maintenance-bypass-leave"]').trigger('click')
 
-    expect(getBypass()).toBe('')
+    expect(hasBypassAccess()).toBe(false)
     expect(reload).toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
@@ -196,20 +201,19 @@ describe('MaintenanceNotice', () => {
 })
 
 describe('route /maintenance/:secret', () => {
-  it('retient le secret puis renvoie à l\'accueil, sans laisser la page dans l\'historique', () => {
+  it('ne lit PLUS le secret : elle renvoie à l\'accueil, sans laisser la page dans l\'historique', () => {
     const route = router.getRoutes().find((r) => r.name === 'maintenance-bypass')
 
     expect(route.path).toBe('/maintenance/:secret')
     expect(route.beforeEnter({ params: { secret: SECRET } })).toEqual({ name: 'home', replace: true })
-    expect(getBypass()).toBe(SECRET)
+    expect(hasBypassAccess()).toBe(false)
+    expect(sessionStorage.length).toBe(0)
   })
 
-  it('ignore un secret de forme invalide', () => {
+  it('le code de la route n\'utilise pas son paramètre', () => {
     const route = router.getRoutes().find((r) => r.name === 'maintenance-bypass')
 
-    route.beforeEnter({ params: { secret: 'pas valide!' } })
-
-    expect(getBypass()).toBe('')
+    expect(route.beforeEnter.length).toBe(0)
   })
 })
 
@@ -332,28 +336,50 @@ describe('loader de la vérification de démarrage', () => {
 describe('accès administrateur depuis la page de maintenance', () => {
   const answer = (status, data) => (config) => Promise.resolve({ data, status, statusText: '', headers: {}, config })
   const maintenance503 = { success: false, message: 'maintenance', retry_after: 300 }
+  // Le serveur : `maintenance/bypass` répond selon `exchange`, `auth/me` selon `check` (le cookie ouvre-t-il l'API ?).
+  const server = ({ exchange = [200, { success: true }], check = [401, { message: 'Unauthenticated.' }] } = {}, seen = []) => (config) => {
+    seen.push(config)
+    const [status, data] = config.url === 'maintenance/bypass' ? exchange : check
+    return answer(status, data)(config)
+  }
 
-  it('essaie le secret auprès de l\'API, sans jeton, avec l\'en-tête de contournement, avant de le garder', async () => {
-    let seen
-    http.defaults.adapter = (config) => {
-      seen = config
-      return answer(401, { message: 'Unauthenticated.' })(config)
-    }
+  it('échange le secret contre le cookie (une fois, avec les identifiants), vérifie qu\'il ouvre l\'API, puis lève le drapeau', async () => {
+    const seen = []
+    http.defaults.adapter = server({}, seen)
 
     expect(await tryBypass(`  ${SECRET} `)).toBe('ok')
 
-    expect(seen.url).toBe('auth/me')
-    expect(seen.headers[BYPASS_HEADER]).toBe(SECRET)
-    expect(seen.headers.Authorization).toBeUndefined()
-    expect(seen.timeout).toBe(TRY_BYPASS_TIMEOUT_MS)
-    expect(getBypass()).toBe(SECRET)
+    expect(seen.map((c) => c.url)).toEqual(['maintenance/bypass', 'auth/me'])
+    expect(seen[0].method).toBe('post')
+    expect(JSON.parse(seen[0].data)).toEqual({ secret: SECRET })
+    expect(seen[0].withCredentials).toBe(true)
+    expect(seen[0].timeout).toBe(TRY_BYPASS_TIMEOUT_MS)
+    // La vérification ne porte ni jeton ni secret, seulement le cookie.
+    expect(seen[1].withCredentials).toBe(true)
+    expect(seen[1].headers.Authorization).toBeUndefined()
+    expect(JSON.stringify(seen[1].headers)).not.toContain(SECRET)
+    expect(hasBypassAccess()).toBe(true)
   })
 
-  it('un secret refusé par l\'API (toujours 503) n\'est pas mémorisé', async () => {
-    http.defaults.adapter = answer(503, maintenance503)
+  it('le secret n\'est gardé nulle part : ni stockage, ni en-tête, ni adresse', async () => {
+    const seen = []
+    http.defaults.adapter = server({}, seen)
+
+    await tryBypass(SECRET)
+
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain(SECRET)
+    expect(JSON.stringify({ ...localStorage })).not.toContain(SECRET)
+    for (const call of seen) {
+      expect(call.url).not.toContain(SECRET)
+      expect(JSON.stringify(call.headers)).not.toContain(SECRET)
+    }
+  })
+
+  it('un secret refusé par l\'API (422 unique) n\'ouvre rien', async () => {
+    http.defaults.adapter = server({ exchange: [422, { success: false, message: 'bypass_refused' }] })
 
     expect(await tryBypass(SECRET)).toBe('refused')
-    expect(getBypass()).toBe('')
+    expect(hasBypassAccess()).toBe(false)
   })
 
   it('un secret de forme invalide n\'atteint même pas l\'API', async () => {
@@ -366,29 +392,40 @@ describe('accès administrateur depuis la page de maintenance', () => {
     expect(adapter).not.toHaveBeenCalled()
   })
 
-  it('un réseau coupé ou un délai dépassé est dit comme tel, rien n\'est mémorisé', async () => {
+  it('un réseau coupé ou un délai dépassé est dit comme tel, rien n\'est ouvert', async () => {
     http.defaults.adapter = () => Promise.reject(new Error('Network Error'))
 
     expect(await tryBypass(SECRET)).toBe('error')
-    expect(getBypass()).toBe('')
+    expect(hasBypassAccess()).toBe(false)
   })
 
-  it('l\'en-tête essayé l\'emporte sur un ancien secret mémorisé (intercepteur de api.js)', async () => {
-    setBypass('ancien-secret-0123456789')
-    let seen
-    http.defaults.adapter = (config) => {
-      seen = config.headers[BYPASS_HEADER]
-      return answer(503, maintenance503)(config)
+  it('un limiteur (429), une route absente (404) ou une erreur serveur : « vérification impossible », jamais « refusé »', async () => {
+    for (const status of [429, 404, 500, 503]) {
+      http.defaults.adapter = server({ exchange: [status, { message: 'x' }] })
+      expect(await tryBypass(SECRET)).toBe('error')
     }
+    expect(hasBypassAccess()).toBe(false)
+  })
 
-    await tryBypass(SECRET)
+  it('un cookie que le navigateur refuse (l\'API reste fermée après l\'échange) n\'ouvre pas l\'accès', async () => {
+    http.defaults.adapter = server({ check: [503, maintenance503] })
 
-    expect(seen).toBe(SECRET)
+    expect(await tryBypass(SECRET)).toBe('error')
+    expect(hasBypassAccess()).toBe(false)
+  })
+
+  it('un onglet qui gardait l\'ancien secret l\'efface au chargement', async () => {
+    sessionStorage.setItem('maintenance_bypass', 'ancien-secret-0123456789')
+    vi.resetModules()
+
+    await import('../../src/use/useMaintenance.js')
+
+    expect(sessionStorage.getItem('maintenance_bypass')).toBeNull()
   })
 
   it('le lien ouvre un champ masqué, le bon secret ouvre l\'accès et recharge le site', async () => {
     state.isMaintenance.value = true
-    http.defaults.adapter = answer(401, { message: 'Unauthenticated.' })
+    http.defaults.adapter = server()
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload })
 
@@ -404,14 +441,14 @@ describe('accès administrateur depuis la page de maintenance', () => {
     await wrapper.get('[data-testid="maintenance-admin-form"]').trigger('submit')
     await flushPromises()
 
-    expect(getBypass()).toBe(SECRET)
+    expect(hasBypassAccess()).toBe(true)
     expect(reload).toHaveBeenCalledTimes(1)
     vi.unstubAllGlobals()
   })
 
   it('un mauvais secret affiche « Secret refusé. », vide le champ, ne recharge pas', async () => {
     state.isMaintenance.value = true
-    http.defaults.adapter = answer(503, maintenance503)
+    http.defaults.adapter = server({ exchange: [422, { success: false, message: 'bypass_refused' }] })
     const reload = vi.fn()
     vi.stubGlobal('location', { ...window.location, reload })
 
@@ -423,9 +460,18 @@ describe('accès administrateur depuis la page de maintenance', () => {
 
     expect(wrapper.get('[data-testid="maintenance-admin-error"]').text()).toBe('Secret refusé.')
     expect(wrapper.get('[data-testid="maintenance-admin-input"]').element.value).toBe('')
-    expect(getBypass()).toBe('')
+    expect(hasBypassAccess()).toBe(false)
     expect(reload).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+
+  it('le champ dit que le secret n\'est pas gardé, en français puis en anglais', async () => {
+    state.isMaintenance.value = true
+    for (const [locale, text] of [['fr', 'Le secret n\'est pas gardé'], ['en', 'The secret is not kept']]) {
+      const wrapper = mountNotice(locale)
+      await wrapper.get('[data-testid="maintenance-admin-toggle"]').trigger('click')
+      expect(wrapper.get('[data-testid="maintenance-admin-hint"]').text()).toContain(text)
+    }
   })
 
   it('en anglais, le lien et le message d\'erreur sont traduits', async () => {

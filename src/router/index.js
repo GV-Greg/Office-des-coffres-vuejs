@@ -7,8 +7,13 @@ import VerifyEmailView from '@/views/auth/VerifyEmailView.vue'
 import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
-import { setBypass } from '@/use/useMaintenance'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
+import { loadLegalMessages } from '@/i18n/index'
+
+// Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
+// passer telle quelle l'erreur d'un chunk manquant : `chunkReload.js` la reconnaît et la traite comme celle de n'importe
+// quelle page chargée à la demande, au lieu d'afficher la page avec ses clés brutes.
+const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).then(([module]) => module)
 
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   const authStore = useAuthStore()
@@ -105,28 +110,26 @@ const router = createRouter({
       meta: { public: true },
     },
     {
-      // Entrée de l'administrateur pendant une maintenance (use/useMaintenance.js) : retient le
-      // secret pour l'onglet puis file à l'accueil. Un secret de forme invalide est ignoré, la
-      // page ne dit rien — rien à deviner. Voir backend, docs/ARCHITECTURE.md « Mode maintenance ».
+      // Ancienne entrée de l'administrateur pendant une maintenance (jusqu'au 06/12/2026) : le secret passait par l'adresse, donc par
+      // l'historique du navigateur. Il se TAPE désormais dans le champ de la page de maintenance (use/useMaintenance.js) ; cette adresse
+      // ne lit PLUS RIEN et renvoie à l'accueil (`replace` : le secret ne reste pas dans l'historique). Gardée pour ne pas tomber sur
+      // une page « introuvable » avec un vieux marque-page.
       path: '/maintenance/:secret',
       name: 'maintenance-bypass',
       meta: { public: true },
       component: { render: () => null },
-      beforeEnter: (to) => {
-        setBypass(String(to.params.secret))
-        return { name: 'home', replace: true }
-      },
+      beforeEnter: () => ({ name: 'home', replace: true }),
     },
     {
       path: '/legal/cookies',
       name: 'legal-cookies',
-      component: () => import('@/views/legal/CookiesPolicyView.vue'),
+      component: legalPage(() => import('@/views/legal/CookiesPolicyView.vue')),
       meta: { public: true },
     },
     {
       path: '/legal/privacy',
       name: 'legal-privacy',
-      component: () => import('@/views/legal/PrivacyPolicyView.vue'),
+      component: legalPage(() => import('@/views/legal/PrivacyPolicyView.vue')),
       meta: { public: true },
     },
     {
@@ -134,13 +137,13 @@ const router = createRouter({
       // ici.
       path: '/legal/data',
       name: 'legal-data',
-      component: () => import('@/views/legal/DataPageView.vue'),
+      component: legalPage(() => import('@/views/legal/DataPageView.vue')),
       meta: { public: true },
     },
     {
       path: '/legal/mentions',
       name: 'legal-mentions',
-      component: () => import('@/views/legal/MentionsLegalesView.vue'),
+      component: legalPage(() => import('@/views/legal/MentionsLegalesView.vue')),
       meta: { public: true },
     },
     {

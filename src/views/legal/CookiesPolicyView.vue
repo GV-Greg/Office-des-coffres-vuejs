@@ -110,6 +110,7 @@
           <section>
             <h3>{{ t('Legal.Cookies.Section5.Title') }}</h3>
             <p>{{ t('Legal.Cookies.Section5.Content') }}</p>
+            <p class="mt-2">{{ t('Legal.Cookies.Section5.Exception') }}</p>
           </section>
 
           <section>
