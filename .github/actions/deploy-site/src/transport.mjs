@@ -1,5 +1,9 @@
-// Transferts par `curl`, chiffrement obligatoire, clé du serveur épinglée.
+// Transferts par `curl`, chiffrement obligatoire, certificat VÉRIFIÉ par `curl` lui-même et clé du serveur épinglée.
 //
+// - `curl` vérifie la chaîne et le nom du certificat (jamais `insecure`). Le certificat du serveur de fichiers porte le nom de la
+//   machine d'hébergement, pas l'adresse de connexion : l'adresse du fichier de configuration est ce nom (`ctx.name`) et `connect-to`
+//   renvoie la connexion vers l'adresse réelle. Le port 21 n'envoie pas les certificats intermédiaires : `ctx.cacert` (un fichier
+//   PEM) porte ceux de la chaîne vérifiée par certificate.mjs, dont `curl` complète la chaîne.
 // - Les identifiants passent par l'entrée standard (`--config -`), jamais par la ligne de commande.
 // - Une seule exécution de `curl` enchaîne plusieurs opérations (sections séparées par `next`) ; le
 //   code de sortie et le message de chacune sont lus dans `write-out`.
@@ -29,11 +33,13 @@ const TOLERATED = {
 }
 
 export function buildConfig(ctx, ops) {
-  const base = `ftp://${ctx.host}${ctx.port === 21 ? '' : `:${ctx.port}`}/`
+  const name = ctx.name || ctx.host // le nom que le certificat porte
+  const base = `ftp://${name}${ctx.port === 21 ? '' : `:${ctx.port}`}/`
   const common = [
     `user = ${quoteValue(`${ctx.username}:${ctx.password}`)}`,
     'ssl-reqd',
-    'insecure', // le certificat ne porte pas l'adresse de connexion : la clé épinglée le remplace
+    ...(ctx.cacert ? [`cacert = ${quoteValue(ctx.cacert)}`] : []),
+    ...(name !== ctx.host ? [`connect-to = ${quoteValue(`${name}:${ctx.port}:${ctx.host}:${ctx.port}`)}`] : []),
     `pinnedpubkey = ${quoteValue(ctx.pin)}`,
     'proto = "=ftp"',
     'ftp-method = nocwd',
@@ -97,11 +103,13 @@ export function runCurl(config, { timeoutMs = 1_800_000 } = {}) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
- * @param {{host: string, port: number, username: string, password: string, pin: string}} ctx
+ * @param {{host: string, port: number, username: string, password: string, pin: string, name?: string, cacert?: string}} ctx
  * @returns {{ run(ops): Promise<Array<{op, code: number, message: string, absent: boolean}>> }}
  */
 export function createTransport(ctx, { run = runCurl, wait = sleep, log = () => {} } = {}) {
-  const redact = (text) => text.split(ctx.password).join('***').split(ctx.username).join('***')
+  // Plus de `::add-mask::` : GitHub masque les secrets, mais un message de curl peut aussi citer l'adresse réelle (une IP, que rien ne masque).
+  const secrets = [ctx.password, ctx.username, ctx.host, ctx.name].filter(Boolean)
+  const redact = (text) => secrets.reduce((out, secret) => out.split(secret).join('***'), text)
 
   async function batch(ops) {
     const { stdout, stderr } = await run(buildConfig(ctx, ops))
@@ -120,7 +128,10 @@ export function createTransport(ctx, { run = runCurl, wait = sleep, log = () => 
       const results = await batch(pending)
       const failed = results.filter((r) => r.code !== 0 && !r.absent)
       const fatal = failed.find((r) => FATAL.has(r.code))
-      if (fatal) throw new Error(`Connexion refusée (curl ${fatal.code} : ${redact(fatal.message)}). Rien de plus n'est envoyé.`)
+      if (fatal) {
+        const hint = fatal.code === 90 ? " La clé du serveur de fichiers n'est pas celle de son serveur web, sur laquelle l'épinglage est établi (certificate.mjs)." : ''
+        throw new Error(`Connexion refusée (curl ${fatal.code} : ${redact(fatal.message)}).${hint} Rien de plus n'est envoyé.`)
+      }
       done.push(...results.filter((r) => r.code === 0 || r.absent))
       if (!failed.length) break
       if (attempt >= ATTEMPTS) {

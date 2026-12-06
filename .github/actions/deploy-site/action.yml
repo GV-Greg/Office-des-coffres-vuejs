@@ -1,7 +1,7 @@
 name: 'Envoi vérifié du site'
 description: >-
   Envoie vers l'hébergement les seuls fichiers modifiés, en connexion chiffrée, après avoir vérifié le
-  certificat du serveur et épinglé sa clé publique. Même fichier d'état que l'ancienne action d'envoi. La
+  certificat du serveur (pendant la négociation TLS, jamais sans vérification) et épinglé sa clé publique. Même fichier d'état que l'ancienne action d'envoi. La
   commande `pin` seule vérifie le certificat et renvoie la clé, pour la maintenance.
 
 inputs:

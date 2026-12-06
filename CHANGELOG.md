@@ -8,6 +8,17 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Action d'envoi : certificat vérifié à la négociation, plus de `::add-mask::` (alertes CodeQL 1 et 2)
+
+### Security
+- Le certificat du serveur est vérifié **pendant** la négociation TLS (chaîne et nom, par Node) sur le port 443 de l'hébergement ; plus aucune connexion non vérifiée (`rejectUnauthorized: false` supprimé, OpenSSL et `-untrusted` aussi).
+- `curl` vérifie lui-même la chaîne et le nom (`connect-to`, intermédiaires vérifiés en `cacert`) : l'option `insecure` disparaît ; la clé épinglée reste contrôlée avant tout identifiant.
+- Plus de `::add-mask::` : les entrées viennent de `secrets.*`. Un blanc autour d'un secret est refusé (message clair, sans la valeur) au lieu d'être rogné.
+- Les messages de refus ne contiennent plus que le code de l'erreur (journaux publics).
+
+### Changed
+- ⚠️ Le backend appelle l'action par son commit : une PR backend de réépinglage suit la fusion.
+
 ## [2026-12-06] — Accessibilité : les défauts relevés par le contrôle navigateur sont corrigés
 
 ### Fixed

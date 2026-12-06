@@ -24,11 +24,16 @@ export function readInputs(env) {
   const command = get('command').trim() || 'deploy'
   if (!['deploy', 'pin'].includes(command)) throw new Error(`Commande inconnue : « ${command} » (deploy ou pin).`)
 
-  // Un blanc en tête ou en fin d'un secret a déjà fait échouer `curl` (secret de l'adresse du frontend, 29/11/2026).
-  const server = get('server').trim()
-  const username = get('username').trim()
+  // Un blanc en tête ou en fin d'un secret a déjà fait échouer `curl` (secret de l'adresse du frontend, 29/11/2026). Il est REFUSÉ, jamais
+  // rogné : GitHub masque les secrets tels qu'ils sont ; une valeur rognée et imprimée dans un message pourrait échapper au masque, et
+  // l'action n'a plus de commande `::add-mask::` pour la rattraper.
+  const server = get('server')
+  const username = get('username')
   const password = get('password')
-  if (!server || !username || !password) throw new Error('Le serveur, l\'identifiant et le mot de passe sont exigés.')
+  if (!server.trim() || !username.trim() || !password) throw new Error('Le serveur, l\'identifiant et le mot de passe sont exigés.')
+  for (const [what, value] of [['serveur', server], ['identifiant', username], ['nom attendu', get('expected-name')]]) {
+    if (value !== value.trim()) throw new Error(`Le ${what} commence ou finit par un blanc ou un saut de ligne : corrigez le secret GitHub correspondant (rien n'est rogné, rien n'est envoyé).`)
+  }
   for (const [what, value] of [['serveur', server], ['identifiant', username], ['mot de passe', password]]) {
     if (/[\r\n\0]/.test(value)) throw new Error(`Le ${what} contient un saut de ligne ou un caractère nul.`)
   }
@@ -36,7 +41,7 @@ export function readInputs(env) {
   const port = Number(get('port').trim() || 21)
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Port invalide.')
 
-  const base = { command, server, username, password, port, expectedName: get('expected-name').trim() }
+  const base = { command, server, username, password, port, expectedName: get('expected-name') }
   if (command === 'pin') return base
 
   return {
