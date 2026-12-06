@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — le chapitre « Animation » de la politique et de la politique des cookies (Décode le code et Grille des lots, UN seul :, analysé le 11/11/2026). Rien ne se déploie avant que
@@ -14,8 +12,7 @@ import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal
+const locale = lang => readLocale(lang).Legal
 
 describe('Politique — Animation (Décode le code, Grille des lots)', () => {
   it.each(['fr', 'en'])('%s : les insertions existent (§3, §5, §6), une ligne par activité au §3', (lang) => {

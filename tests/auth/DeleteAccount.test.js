@@ -5,15 +5,12 @@ import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import ProfilView from '../../src/views/auth/ProfilView.vue'
 import { useAuthStore } from '../../src/stores/authStore'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
-// Lecture brute plutôt qu'un `import ... from '.json'` : `@intlify/unplugin-vue-i18n` compile
+// Lecture brute (aide partagée) plutôt qu'un `import ... from '.json'` : `@intlify/unplugin-vue-i18n` compile
 // les fichiers de `src/locales/**` en messages précompilés, un import direct ne rendrait donc
-// pas l'objet JSON attendu (même famille de piège que `tm()` sans `rt()`).
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const readLocale = (lang) => JSON.parse(fs.readFileSync(path.join(localesDir, `${lang}.json`), 'utf8'))
+// pas l'objet JSON attendu (même famille de piège que `tm()` sans `rt()`). Les textes de la politique (page légale,
+// chargés à la demande dans l'application) y sont réunis au fichier principal.
 const frLocale = readLocale('fr')
 const enLocale = readLocale('en')
 

@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from './readLocale.js'
 
 /*
   Messages d'un test d'i18n : les VRAIS textes de l'application (src/locales/*.json), sur lesquels le test pose ses propres valeurs.
@@ -9,10 +7,9 @@ import { fileURLToPath } from 'node:url'
   changent pas) ; tout le reste vient des locales réelles. Une clé qui n'existe NI dans le test NI dans les locales réelles reste signalée : c'est
   alors une vraie clé manquante.
 
-  Lecture par fs : un import de src/locales/*.json est précompilé par le plugin vue-i18n et rend des messages inutilisables en test.
+  Les textes des pages légales (fichiers à part, chargés à la demande dans l'application) y sont réunis : voir readLocale.js.
 */
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const read = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf8'))
+const read = readLocale
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 

@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — la « Gestion des stocks » (les inventaires, en base pour un joueur connecté) dans la politique, « Vos données » et les
@@ -15,8 +13,7 @@ import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8'))
+const locale = lang => readLocale(lang)
 const fieldsText = fields => fields.map(f => `${f.Label} ${f.Text}`).join(' ')
 
 describe('Politique — Bilan des stocks', () => {

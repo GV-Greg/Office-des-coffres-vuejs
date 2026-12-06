@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — les promesses du §5 de /legal/privacy, au mot près.
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url'
 */
 
 const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const section5 = (lang) => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal.Privacy.Section5
+const section5 = (lang) => readLocale(lang).Legal.Privacy.Section5
 
 const PROMISES = {
   fr: {
