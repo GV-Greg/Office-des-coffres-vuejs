@@ -16,6 +16,10 @@ workspace ; ce fichier n'en retient que le résumé daté.
 ### Tests
 - `trust.unit.test.js` : contenu du nom et de la chaîne, absence de fichier de chaîne sans intermédiaire, droits des fichiers, dossiers distincts.
 
+## [2026-12-06] — Test des entrées de l'action : un remplacement sans effet retiré (alerte CodeQL 5)
+
+### Fixed
+- `tests/deploy/inputs.unit.test.js` : la liste des entrées contenait un `replace` qui remplaçait un texte par lui-même ; liste écrite directement. Aucun changement de comportement.
 ## [2026-12-06] — Maintenance : le secret n'est plus gardé par le site, cookie HttpOnly (alerte CodeQL 2)
 
 ### Security
