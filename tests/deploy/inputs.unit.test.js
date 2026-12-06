@@ -15,7 +15,7 @@ const env = (extra = {}) => ({
 describe('entrées de l\'action', () => {
   it('refuse un blanc ou un saut de ligne autour du serveur, de l\'identifiant et du nom attendu : rien n\'est rogné (secret du frontend, 29/11/2026)', () => {
     // GitHub masque les secrets tels qu'ils sont : une valeur rognée, imprimée dans un message, pourrait lui échapper.
-    for (const input of ['INPUT_SERVER', 'INPUT_USERNAME', 'INPUT_EXPECTED-NAME'.replace('INPUT_', 'INPUT_')]) {
+    for (const input of ['INPUT_SERVER', 'INPUT_USERNAME', 'INPUT_EXPECTED-NAME']) {
       for (const value of [' valeur', 'valeur ', 'valeur\n', '\tvaleur']) {
         expect(() => readInputs(env({ [input]: value }))).toThrow(/commence ou finit par un blanc/)
       }
