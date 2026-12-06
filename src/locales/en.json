@@ -365,6 +365,7 @@
     }
   },
   "NavBar": {
+    "Label": "Office bar",
     "Home": "Home",
     "CharacterSelector": "Switch character",
     "Logout": "Log out",
@@ -372,6 +373,7 @@
     "Admin": "Admin"
   },
   "NavMenu": {
+    "Label": "Module menu",
     "Home": "Home",
     "Economy": "Economy",
     "Security": "Security",

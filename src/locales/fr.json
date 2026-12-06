@@ -365,6 +365,7 @@
     }
   },
   "NavBar": {
+    "Label": "Barre de l'Office",
     "Home": "Accueil",
     "CharacterSelector": "Changer de personnage",
     "Logout": "Se déconnecter",
@@ -372,6 +373,7 @@
     "Admin": "Admin"
   },
   "NavMenu": {
+    "Label": "Menu des modules",
     "Home": "Accueil",
     "Economy": "Économie",
     "Security": "Sécurité",

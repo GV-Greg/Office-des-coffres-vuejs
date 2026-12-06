@@ -1,23 +1,10 @@
 {
   "note": "Défauts d'accessibilité connus, par page et par règle (nombre d'éléments). Voir docs/CONTROLES.md : l'agrandir est une décision de Greg.",
   "pages": {
-    "/": {
-      "label-content-name-mismatch": 1
-    },
-    "/app/secu/guet": {
-      "label-content-name-mismatch": 1,
-      "landmark-unique": 1
-    },
-    "/app/eco/mines": {
-      "label-content-name-mismatch": 1,
-      "landmark-unique": 1
-    },
-    "/login": {
-      "label-content-name-mismatch": 1
-    },
-    "/legal/privacy": {
-      "heading-order": 1,
-      "label-content-name-mismatch": 1
-    }
+    "/": {},
+    "/app/secu/guet": {},
+    "/app/eco/mines": {},
+    "/login": {},
+    "/legal/privacy": {}
   }
 }
