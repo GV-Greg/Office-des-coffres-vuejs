@@ -1,0 +1,28 @@
+name: Essai envoi (jamais fusionné)
+
+# Essai du 06/12/2026 : ne s'exécute que dans la proposition de fusion d'essai, fermée sans fusion. Lecture seule du fichier d'état ;
+# le journal public ne contient que des oui/non et des codes (voir scripts/essai-envoi.mjs).
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    name: essai
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Éprouver la vérification et le téléchargement
+        env:
+          ESSAI_SERVEUR: ${{ secrets.FTP_SERVER }}
+          ESSAI_UTILISATEUR: ${{ secrets.FTP_USERNAME }}
+          ESSAI_MOT_DE_PASSE: ${{ secrets.FTP_PASSWORD }}
+          ESSAI_NOM: ${{ secrets.FTP_CERT_NAME }}
+          ESSAI_DOSSIER: front/
+        run: node scripts/essai-envoi.mjs
