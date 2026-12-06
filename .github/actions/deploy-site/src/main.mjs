@@ -9,6 +9,7 @@ import process from 'node:process'
 import { establishPin, toPem } from './certificate.mjs'
 import { deploy } from './deploy.mjs'
 import { readInputs } from './inputs.mjs'
+import { writeTrustFiles } from './trust.mjs'
 import { createTransport } from './transport.mjs'
 
 const fail = (message) => {
@@ -22,7 +23,11 @@ async function main() {
   const { pin, name, intermediates } = await establishPin({ host: inputs.server, expectedName: inputs.expectedName, log: (m) => console.log(`::notice::${m}`) })
 
   if (inputs.command === 'pin') {
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `pinned-pubkey=${pin}\n`)
+    if (process.env.GITHUB_OUTPUT) {
+      // Les chemins (jamais le nom ni la chaîne elle-même) : de quoi vérifier chaîne et nom avec `curl`, sans `--insecure`.
+      const { chainFile, nameFile } = writeTrustFiles({ name, intermediates })
+      appendFileSync(process.env.GITHUB_OUTPUT, `pinned-pubkey=${pin}\ncert-name-file=${nameFile}\n${chainFile ? `cert-chain-file=${chainFile}\n` : ''}`)
+    }
     console.log('Certificat du serveur vérifié, clé publique relevée.')
     return
   }

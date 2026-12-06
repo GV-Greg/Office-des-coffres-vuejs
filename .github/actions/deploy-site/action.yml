@@ -59,6 +59,10 @@ inputs:
 outputs:
   pinned-pubkey:
     description: "Clé publique du serveur à épingler (sha256//…), renvoyée par la commande pin"
+  cert-name-file:
+    description: "Chemin d'un fichier (dossier temporaire du runner) portant le nom que le certificat vérifié porte ; commande pin seulement. Le nom n'est jamais une sortie."
+  cert-chain-file:
+    description: "Chemin du fichier PEM des intermédiaires de la chaîne vérifiée, pour `curl --cacert` ; commande pin seulement, absent si la chaîne n'en compte pas"
 
 runs:
   using: node24
