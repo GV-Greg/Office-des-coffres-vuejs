@@ -1,6 +1,9 @@
 # Étape de base
 FROM node:22-alpine
 
+# bash, curl et openssl : les tests du déploiement (tests/deploy) lancent les vrais binaires, comme la CI
+RUN apk add --no-cache bash curl openssl
+
 # Définition du répertoire de travail
 WORKDIR /app
 

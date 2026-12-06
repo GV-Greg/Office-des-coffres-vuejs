@@ -53,7 +53,7 @@
 </script>
 
 <template>
-  <nav class="flex flex-wrap justify-center gap-x-4 gap-y-3 laptop:gap-x-10" :style="plateVars">
+  <nav :aria-label="t('NavMenu.Label')" class="flex flex-wrap justify-center gap-x-4 gap-y-3 laptop:gap-x-10" :style="plateVars">
     <RouterLink
       v-for="(page, index) in pages"
       :key="index"

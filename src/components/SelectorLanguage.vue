@@ -2,7 +2,7 @@
   <button
     @click="toggleLocale"
     class="odc-btn odc-btn--soft odc-btn--rect odc-btn--icon odc--slate z-50"
-    :aria-label="t('Common.Language.Title')"
+    :aria-label="`${currentLocale}, ${t('Common.Language.Title')}`"
     type="button"
   >
     {{ currentLocale.toUpperCase() }}

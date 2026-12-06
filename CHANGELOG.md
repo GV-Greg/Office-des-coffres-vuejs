@@ -8,6 +8,18 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Accessibilité : les défauts relevés par le contrôle navigateur sont corrigés
+
+### Fixed
+- Bouton de langue : son nom accessible commence par le texte affiché (« FR, Langue »), comme l'exige WCAG 2.5.3.
+- Barre du haut et menu des modules : chacun porte un nom de repère de navigation (FR et EN), de sorte que deux repères ne soient plus homonymes.
+- Politique de confidentialité : les titres de section déclarent le niveau 2 (`aria-level`), sans changer l'aspect, au lieu de sauter du niveau 1 au niveau 3.
+- Politique de confidentialité : les en-têtes du tableau du § 4 passent à un dégradé plus foncé avec texte blanc (contraste de 1,67:1 jusqu'alors) ; seul ce tableau est touché.
+
+### Changed
+- Les références `axe.baseline.json` et `textContrast.baseline.json` ne retiennent plus aucun de ces défauts.
+- `Dockerfile.dev` : `bash`, `curl` et `openssl` ajoutés à l'image de développement, dont les tests de déploiement lancent les vrais binaires (comme la CI) ; sans eux, cinq fichiers de tests y échouaient.
+
 ## [2026-12-06] — Contrôles dans un navigateur à la proposition de fusion
 
 ### Added

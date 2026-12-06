@@ -31,7 +31,7 @@
   <header class="w-full mx-0 flex flex-col">
     <div class="w-full">
       <div class="flex items-center justify-end p-4">
-        <nav class="w-full grid grid-cols-3 justify-items-stretch">
+        <nav :aria-label="t('NavBar.Label')" class="w-full grid grid-cols-3 justify-items-stretch">
           <div class="space-x-3 justify-self-start flex items-center">
             <!-- Boutons odc-* au niveau STANDARD (`--soft`, sans laiton : le relief complet est
                  réservé au menu M1), tous à la même hauteur (44 px, taille par défaut). La taille

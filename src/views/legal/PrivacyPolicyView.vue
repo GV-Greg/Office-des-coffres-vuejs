@@ -72,12 +72,12 @@
           </p>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section1.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section1.Title') }}</h3>
             <p>{{ t('Legal.Privacy.Section1.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section2.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section2.Title') }}</h3>
             <ul class="list-none space-y-1">
               <li><strong>{{ t('Legal.Common.Contact.NameLabel') }}</strong> : {{ t('Legal.Common.Contact.Name') }}</li>
               <li><strong>{{ t('Legal.Common.Contact.AddressLabel') }}</strong> : {{ t('Legal.Common.Contact.Address') }}</li>
@@ -89,7 +89,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section3.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section3.Title') }}</h3>
             <p>{{ t('Legal.Privacy.Section3.Intro') }}</p>
 
             <p class="mt-4">{{ t('Legal.Privacy.Section3.AccountFieldsIntro') }}</p>
@@ -191,10 +191,10 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section4.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section4.Title') }}</h3>
             <div class="overflow-x-auto">
               <table class="w-full text-sm border-collapse">
-                <thead>
+                <thead class="from-orange-700 to-red-700 text-white">
                   <tr class="border-b border-slate-200 dark:border-slate-600">
                     <th class="text-left py-2 pr-4">{{ t('Legal.Privacy.Section4.Headers.Data') }}</th>
                     <th class="text-left py-2 pr-4">{{ t('Legal.Privacy.Section4.Headers.Purpose') }}</th>
@@ -218,7 +218,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section5.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section5.Title') }}</h3>
             <ul class="list-disc list-inside space-y-2">
               <li>{{ t('Legal.Privacy.Section5.ActiveAccount') }}</li>
               <li>{{ t('Legal.Privacy.Section5.InactiveAccount') }}</li>
@@ -237,7 +237,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section6.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section6.Title') }}</h3>
             <ul class="list-disc list-inside space-y-2">
               <li>{{ t('Legal.Privacy.Section6.Yourself') }}</li>
               <li>{{ t('Legal.Privacy.Section6.Editor') }}</li>
@@ -256,7 +256,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section7.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section7.Title') }}</h3>
             <p>{{ t('Legal.Privacy.Section7.Intro') }}</p>
             <ul class="list-disc list-inside space-y-1 mt-2">
               <li v-for="(right, index) in rights" :key="index">
@@ -286,7 +286,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section8.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section8.Title') }}</h3>
             <p>{{ t('Legal.Privacy.Section8.Intro') }}</p>
             <ul class="list-disc list-inside space-y-1 mt-2">
               <li v-for="(measure, index) in measures" :key="index">{{ rt(measure) }}</li>
@@ -295,7 +295,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section9.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section9.Title') }}</h3>
             <p>
               <i18n-t keypath="Legal.Privacy.Section9.Content" scope="global">
                 <template #cookiesLink>
@@ -310,12 +310,12 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section10.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section10.Title') }}</h3>
             <p>{{ t('Legal.Privacy.Section10.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Privacy.Section11.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Privacy.Section11.Title') }}</h3>
             <p>
               <i18n-t keypath="Legal.Privacy.Section11.Content" scope="global">
                 <template #email>
