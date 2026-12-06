@@ -8,6 +8,18 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-06] — Maintenance : le secret n'est plus gardé par le site, cookie HttpOnly (alerte CodeQL 2)
+
+### Security
+- L'administrateur **tape** le secret dans le champ de la page de maintenance ; il est envoyé **une fois** à l'API, qui répond par un cookie HttpOnly de 12 h (sans le secret dedans). Le site ne garde plus le secret : ni `sessionStorage`, ni en-tête `X-Maintenance-Bypass` sur chaque appel, ni adresse.
+- Seul un **drapeau** « accès actif » (`maintenance_access` = `1`, onglet) est gardé : il fait envoyer le cookie (`withCredentials`) aux seuls appels de cet administrateur. L'ancienne clé, qui gardait le secret, est effacée au chargement.
+- `/maintenance/<secret>` ne lit plus rien : il renvoie à l'accueil (le secret ne reste pas dans l'historique).
+
+### Changed
+- Texte légal (non substantiel, FR et EN) : la section 5 de `/legal/cookies` ne dit plus qu'aucun cookie HTTP n'est utilisé et cite **l'exception unique** (cookie HTTP d'accès de maintenance, HttpOnly, 12 h au plus, sans le secret, posé seulement quand un administrateur saisit le secret ; exempté du consentement, art. 129) ; la section 3 gagne une phrase de renvoi, **sans carte** : un cookie réservé aux administrateurs ne s'y décrit pas comme ceux que reçoit un joueur.
+- Le champ de la page de maintenance dit que le secret n'est pas gardé.
+- ⚠️ Dépend de back #140 (route `maintenance/bypass`, CORS avec identifiants) : en ligne et mis en cache le 06/12/2026.
+
 ## [2026-12-06] — Action d'envoi : certificat vérifié à la négociation, plus de `::add-mask::` (alertes CodeQL 1 et 2)
 
 ### Security

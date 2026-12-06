@@ -258,7 +258,8 @@
       "Label": "Secret de maintenance",
       "Submit": "Entrer",
       "Refused": "Secret refusé.",
-      "NetworkError": "Vérification impossible, réessayez."
+      "NetworkError": "Vérification impossible, réessayez.",
+      "Hint": "Le secret n'est pas gardé : il sert une seule fois à ouvrir l'accès, valable 12 heures sur cet appareil."
     }
   },
   "NotFound": {
@@ -1650,7 +1651,7 @@
       },
       "Section3": {
         "Title": "3. Ce que nous stockons dans votre navigateur",
-        "Intro": "Aucun cookie HTTP tiers n'est déposé sur ce site. Nous utilisons deux mécanismes de stockage côté navigateur, tous deux limités au strict nécessaire :",
+        "Intro": "Aucun cookie HTTP tiers n'est déposé sur ce site. Un cookie technique réservé aux administrateurs est décrit en section 5. Nous utilisons deux mécanismes de stockage côté navigateur, tous deux limités au strict nécessaire :",
         "Preferences": {
           "Title": "Stockage local (localStorage) — Préférences",
           "Purpose": "mémoriser vos choix d'interface (thème sombre/clair, langue française/anglaise), votre personnage par défaut et vos dernières saisies dans les outils publics (Relevé de guet, Bilan des mines, Bilan des stocks, Animation : Décode le code, Grille des lots).",
@@ -1687,7 +1688,8 @@
       },
       "Section5": {
         "Title": "5. Précision technique : cookies HTTP vs stockage local",
-        "Content": "Techniquement, ce site n'utilise pas de « cookies » au sens HTTP classique. Il utilise le mécanisme localStorage du navigateur pour stocker les préférences et les jetons d'authentification. Cette distinction est purement technique — au sens du RGPD et de l'APD (Autorité de Protection des Données belge), les deux mécanismes relèvent des mêmes obligations d'information et de consentement, et sont traités de la même façon dans cette politique. Le terme « cookies » est utilisé dans le bandeau de consentement pour la compréhension générale."
+        "Content": "Techniquement, ce site ne dépose aucun « cookie » au sens HTTP classique chez un visiteur ou un joueur. Il utilise le mécanisme localStorage du navigateur pour stocker les préférences et les jetons d'authentification. Cette distinction est purement technique : au regard de la loi (article 129 de la loi belge du 13 juin 2005 relative aux communications électroniques, et RGPD) et de l'APD (Autorité de protection des données), ces mécanismes relèvent des mêmes obligations d'information et de consentement, et sont traités de la même façon dans cette politique. Le terme « cookies » est utilisé dans le bandeau de consentement pour la compréhension générale.",
+        "Exception": "Une seule exception : un cookie HTTP d'accès de maintenance, réservé aux administrateurs. Il est déposé uniquement lorsqu'un administrateur saisit le secret de maintenance pour essayer le site pendant une maintenance. Il est protégé contre la lecture par les scripts de la page (HttpOnly), ne contient pas le secret et expire au plus tard après 12 heures. Strictement nécessaire à cette fonction, il est exempté de consentement au sens de l'article 129 de la même loi."
       },
       "Section6": {
         "Title": "6. Distinction visiteur anonyme et utilisateur connecté",

@@ -7,7 +7,6 @@ import VerifyEmailView from '@/views/auth/VerifyEmailView.vue'
 import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
-import { setBypass } from '@/use/useMaintenance'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
 
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
@@ -105,17 +104,15 @@ const router = createRouter({
       meta: { public: true },
     },
     {
-      // Entrée de l'administrateur pendant une maintenance (use/useMaintenance.js) : retient le
-      // secret pour l'onglet puis file à l'accueil. Un secret de forme invalide est ignoré, la
-      // page ne dit rien — rien à deviner. Voir backend, docs/ARCHITECTURE.md « Mode maintenance ».
+      // Ancienne entrée de l'administrateur pendant une maintenance (jusqu'au 06/12/2026) : le secret passait par l'adresse, donc par
+      // l'historique du navigateur. Il se TAPE désormais dans le champ de la page de maintenance (use/useMaintenance.js) ; cette adresse
+      // ne lit PLUS RIEN et renvoie à l'accueil (`replace` : le secret ne reste pas dans l'historique). Gardée pour ne pas tomber sur
+      // une page « introuvable » avec un vieux marque-page.
       path: '/maintenance/:secret',
       name: 'maintenance-bypass',
       meta: { public: true },
       component: { render: () => null },
-      beforeEnter: (to) => {
-        setBypass(String(to.params.secret))
-        return { name: 'home', replace: true }
-      },
+      beforeEnter: () => ({ name: 'home', replace: true }),
     },
     {
       path: '/legal/cookies',

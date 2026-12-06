@@ -12,7 +12,7 @@
     - La page de maintenance : plein écran, le logo de l'Office (Greg, 18/11/2026), la porte de la salle et un message, sans lien ni navigation. Embarquée dans
       l'application, elle s'affiche sans aucun appel à l'API (celle-ci répond 503). La langue est celle déjà appliquée par
       main.js (préférence mémorisée, sinon navigateur) — l'API n'est pas consultée.
-    - Un liseré pour l'administrateur qui est entré par `/maintenance/<secret>` : il voit l'Office alors qu'il est fermé au
+    - Un liseré pour l'administrateur qui a tapé le secret dans le champ de cette page : il voit l'Office alors qu'il est fermé au
       public, et doit le savoir (et pouvoir en sortir).
   */
   const { t } = useI18n()
@@ -50,8 +50,9 @@
     window.location.reload()
   }
 
-  // Accès administrateur depuis la page elle-même (Greg, 18/11/2026) : un lien discret ouvre un champ ; le secret est essayé
-  // auprès de l'API avant d'être gardé (maintenanceProbe.tryBypass), puis la page se recharge sur le site.
+  // Accès administrateur depuis la page elle-même (Greg, 18/11/2026) : un lien discret ouvre un champ ; le secret tapé est échangé
+  // auprès de l'API contre un cookie HttpOnly (maintenanceProbe.tryBypass), puis la page se recharge sur le site. Le site ne garde
+  // jamais le secret (06/12/2026) : il est vidé du champ dès la réponse, bonne ou mauvaise.
   const adminOpen = ref(false)
   const secret = ref('')
   const busy = ref(false)
@@ -141,6 +142,8 @@
               data-testid="maintenance-admin-submit"
             >{{ t('Maintenance.Admin.Submit') }}</button>
           </div>
+          <!-- dark: répété sur chaque <p>, la règle globale `.dark p` écraserait la couleur. -->
+          <p class="max-w-sm text-xs text-slate-700 dark:text-slate-300" data-testid="maintenance-admin-hint">{{ t('Maintenance.Admin.Hint') }}</p>
           <p v-if="error" role="alert" class="text-red-800 dark:text-red-300" data-testid="maintenance-admin-error">{{ t('Maintenance.Admin.' + error) }}</p>
         </form>
       </div>

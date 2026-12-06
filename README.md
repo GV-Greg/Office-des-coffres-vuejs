@@ -108,8 +108,9 @@ VITE_API_ENDPOINT_PROD=
 
 **Mode maintenance** (18/11/2026) : quand l'Office est fermé, l'API répond 503 `maintenance` et le site affiche une page
 embarquée (logo, porte, message FR/EN) ; une sonde au démarrage et le loader global « Vous entrez dans l'Office… »
-évitent qu'il s'affiche avant. `/maintenance/<secret>` ouvre l'accès administrateur pour essayer une mise à jour avant la
-réouverture (secret gardé pour l'onglet seulement). Détail : `docs/ARCHITECTURE.md`.
+évitent qu'il s'affiche avant. L'administrateur **tape** le secret dans le champ de cette page (lien « Accès administrateur »)
+pour essayer une mise à jour avant la réouverture : l'API l'échange contre un cookie HttpOnly de 12 h et le site ne garde que
+un drapeau d'onglet, jamais le secret. Détail : `docs/ARCHITECTURE.md`.
 
 Un compte s'inscrit désormais avec seulement email + mot de passe ; la création de personnage
 (pseudo + ville) se fait ensuite via `/app/character/new`, un compte pouvant avoir plusieurs
