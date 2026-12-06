@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { BYPASS_HEADER, getBypass, isMaintenanceError, reportMaintenance } from '@/use/useMaintenance';
+import { hasBypassAccess, isMaintenanceError, reportMaintenance } from '@/use/useMaintenance';
 
 let API_URL = "";
 if(import.meta.env.PROD) {
@@ -24,13 +24,11 @@ export const http = axios.create({
 })
 
 // Mode maintenance (use/useMaintenance.js) : l'API répond 503 `maintenance` à tout appel quand
-// l'Office est fermé. Le site affiche alors sa page de maintenance. Un administrateur qui a ouvert
-// `/maintenance/<secret>` présente ce secret à chaque appel pour essayer une mise à jour avant la
-// réouverture (en-tête, car aucun cookie ne part vers l'API).
+// l'Office est fermé. Le site affiche alors sa page de maintenance. Un administrateur qui a tapé le secret sur cette
+// page a reçu de l'API un cookie HttpOnly (maintenanceProbe.tryBypass) : le navigateur ne l'envoie qu'avec
+// `withCredentials`, donc SEULEMENT pour lui — les autres appels restent sans identifiants, comme avant.
 http.interceptors.request.use((config) => {
-    const secret = getBypass()
-    // Un en-tête déjà posé (essai d'un secret saisi sur la page de maintenance) l'emporte sur le secret mémorisé.
-    if (secret && !config.headers[BYPASS_HEADER]) config.headers[BYPASS_HEADER] = secret
+    if (hasBypassAccess()) config.withCredentials = true
     return config
 })
 

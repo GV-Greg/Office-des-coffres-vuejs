@@ -22,7 +22,7 @@
       },
       "Section3": {
         "Title": "3. What we store in your browser",
-        "Intro": "No third-party HTTP cookies are set on this site. We use two browser storage mechanisms, both limited to what is strictly necessary:",
+        "Intro": "No third-party HTTP cookies are set on this site. A technical cookie reserved for administrators is described in section 5. We use two browser storage mechanisms, both limited to what is strictly necessary:",
         "Preferences": {
           "Title": "Local storage — Preferences",
           "Purpose": "remember your interface choices (dark/light theme, French/English language), your default character, and your last inputs in public tools (Watch Report, Mines Report, Stock Report, Animation: Crack the Code, Prize Grid).",
@@ -59,7 +59,8 @@
       },
       "Section5": {
         "Title": "5. Technical note: HTTP cookies vs local storage",
-        "Content": "Technically, this site does not use \"cookies\" in the classic HTTP sense. It uses the browser's localStorage mechanism to store preferences and authentication tokens. This distinction is purely technical — from the perspective of the GDPR and the Belgian APD (Data Protection Authority), both mechanisms fall under the same information and consent obligations, and are treated identically in this policy. The term \"cookies\" is used in the consent banner for general understanding."
+        "Content": "Technically, this site sets no \"cookie\" in the classic HTTP sense for a visitor or a player. It uses the browser's localStorage mechanism to store preferences and authentication tokens. This distinction is purely technical: under the law (article 129 of the Belgian law of 13 June 2005 on electronic communications, and the GDPR) and according to the APD (Belgian Data Protection Authority), these mechanisms fall under the same information and consent obligations, and are treated identically in this policy. The term \"cookies\" is used in the consent banner for general understanding.",
+        "Exception": "A single exception: an HTTP maintenance access cookie, reserved for administrators. It is set only when an administrator enters the maintenance secret to try the site during maintenance. It is protected from reading by the page's scripts (HttpOnly), does not contain the secret and expires after 12 hours at most. Strictly necessary for that function, it is exempt from consent under article 129 of the same law."
       },
       "Section6": {
         "Title": "6. Distinction between anonymous visitor and registered user",

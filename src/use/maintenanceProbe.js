@@ -1,5 +1,5 @@
 import { http } from '@/api'
-import { BYPASS_HEADER, isMaintenanceError, isValidBypassSecret, reportMaintenance, setBypass, setChecking } from '@/use/useMaintenance'
+import { grantBypass, isMaintenanceError, isValidBypassSecret, reportMaintenance, setChecking } from '@/use/useMaintenance'
 
 // Sonde de démarrage du mode maintenance (Greg, 18/11/2026 : « le loader global »).
 //
@@ -31,20 +31,26 @@ export async function probeMaintenance({ cover = true } = {}) {
   }
 }
 
-// Accès administrateur depuis la page de maintenance (Greg, 18/11/2026 : « un bouton pour contourner »). Le secret saisi est ESSAYÉ
-// avant d'être gardé : même route que la sonde (`auth/me`, sans jeton), avec le secret dans l'en-tête de contournement. Fermé pour
-// lui aussi (503 « maintenance ») = secret refusé, rien n'est mémorisé ; sinon l'accès s'ouvre (setBypass le garde pour l'onglet).
-// Le secret ne vit nulle part dans le code du site : il n'existe que dans la tête de l'administrateur et sur le serveur.
-//   'ok' accès ouvert · 'refused' secret mauvais ou de forme invalide · 'error' vérification impossible (réseau, délai).
+// Accès administrateur depuis la page de maintenance (Greg, 18/11/2026 : « un bouton pour contourner » ; 06/12/2026 : cookie HttpOnly).
+// Le secret TAPÉ est envoyé UNE fois à `POST maintenance/bypass` : l'API répond par un cookie (HttpOnly, 12 h, sans le secret dedans) que le
+// navigateur accepte parce que l'appel porte `withCredentials`. On vérifie ensuite, par la même route que la sonde (`auth/me`, sans jeton),
+// que le cookie ouvre bien l'API : s'il est refusé par le navigateur, l'accès ne s'ouvre pas. Alors seulement `grantBypass` lève le drapeau
+// (voir useMaintenance.js). Le secret ne vit nulle part dans le site : il n'existe que dans la tête de l'administrateur et sur le serveur.
+//   'ok' accès ouvert · 'refused' secret mauvais ou de forme invalide (422 unique de l'API) · 'error' vérification impossible (réseau, délai,
+//   limiteur, route absente, cookie refusé par le navigateur).
 export const TRY_BYPASS_TIMEOUT_MS = 8000
 
 export async function tryBypass(secret) {
   const value = String(secret ?? '').trim()
   if (!isValidBypassSecret(value)) return 'refused'
+  const options = { timeout: TRY_BYPASS_TIMEOUT_MS, validateStatus: () => true, withCredentials: true }
   try {
-    const response = await http.get('auth/me', { timeout: TRY_BYPASS_TIMEOUT_MS, validateStatus: () => true, headers: { [BYPASS_HEADER]: value } })
-    if (isMaintenanceError({ response })) return 'refused'
-    setBypass(value)
+    const exchange = await http.post('maintenance/bypass', { secret: value }, options)
+    if (exchange.status === 422) return 'refused'
+    if (exchange.status !== 200) return 'error'
+    const check = await http.get('auth/me', options)
+    if (isMaintenanceError({ response: check })) return 'error'
+    grantBypass()
     return 'ok'
   } catch {
     return 'error'

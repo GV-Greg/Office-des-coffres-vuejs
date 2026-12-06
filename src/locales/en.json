@@ -258,7 +258,8 @@
       "Label": "Maintenance secret",
       "Submit": "Enter",
       "Refused": "Secret refused.",
-      "NetworkError": "Could not verify, please try again."
+      "NetworkError": "Could not verify, please try again.",
+      "Hint": "The secret is not kept: it is used once to open the access, valid for 12 hours on this device."
     }
   },
   "NotFound": {

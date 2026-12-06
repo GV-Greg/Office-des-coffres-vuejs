@@ -6,22 +6,23 @@ import { ref, computed } from 'vue'
 // api.js le signale ici (reportMaintenance) et MaintenanceNotice affiche sa page, embarquée dans
 // l'application : elle ne dépend d'aucun appel à l'API.
 //
-// Bypass administrateur : le secret de `php artisan down --secret` (ici posé par le workflow de
-// déploiement) s'ouvre par `/maintenance/<secret>` sur ce site. Il est gardé pour l'onglet
-// seulement (sessionStorage) et envoyé à l'API dans l'en-tête X-Maintenance-Bypass — un cookie
-// n'irait pas : le site et l'API sont deux origines, et axios n'envoie aucun cookie. Sert à
-// essayer une mise à jour avant de rouvrir l'Office.
+// Accès administrateur : le secret de `php artisan down --secret` (posé par le workflow de déploiement) est TAPÉ par
+// l'administrateur dans le champ de la page de maintenance, envoyé UNE fois à l'API (`POST maintenance/bypass`, voir
+// maintenanceProbe.tryBypass), qui répond par un cookie HttpOnly de 12 h que le navigateur renvoie ensuite tout seul. Le site
+// ne garde donc JAMAIS le secret : ni stockage du navigateur, ni en-tête sur chaque appel, ni adresse (l'ancienne entrée
+// `/maintenance/<secret>` ne lit plus rien). Sert à essayer une mise à jour avant de rouvrir l'Office.
 //
-// 🔴 Stockage : c'est un identifiant d'administrateur, strictement nécessaire à ce qu'il demande
-// (comme le jeton d'auth), jamais une donnée de joueur ni une préférence : hors consentement,
-// d'où l'accès direct à sessionStorage ici (liste blanche de tests/enforcement/storage-usage).
+// 🔴 Stockage : seulement un DRAPEAU « accès actif » (la valeur est toujours `1`, rien de sensible) dans l'onglet (sessionStorage).
+// Il sert à n'envoyer le cookie (`withCredentials`) qu'aux appels d'un administrateur qui a ouvert l'accès, et à afficher le
+// liseré « accès de maintenance ». Hors consentement, comme le jeton d'auth (liste blanche de tests/enforcement/storage-usage).
 
-export const BYPASS_HEADER = 'X-Maintenance-Bypass'
 export const DEFAULT_RETRY_SECONDS = 300
 
-const STORAGE_KEY = 'maintenance_bypass'
-// Le secret voyage dans un en-tête HTTP et une adresse : on n'en accepte que la forme que le
-// workflow de déploiement impose (scripts/maintenance.sh côté backend).
+const STORAGE_KEY = 'maintenance_access'
+// Ancienne clé (jusqu'au 06/12/2026) : elle gardait le SECRET lui-même. Effacée au chargement d'un onglet qui l'aurait encore.
+const LEGACY_STORAGE_KEY = 'maintenance_bypass'
+// Le secret voyage dans le corps d'une requête : on n'en accepte que la forme que le workflow de déploiement impose
+// (scripts/maintenance.sh côté backend).
 const SECRET_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 
 const isMaintenance = ref(false)
@@ -31,16 +32,16 @@ const retryAfter = ref(DEFAULT_RETRY_SECONDS)
 // seconde avant sa page de maintenance (Greg, 18/11/2026).
 const isChecking = ref(false)
 
-const readStoredBypass = () => {
+const readStoredAccess = () => {
   try {
-    const stored = sessionStorage.getItem(STORAGE_KEY) || ''
-    return SECRET_PATTERN.test(stored) ? stored : ''
+    sessionStorage.removeItem(LEGACY_STORAGE_KEY)
+    return sessionStorage.getItem(STORAGE_KEY) === '1'
   } catch {
-    return ''
+    return false
   }
 }
 
-const bypass = ref(readStoredBypass())
+const access = ref(readStoredAccess())
 
 // Une 503 de maintenance : celle de Laravel porte `message: "maintenance"`. Un 503 quelconque
 // de l'hébergeur n'est PAS une maintenance (il n'a pas ce corps) : l'appelant affiche son
@@ -60,23 +61,23 @@ export const setChecking = (value) => {
 
 export const isValidBypassSecret = (secret) => SECRET_PATTERN.test(secret ?? '')
 
-export const getBypass = () => bypass.value
+export const hasBypassAccess = () => access.value
 
-export const setBypass = (secret) => {
-  if (!SECRET_PATTERN.test(secret ?? '')) return false
-  bypass.value = secret
-  // Un secret présenté, c'est un accès qu'on retente : la page de maintenance affichée avant se retire.
+// L'accès vient d'être ouvert (l'API a posé le cookie, maintenanceProbe.tryBypass l'a vérifié) : on lève le drapeau.
+export const grantBypass = () => {
+  access.value = true
+  // Un accès ouvert, c'est la page de maintenance affichée avant qui se retire.
   isMaintenance.value = false
   try {
-    sessionStorage.setItem(STORAGE_KEY, secret)
+    sessionStorage.setItem(STORAGE_KEY, '1')
   } catch {
-    // Stockage refusé : le secret reste en mémoire, valable jusqu'au rechargement de la page.
+    // Stockage refusé : le drapeau reste en mémoire, valable jusqu'au rechargement de la page.
   }
-  return true
 }
 
+// « Quitter cet accès » : le cookie n'est plus envoyé (il expire de lui-même au bout de 12 h).
 export const clearBypass = () => {
-  bypass.value = ''
+  access.value = false
   try {
     sessionStorage.removeItem(STORAGE_KEY)
   } catch {
@@ -89,8 +90,8 @@ export default function useMaintenance() {
     isMaintenance,
     isChecking,
     retryAfter,
-    hasBypass: computed(() => bypass.value !== ''),
-    setBypass,
+    hasBypass: computed(() => access.value),
+    grantBypass,
     clearBypass,
   }
 }
