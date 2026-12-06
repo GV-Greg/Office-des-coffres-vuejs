@@ -2,12 +2,10 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import DataPageView from '../../src/views/legal/DataPageView.vue'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections'
 import { createTestRouter } from '../helpers/testRouter'
+import { readLocale } from '../helpers/readLocale.js'
 
 // Page « Vos données, outil par outil ».
 // Montée avec les VRAIS textes : un import de fr.json est précompilé par le plugin vue-i18n et rend
@@ -15,8 +13,7 @@ import { createTestRouter } from '../helpers/testRouter'
 
 vi.mock('../../src/api.js', () => ({ http: { post: vi.fn(), get: vi.fn() } }))
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8'))
+const locale = lang => readLocale(lang)
 
 const RouterLinkStub = {
   props: ['to'],

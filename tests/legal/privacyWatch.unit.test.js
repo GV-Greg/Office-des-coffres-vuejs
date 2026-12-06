@@ -1,17 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — le Relevé de guet devient le point de collage unique (fil module-securite 12 à 14, texte validé par Greg le 22/11/2026, non substantiel) :
   cinq types de collage, le navigateur ne garde que le DERNIER collage de chaque type — sauf la liste des villageois : aujourd'hui et hier, chacune avec son jour (23/11/2026) —, et ces textes peuvent citer des pseudos de tiers.
   Le texte légal passe AVANT le code (PR 3-2). Lecture par fs : un import de fr.json est précompilé et rend undefined.
 */
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal
+const locale = lang => readLocale(lang).Legal
 
 describe('Politique cookies et « Vos données » — Relevé de guet (collage unique)', () => {
   it.each([

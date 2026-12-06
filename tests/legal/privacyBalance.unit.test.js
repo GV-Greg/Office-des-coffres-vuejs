@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   La Balance des stocks dans « Vos données, outil par outil » (fil inventaire-comparaison, 03 et 04, validé par Cowork le 19/11/2026).
@@ -11,8 +9,7 @@ import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
   consentement) : elle doit rester vraie — voir aussi `tests/eco/EconomyInventoryBalance.test.js` (aucune écriture pendant un collage).
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const legal = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal
+const legal = lang => readLocale(lang).Legal
 
 describe('La Balance des stocks — texte légal', () => {
   it('a sa propre section, juste après la Gestion des stocks, sans compte requis', () => {
