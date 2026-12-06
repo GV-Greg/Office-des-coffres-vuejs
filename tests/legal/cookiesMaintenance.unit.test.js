@@ -1,8 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — le cookie HTTP d'accès de maintenance dans `/legal/cookies` (lot B des alertes CodeQL, 06/12/2026).
@@ -10,11 +8,11 @@ import { fileURLToPath } from 'node:url'
   renvoi d'une phrase en section 3 ; PAS de carte complète. Tout cookie qu'un visiteur ou un joueur peut recevoir a sa carte en
   section 3. Texte minimal : ni l'adresse de la route, ni la manière d'obtenir l'accès.
 
-  Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
+  Lecture par fs (readLocale) : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const cookies = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal.Cookies
+// Langue ASSEMBLÉE (fichier principal + textes légaux, chargés à la demande dans l'application) : voir readLocale.js.
+const cookies = lang => readLocale(lang).Legal.Cookies
 // La section 5 : le paragraphe sur le stockage local, puis celui de l'exception (deux paragraphes dans la page).
 const section5 = lang => `${cookies(lang).Section5.Content} ${cookies(lang).Section5.Exception}`
 

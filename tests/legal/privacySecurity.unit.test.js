@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — La Salle des gardes (module Sécurité) dans la politique et « Vos données ». Texte de Cowork du 22/11/2026, repris par la v2
@@ -19,8 +17,7 @@ import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections.js'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const locale = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8'))
+const locale = lang => readLocale(lang)
 const flat = value => (typeof value === 'string' ? value : JSON.stringify(value))
 const securityTexts = lang => {
   const { Legal } = locale(lang)

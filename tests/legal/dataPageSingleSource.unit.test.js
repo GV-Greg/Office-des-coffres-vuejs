@@ -1,9 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — « Vos données » et la politique de confidentialité ne disent jamais deux fois la même
@@ -15,8 +13,7 @@ import { DATA_PAGE_SECTIONS } from '../../src/modules/dataPageSections'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const legal = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal
+const legal = lang => readLocale(lang).Legal
 
 /** Toutes les chaînes d'un sous-arbre de locale. */
 function strings(node) {

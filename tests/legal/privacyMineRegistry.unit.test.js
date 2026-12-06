@@ -1,8 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
 /*
   Garde-fou — le texte du Registre des mines dans la politique (validé le 06/10/2026). Deux formulations sont des ENGAGEMENTS, pas du
@@ -13,8 +11,7 @@ import { fileURLToPath } from 'node:url'
   Lecture par fs : un import de fr.json est précompilé par le plugin vue-i18n et rend undefined.
 */
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const privacy = lang => JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal.Privacy
+const privacy = lang => readLocale(lang).Legal.Privacy
 const all = node => (typeof node === 'string' ? [node] : Object.values(node ?? {}).flatMap(all)).join('\n')
 
 describe('Politique — Registre des mines', () => {
@@ -115,7 +112,7 @@ describe('Politique — Registre des mines', () => {
     ['fr', 'Une fois leur mandat terminé, les anciens titulaires de ces postes peuvent relire, en lecture seule, les relevés de la période de leur mandat'],
     ['en', 'Once their term has ended, the former holders of these offices may re-read, read-only, the reports from the period of their term'],
   ])('%s : « Vos données » le dit aussi, en lecture seule', (lang, sentence) => {
-    const { Purpose } = JSON.parse(readFileSync(resolve(localesDir, `${lang}.json`), 'utf-8')).Legal.Data.MineRegistry
+    const { Purpose } = readLocale(lang).Legal.Data.MineRegistry
     expect(Purpose).toContain(sentence)
   })
 })

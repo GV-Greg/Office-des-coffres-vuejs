@@ -8,6 +8,12 @@ import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
+import { loadLegalMessages } from '@/i18n/index'
+
+// Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
+// passer telle quelle l'erreur d'un chunk manquant : `chunkReload.js` la reconnaît et la traite comme celle de n'importe
+// quelle page chargée à la demande, au lieu d'afficher la page avec ses clés brutes.
+const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).then(([module]) => module)
 
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   const authStore = useAuthStore()
@@ -117,13 +123,13 @@ const router = createRouter({
     {
       path: '/legal/cookies',
       name: 'legal-cookies',
-      component: () => import('@/views/legal/CookiesPolicyView.vue'),
+      component: legalPage(() => import('@/views/legal/CookiesPolicyView.vue')),
       meta: { public: true },
     },
     {
       path: '/legal/privacy',
       name: 'legal-privacy',
-      component: () => import('@/views/legal/PrivacyPolicyView.vue'),
+      component: legalPage(() => import('@/views/legal/PrivacyPolicyView.vue')),
       meta: { public: true },
     },
     {
@@ -131,13 +137,13 @@ const router = createRouter({
       // ici.
       path: '/legal/data',
       name: 'legal-data',
-      component: () => import('@/views/legal/DataPageView.vue'),
+      component: legalPage(() => import('@/views/legal/DataPageView.vue')),
       meta: { public: true },
     },
     {
       path: '/legal/mentions',
       name: 'legal-mentions',
-      component: () => import('@/views/legal/MentionsLegalesView.vue'),
+      component: legalPage(() => import('@/views/legal/MentionsLegalesView.vue')),
       meta: { public: true },
     },
     {

@@ -1,0 +1,562 @@
+{
+  "Legal": {
+    "Common": {
+      "Contact": {
+        "NameLabel": "Nom / raison sociale",
+        "Name": "Gregory Van den Bergh",
+        "AddressLabel": "Adresse",
+        "Address": "Avenue Cardinal Mercier 67 Bte 1 - 5000 Namur (Belgique)",
+        "EmailLabel": "Email de contact",
+        "Email": "contact-odc[at]creacube.be"
+      }
+    },
+    "Cookies": {
+      "PageTitle": "Politique cookies et stockage local",
+      "Preamble": "Cette page décrit comment le site officedescoffres.creacube.be utilise les cookies et les technologies de stockage local (localStorage) sur votre navigateur. Elle complète la {privacyLink}, qui traite des données personnelles associées à votre compte.",
+      "Section1": {
+        "Title": "1. Rappel : outil non officiel",
+        "Content": "Office des Coffres est un outil communautaire non officiel pour le jeu Renaissance Kingdoms, développé bénévolement. Il n'est ni affilié ni endossé par Celsius Online, éditeur du jeu."
+      },
+      "Section2": {
+        "Title": "2. Responsable de traitement"
+      },
+      "Section3": {
+        "Title": "3. Ce que nous stockons dans votre navigateur",
+        "Intro": "Aucun cookie HTTP tiers n'est déposé sur ce site. Un cookie technique réservé aux administrateurs est décrit en section 5. Nous utilisons deux mécanismes de stockage côté navigateur, tous deux limités au strict nécessaire :",
+        "Preferences": {
+          "Title": "Stockage local (localStorage) — Préférences",
+          "Purpose": "mémoriser vos choix d'interface (thème sombre/clair, langue française/anglaise), votre personnage par défaut et vos dernières saisies dans les outils publics (Relevé de guet, Bilan des mines, Bilan des stocks, Animation : Décode le code, Grille des lots).",
+          "Data": "votre thème choisi, votre langue, l'identifiant de votre personnage par défaut, un cache des textes que vous avez collés dans les outils publics — pour le Relevé de guet, le dernier collage de chaque type (liste des villageois, visions, armées, groupes, contrôle de la zone), remplacé à chaque nouveau collage, sans autre historique que la liste des villageois d'aujourd'hui et celle d'hier, gardées chacune avec son jour du jeu (la plus ancienne est effacée) ; ces textes peuvent citer des noms de personnages d'autres joueurs, vos réglages d'inventaire (catégories, assignations, ordre, options d'export) lorsque vous utilisez le Bilan des stocks sans compte, et l'adresse de votre dernière activité de chaque type d'Animation (Décode le code, Grille des lots) que vous avez créée ou ouverte en mode public sur cet appareil.",
+          "Retention": "jusqu'à ce que vous effaciez vos données de site depuis votre navigateur, ou que vous retiriez votre consentement via le bandeau cookies.",
+          "LegalBasis": "votre consentement (article 6.1.a du RGPD, article 129 de la loi belge du 13 juin 2005 relative aux communications électroniques).",
+          "IfDecline": "le site fonctionne normalement, mais vos préférences et brouillons ne sont pas mémorisés d'une visite à l'autre."
+        },
+        "Tokens": {
+          "Title": "Stockage local (localStorage) — Jetons d'authentification",
+          "Purpose": "maintenir votre connexion à votre compte utilisateur pendant votre session.",
+          "Data": "un jeton d'accès (access token, durée courte) et un jeton de rafraîchissement (refresh token, durée plus longue si vous cochez « Rester connecté »).",
+          "Retention": "jeton d'accès valable 15 minutes ; jeton de rafraîchissement valable 12 heures par défaut ou 30 jours si vous avez coché « Rester connecté ».",
+          "LegalBasis": "ces jetons sont strictement nécessaires à la fourniture du service demandé (votre connexion). À ce titre, ils sont exemptés du consentement au sens de l'article 129 de la loi belge du 13 juin 2005 relative aux communications électroniques, tout en restant documentés ici par souci de transparence.",
+          "IfDecline": "vous ne pouvez pas rester connecté — vous devriez alors saisir vos identifiants à chaque action nécessitant l'authentification, ce qui rend l'usage impraticable."
+        }
+      },
+      "Fields": {
+        "Purpose": "Finalité",
+        "Data": "Données concernées",
+        "Retention": "Durée de conservation",
+        "LegalBasis": "Base légale",
+        "IfDecline": "Si vous refusez"
+      },
+      "Section4": {
+        "Title": "4. Ce que nous ne faisons pas",
+        "Items": [
+          "Aucun cookie ni traceur publicitaire.",
+          "Aucun cookie de mesure d'audience ou d'analyse comportementale (Google Analytics, Matomo, Plausible, etc.).",
+          "Aucun partage de données avec des services tiers à des fins commerciales.",
+          "Aucun profilage utilisateur.",
+          "Aucune revente d'information à qui que ce soit."
+        ]
+      },
+      "Section5": {
+        "Title": "5. Précision technique : cookies HTTP vs stockage local",
+        "Content": "Techniquement, ce site ne dépose aucun « cookie » au sens HTTP classique chez un visiteur ou un joueur. Il utilise le mécanisme localStorage du navigateur pour stocker les préférences et les jetons d'authentification. Cette distinction est purement technique : au regard de la loi (article 129 de la loi belge du 13 juin 2005 relative aux communications électroniques, et RGPD) et de l'APD (Autorité de protection des données), ces mécanismes relèvent des mêmes obligations d'information et de consentement, et sont traités de la même façon dans cette politique. Le terme « cookies » est utilisé dans le bandeau de consentement pour la compréhension générale.",
+        "Exception": "Une seule exception : un cookie HTTP d'accès de maintenance, réservé aux administrateurs. Il est déposé uniquement lorsqu'un administrateur saisit le secret de maintenance pour essayer le site pendant une maintenance. Il est protégé contre la lecture par les scripts de la page (HttpOnly), ne contient pas le secret et expire au plus tard après 12 heures. Strictement nécessaire à cette fonction, il est exempté de consentement au sens de l'article 129 de la même loi."
+      },
+      "Section6": {
+        "Title": "6. Distinction visiteur anonyme et utilisateur connecté",
+        "Anonymous": "Visiteur anonyme (sans compte) : seul le stockage Préférences peut être activé, selon votre choix dans le bandeau cookies. Rien d'autre n'est stocké.",
+        "Registered": "Utilisateur inscrit avec un compte : les jetons d'authentification sont ajoutés au stockage local lorsque vous vous connectez. Vos données de compte elles-mêmes (personnages, préférences liées à votre compte) sont stockées sur notre serveur, pas dans votre navigateur — voir {privacyLink}."
+      },
+      "Section7": {
+        "Title": "7. Vos droits",
+        "Withdraw": "Retrait du consentement à tout moment via le bouton « Gérer mes préférences » présent dans la navigation. Le retrait n'affecte pas la licéité des traitements passés fondés sur votre consentement avant retrait.",
+        "Erase": "Effacement des données stockées : vider vos données de site depuis votre navigateur (menu Paramètres → Confidentialité → Effacer les données) supprime instantanément tout ce qui a été mémorisé côté navigateur.",
+        "Complaint": "Droit d'introduire une réclamation auprès de l'{apdLink} si vous estimez que le traitement de vos données n'est pas conforme au RGPD."
+      },
+      "Section8": {
+        "Title": "8. Modifications de cette politique",
+        "Content": "Cette politique peut être modifiée pour refléter des évolutions techniques ou réglementaires. Toute modification substantielle sera signalée par une réouverture du bandeau de consentement à votre prochaine visite. La date de dernière modification est indiquée en bas de cette page."
+      },
+      "Section9": {
+        "Title": "9. Contact",
+        "Content": "Pour toute question relative à cette politique ou à l'exercice de vos droits, contactez : {emailLink}"
+      },
+      "LastUpdated": "Dernière modification : {date}"
+    },
+    "Data": {
+      "PageTitle": "Vos données, outil par outil",
+      "Intro": "Pour chaque outil de l'Office : à quoi il sert, ce que vous y mettez, ce qui est enregistré, combien de temps, qui le voit, et ce qui arrive si vous supprimez votre compte. Les règles qui valent pour tout l'Office (bases légales, droits, sécurité, hébergement) sont dans la {privacyLink}.",
+      "PrivacyLink": "politique de confidentialité",
+      "TocTitle": "Sommaire",
+      "Upcoming": "À venir : cet outil n'est pas encore ouvert. Ce qui suit décrit ce qu'il conservera dès son ouverture.",
+      "Questions": {
+        "Purpose": "À quoi sert l'outil",
+        "Input": "Ce que vous y mettez",
+        "Stored": "Ce qui est enregistré",
+        "Duration": "Combien de temps",
+        "Audience": "Qui le voit",
+        "Deletion": "Si vous supprimez votre compte"
+      },
+      "AccessTitle": "Qui peut utiliser quoi.",
+      "Access": "La plupart des outils de l'Office s'utilisent sans compte : tout se passe dans votre navigateur, et l'Office ne conserve rien. Un compte devient nécessaire dès que vous voulez que l'Office conserve ce que vous produisez. Enfin, quelques outils engagent une fonction de votre province : pour le Registre des mines, il faut être commissaire aux mines ou bailli et avoir fait valider ce poste dans l'Office — ce n'est pas facultatif, c'est la condition d'accès.",
+      "Badges": {
+        "none": "Sans compte",
+        "account": "Compte requis",
+        "office": "Poste validé requis"
+      },
+      "LastUpdated": "Dernière modification : {date}",
+      "SeePolicy": "Ce qui est conservé, combien de temps, qui y accède et ce qui arrive si vous supprimez votre compte : voir la {privacyLink} (§3 à §6).",
+      "Account": {
+        "Title": "Compte et personnages",
+        "Text": "Votre compte (adresse email, mot de passe) et vos personnages (pseudo, ville de résidence, statut de validation) : ce qui est conservé, pourquoi, sur quelle base légale et combien de temps est décrit dans la {privacyLink} (§3 à §5). Cette page ne le répète pas."
+      },
+      "Offices": {
+        "Title": "Postes déclarés et Ma province",
+        "Purpose": "Faire reconnaître le poste que tient votre personnage (maire, ou conseiller comtal et son titre), pour que les outils sachent qui peut écrire au titre d'une fonction, et tenir l'historique des postes de votre province (page « Ma province »). Un compte est nécessaire.",
+        "InputLead": "Déclarer un poste est facultatif — sauf pour les outils qui en exigent un.",
+        "Input": "Vous pouvez utiliser l'Office sans déclarer aucune fonction. En revanche, un outil qui engage une fonction de la province, comme le Registre des mines, ne s'ouvre qu'à un poste déclaré et validé.",
+        "InputDetail": "Vous fournissez alors le poste (maire, ou conseiller comtal et son titre), la ville ou la province, les dates du mandat et le lien vers l'annonce publique."
+      },
+      "MinesReport": {
+        "Title": "Bilan des mines",
+        "Purpose": "Mettre en forme le relevé de l'onglet « Gestion des mines » et calculer le bilan de la semaine de vos mines, à partager sur le forum du jeu. Aucun compte n'est nécessaire.",
+        "Input": "Le texte que vous copiez depuis l'onglet « Gestion des mines » : l'état de chaque mine, ses heures travaillées, sa production et les ressources consommées. Il ne contient aucun nom de joueur.",
+        "Stored": "Rien n'est enregistré sur nos serveurs : le calcul se fait dans votre navigateur. Si vous avez accepté les cookies de préférences, votre navigateur garde, pour chaque semaine, les relevés collés et fusionnés, ainsi que les prix et le taux horaire que vous avez saisis, pour les retrouver au collage suivant. Sans ce consentement, rien n'est gardé.",
+        "Duration": "Dans votre navigateur, jusqu'à ce que vous effaciez les données du site ou retiriez votre consentement aux cookies de préférences, ce qui les efface aussitôt.",
+        "Audience": "Personne d'autre que vous : ces données ne quittent pas votre navigateur, sauf ce que vous choisissez de publier sur le forum du jeu.",
+        "Deletion": "Sans effet : le Bilan des mines n'est lié à aucun compte."
+      },
+      "MineRegistry": {
+        "Title": "Registre des mines",
+        "Purpose": "Garder la mémoire de gestion des mines d'une province, transmise d'un titulaire à l'autre : le commissaire aux mines et le bailli y enregistrent leurs relevés, le commissaire au commerce et le dirigeant de la province (comte, duc…) peuvent les consulter. Il faut tenir l'un de ces postes dans la province, et l'avoir fait valider dans l'Office. Sans cela, l'outil n'est pas accessible. Une fois leur mandat terminé, les anciens titulaires de ces postes peuvent relire, en lecture seule, les relevés de la période de leur mandat, tant que ces relevés existent. Il tient aussi les prix des mines de la province, que fixent le commissaire au commerce, le commissaire aux mines et le bailli.",
+        "Input": "Le même texte que pour le Bilan des mines : celui de l'onglet « Gestion des mines », copié depuis le jeu. Pour les prix : le prix de chaque ressource et le salaire horaire, avec leur date d'entrée en vigueur."
+      },
+      "BirthRegister": {
+        "Title": "Livre des naissances",
+        "Purpose": "Compter ce qu'il faut prévoir pour faire naître des animaux, et ce qui serait perdu.",
+        "Input": "Une espèce, ce qui la nourrit et un nombre d'animaux.",
+        "Stored": "Rien : le calcul se fait dans votre navigateur."
+      },
+      "BirthHistory": {
+        "Title": "Registre des naissances",
+        "Purpose": "Garder le coût des naissances d'une province, transmis d'un titulaire à l'autre. Il faut y tenir le poste de bailli pour écrire, de bailli ou de dirigeant pour lire, et l'avoir fait valider dans l'Office.",
+        "Input": "Les naissances (date, espèce, nombre, nourriture) et les prix du grain.",
+        "Stored": "La naissance, chiffrée, avec la quantité prise et perdue ; les prix et leur date ; la province et le personnage qui les a inscrits.",
+        "Deletion": "Ces données sont rattachées à la province, pas à votre compte : elles ne font pas partie de votre export de données et restent en place quand vous quittez vos fonctions. Le lien avec votre compte est supprimé avec lui."
+      },
+      "Inventory": {
+        "Title": "Bilan des stocks",
+        "Purpose": "Coller l'inventaire de votre personnage, de votre ville ou de votre province, le ranger par catégorie, le trier et en rédiger l'état pour le forum du jeu. L'outil s'utilise sans compte ; un compte permet de retrouver vos réglages et votre dernier inventaire d'un appareil à l'autre. L'inventaire d'une ville s'ouvre au maire en fonction, celui d'une province au commissaire au commerce (qui l'écrit) et au dirigeant de la province (qui le consulte), avec un poste validé dans l'Office.",
+        "Input": "Le texte de l'onglet Inventaire du jeu, copié tel quel, et vos réglages : catégories, assignations d'objets, ordre, couleur, options d'export. Sans compte, tout reste dans votre navigateur (si vous avez accepté les préférences) et l'Office ne conserve rien.",
+        "Deletion": "Vos réglages d'inventaire et le texte de votre dernier inventaire collé sont rattachés à votre personnage. Ils font partie de votre export de données (article 20 du RGPD) et sont supprimés avec votre personnage. Les réglages et les inventaires de ville et de province sont rattachés au poste, pas à votre compte : ils ne font pas partie de votre export et restent en place quand vous quittez vos fonctions."
+      },
+      "InventoryBalance": {
+        "Title": "La Balance des stocks",
+        "Purpose": "Comparer deux inventaires copiés depuis le jeu, l'ancien et le nouveau, pour voir ce qui a augmenté, diminué, disparu ou apparu, et en rédiger l'état pour le forum du jeu. L'outil s'utilise sans compte. Un bouton permet de reprendre, comme ancien inventaire, le dernier inventaire que le Bilan des stocks a retenu pour le niveau choisi (votre personnage, votre ville ou votre province, selon votre poste).",
+        "Input": "Le texte de l'onglet Inventaire du jeu, copié tel quel, deux fois : l'ancien inventaire et l'inventaire actuel.",
+        "Stored": "Rien n'est enregistré, ni sur nos serveurs ni dans votre navigateur : la comparaison se fait dans votre navigateur, et les deux textes disparaissent quand vous quittez ou rechargez la page. Le bouton de reprise ne fait que relire ce que le Bilan des stocks conserve déjà pour vous, selon les règles décrites pour cet outil ; il n'écrit rien.",
+        "Audience": "Personne d'autre que vous : les deux textes ne quittent pas votre navigateur, sauf ce que vous choisissez de publier sur le forum du jeu."
+      },
+      "InventoryRegistry": {
+        "Title": "Registre des stocks",
+        "Purpose": "Garder la mémoire de gestion des stocks d'une ville ou d'une province, transmise d'un titulaire à l'autre : le maire y inscrit l'inventaire de sa ville, le commissaire au commerce celui de sa province. Le dirigeant de la province peut consulter les inscriptions de la province. Il faut tenir l'un de ces postes et l'avoir fait valider dans l'Office. Sans cela, l'outil n'est pas accessible.",
+        "Input": "Aucune saisie spécifique : le registre enregistre l'inventaire que vous avez déjà collé dans le Bilan des stocks. Vous cliquez sur « Inscrire au registre » pour créer un instantané daté de cet inventaire. Vous pouvez choisir une date passée (jusqu'à 14 jours avant le début de votre mandat) si l'inventaire n'a pas été inscrit le jour même.",
+        "Stored": "Le texte de l'inventaire, chiffré en base de données, avec la date, le niveau (ville ou province) et le poste du rédacteur. Si vous remplacez une inscription existante le même jour, le pseudo du rédacteur précédent reste visible dans l'historique.",
+        "Deletion": "Les inscriptions du registre sont rattachées au poste, pas à votre compte : elles ne font pas partie de votre export de données et restent en place quand vous quittez vos fonctions. Le lien entre l'inscription et votre compte est supprimé."
+      },
+      "Watch": {
+        "Title": "Relevé de guet",
+        "Purpose": "Coller les relevés de votre ville copiés depuis le jeu (liste des villageois, visions, armées, groupes, contrôle de la zone), voir qui est entré et sorti, et préparer le message du forum. Aucun compte n'est nécessaire.",
+        "Input": "Des listes et des relevés copiés depuis le jeu : ils contiennent des noms de personnages d'autres joueurs.",
+        "Stored": "Sans compte, rien n'est enregistré sur nos serveurs : l'analyse se fait dans votre navigateur. Si vous avez accepté les cookies de préférences, votre navigateur garde le dernier collage de chaque type, remplacé à chaque nouveau collage, pour vous le reproposer à votre prochaine visite. Pour la liste des villageois, il garde celle d'aujourd'hui et celle d'hier, chacune avec son jour du jeu, et efface la plus ancienne : celle d'hier vous est reproposée comme « liste d'hier ». Sans ce consentement, rien n'est gardé. Avec un titre de sécurité reconnu, les pseudos collés sont envoyés au serveur pour afficher les marques des listes rouge et verte ; ils ne sont pas enregistrés. Avec un compte et un rôle de sécurité reconnu dans une province, le relevé peut en plus être inscrit au Registre de douane : voir « La Salle des gardes ».",
+        "Duration": "Dans votre navigateur, jusqu'à ce que vous effaciez les données du site ou retiriez votre consentement aux cookies de préférences, ce qui les efface aussitôt.",
+        "Audience": "Personne d'autre que vous : ces données ne quittent pas votre navigateur, sauf les pseudos envoyés pour les marques des listes (ils ne sont pas enregistrés), ce que vous choisissez de publier sur le forum du jeu et, avec un compte et un rôle reconnu, ce que vous inscrivez au Registre de douane (voir « La Salle des gardes »).",
+        "Deletion": "Sans effet : le Guet n'est lié à aucun compte."
+      },
+      "Security": {
+        "Title": "La Salle des gardes",
+        "Purpose": "Suivre la défense de votre province : le trio de sécurité, les douaniers validés et le maire d'une ville saisissent des bilans de défense (habitants, pseudos croisés, armées et groupes) et tiennent des listes rouge et verte de la province. Il faut un poste validé dans l'Office, ou le statut de douanier validé.",
+        "Input": "Des collages copiés depuis le jeu : la liste des villageois, les visions en chemin, les armées et groupes. Ils contiennent des noms de personnages d'autres joueurs, saisis tels quels.",
+        "Stored": "Chaque bilan (un par ville et par jour du jeu), chiffré en base de données, avec le texte collé, tel quel : la liste des villageois (sans le préambule), les armées, les groupes et le contrôle de la zone, et les lignes des visions du jour du bilan, et les listes rouge et verte de la province (pseudo, raison facultative, date d'ajout, auteur). Si vous demandez à devenir douanier : votre statut et ses dates. Avec un titre de sécurité reconnu, les pseudos collés dans le Relevé de guet sont envoyés au serveur pour afficher les marques des listes rouge et verte ; ils ne sont pas enregistrés.",
+        "Deletion": "Votre statut de douanier figure dans l'export de vos données. Pour les listes et les bilans, l'export indique seulement que vous avez ajouté des entrées aux listes et saisi des bilans (dates, villes, couleur), sans leur contenu : ni pseudos, ni raisons, ni bilans, qui sont rattachés à la ville et à la province, pas à votre compte, et contiennent trop de données de tiers. À la suppression de votre compte, le lien avec ce que vous avez saisi est supprimé ; le contenu reste."
+      },
+      "Animation": {
+        "Title": "Animation",
+        "Purpose": "Organiser une activité pour la communauté et en partager la page sur le forum du jeu : Décode le code (des coffres scellés par une combinaison secrète, que les joueurs tentent de percer) ou la Grille des lots (une grille de lots que l'on tire, puis que les joueurs choisissent case par case). Vous pouvez l'organiser sans compte (un pseudo et un mot de passe suffisent) ou avec un personnage, qui porte alors toute l'information.",
+        "Input": "Le nom de l'activité, son lieu (royaume, province ou ville), un pseudo d'organisateur et un mot de passe en mode public, et, si vous le souhaitez, une adresse email, confirmée par un lien. Puis le contenu de l'activité : pour Décode le code, les propositions reçues et les noms des personnages qui les ont faites ; pour la Grille des lots, les lots et les noms des personnages qui ont choisi une case. Ce qui n'est pas enregistré : aucun mot de passe en clair (il est haché), aucune adresse IP (seulement une empreinte à sens unique, effacée à la clôture), et rien de plus que ce qui est listé ci-dessus."
+      },
+      "Map": {
+        "Title": "Carte des royaumes",
+        "Purpose": "Choisir une ville dans le référentiel des royaumes, provinces et villes du jeu, par exemple à la création d'un personnage, au changement de résidence ou à une demande de poste. Aucun compte n'est nécessaire.",
+        "Stored": "Aucune donnée personnelle : la carte est la même pour tout le monde, et elle ne sait rien de vous."
+      }
+    },
+    "Privacy": {
+      "PageTitle": "Politique de confidentialité",
+      "Preamble": "Cette page décrit comment le site officedescoffres.creacube.be traite les données personnelles associées à votre compte utilisateur. Elle complète la {cookiesLink}, qui traite du stockage local dans votre navigateur.",
+      "Section1": {
+        "Title": "1. Rappel : outil non officiel",
+        "Content": "Office des Coffres est un outil communautaire non officiel pour le jeu Renaissance Kingdoms, développé bénévolement. Il n'est ni affilié ni endossé par Celsius Online, éditeur du jeu."
+      },
+      "Section2": {
+        "Title": "2. Responsable de traitement"
+      },
+      "Section3": {
+        "Title": "3. Quand vous créez un compte",
+        "Intro": "La création d'un compte utilisateur est optionnelle. Le site est consultable librement sans compte, avec accès aux outils publics (Relevé de guet, Bilan des mines). Un compte gratuit débloque des fonctionnalités supplémentaires liées à votre historique de jeu (Registre des mines, Registre des stocks, Salle des gardes, Registre des naissances).",
+        "AccountFieldsIntro": "Pour créer un compte, seules deux informations sont demandées :",
+        "AccountFields": [
+          {
+            "Label": "Adresse email",
+            "Text": "utilisée pour la connexion, la vérification d'identité au premier accès, et la communication liée au service (réinitialisation de mot de passe, notifications importantes)."
+          },
+          {
+            "Label": "Mot de passe",
+            "Text": "stocké de façon sécurisée (haché), jamais en clair."
+          }
+        ],
+        "CharacterFieldsIntro": "Vous pouvez ensuite ajouter un ou plusieurs personnages Renaissance Kingdoms à votre compte :",
+        "CharacterFields": [
+          {
+            "Label": "Pseudo du personnage",
+            "Text": "tel qu'il apparaît dans le jeu."
+          },
+          {
+            "Label": "Ville de résidence",
+            "Text": "sélectionnée dans le référentiel officiel des royaumes/provinces/villes."
+          },
+          {
+            "Label": "Statut de validation",
+            "Text": "indique si le personnage a été vérifié comme légitime par un administrateur."
+          },
+          {
+            "Label": "Postes déclarés (facultatif)",
+            "Text": "le poste (maire, ou conseiller comtal et son titre), la ville ou la province, les dates du mandat et le lien vers l'annonce publique, que vous fournissez pour faire valider votre autorité dans les modules, ainsi que l'historique de vos postes au conseil."
+          }
+        ],
+        "MineRegistryIntro": "Si vous êtes commissaire aux mines ou bailli d'une province et que vous enregistrez un relevé dans le Registre des mines, l'Office conserve :",
+        "MineRegistryFields": [
+          {
+            "Label": "Le texte que vous collez",
+            "Text": "le contenu de l'onglet « Gestion des mines » tel que vous le copiez depuis le jeu. Il est conservé tel quel, afin qu'une correction ultérieure de l'analyse s'applique aussi aux relevés déjà enregistrés."
+          },
+          {
+            "Label": "Le relevé analysé",
+            "Text": "par mine : niveau, production, heures travaillées, ressources consommées, seuil de rupture, et la date du relevé."
+          },
+          {
+            "Label": "Les prix et le taux horaire",
+            "Text": "les prix et le salaire/heure en vigueur dans votre province à la date du relevé, conservés avec lui parce qu'ils changent au fil du temps. Ils proviennent de la table des prix de la province (voir ci-dessous), et non d'une saisie de votre part."
+          },
+          {
+            "Label": "La province et le poste",
+            "Text": "la province où vous tenez votre poste — et non votre ville de résidence —, le poste utilisé (commissaire aux mines ou bailli), et le personnage qui a enregistré le relevé."
+          }
+        ],
+        "MinePricesIntro": "Si vous êtes commissaire au commerce, commissaire aux mines ou bailli d'une province et que vous enregistrez ou corrigez les prix des mines de cette province, l'Office conserve :",
+        "MinePricesFields": [
+          {
+            "Label": "Les prix",
+            "Text": "le prix de chaque ressource et le salaire horaire des mineurs, avec leur date d'entrée en vigueur. Un prix reste en vigueur jusqu'au suivant."
+          },
+          {
+            "Label": "La province",
+            "Text": "celle de votre poste, et non votre ville de résidence."
+          },
+          {
+            "Label": "Qui l'a saisi",
+            "Text": "le personnage qui a enregistré le prix et celui qui l'a corrigé en dernier, avec la date et l'heure."
+          }
+        ],
+        "BirthIntro": "Si vous êtes bailli d'une province et que vous inscrivez une naissance dans le Livre des naissances, ou un prix du grain dans « Mon bureau », l'Office conserve :",
+        "BirthFields": [
+          {
+            "Label": "La naissance",
+            "Text": "la date du jeu, l'espèce, le nombre d'animaux, ce qui les nourrit, la quantité prise et la quantité perdue. Ces informations sont chiffrées en base de données."
+          },
+          {
+            "Label": "Les prix du grain",
+            "Text": "le prix du maïs, du blé, de la marjolaine et du sureau noir, avec leur date d'entrée en vigueur. Un prix reste en vigueur jusqu'au suivant."
+          },
+          {
+            "Label": "La province",
+            "Text": "celle de votre poste, et non votre ville de résidence."
+          },
+          {
+            "Label": "Qui l'a inscrit",
+            "Text": "le personnage qui a inscrit la naissance ou le prix, et le cas échéant celui qui l'a retirée ou corrigé, avec la date et l'heure. Ce nom n'est pas montré aux autres lecteurs."
+          }
+        ],
+        "AnimIntro": "Le module Animation propose des activités que vous organisez pour la communauté : Décode le code (des coffres scellés par une combinaison secrète) et la Grille des lots (une grille de lots à tirer). Chaque activité se joue de deux façons. En mode privé, l'activité est liée à votre personnage, qui porte toute l'information nécessaire : rien de plus n'est demandé, et l'activité disparaît avec votre personnage ou votre compte (voir §5). En mode public, pour créer et gérer une activité sans utiliser de personnage, l'Office conserve :",
+        "AnimFields": [
+          {
+            "Label": "Un pseudo",
+            "Text": "celui que vous choisissez pour être identifié comme organisateur sur la page publique de l'activité — obligatoire, pour pouvoir vous contacter en cas de besoin."
+          },
+          {
+            "Label": "Un mot de passe",
+            "Text": "choisi par vous, stocké haché (jamais en clair), pour prouver que vous êtes l'organisateur à chaque action de gestion. Vous pouvez le réinitialiser via votre adresse email confirmée, ou en faire la demande à l'administrateur du site."
+          },
+          {
+            "Label": "Une adresse email (facultative)",
+            "Text": "si vous la renseignez et la confirmez par le lien que nous vous envoyons, elle vous permet de réinitialiser vous-même votre mot de passe et d'être averti à chaque changement de celui-ci ; pour Décode le code, elle sert aussi à recevoir un compte rendu complet de votre activité à sa clôture. Sans adresse confirmée, la réinitialisation reste possible sur demande à l'administrateur du site. Une adresse renseignée mais non confirmée n'est jamais utilisée. Elle est effacée à la clôture de l'activité."
+          },
+          {
+            "Label": "Une empreinte calculée à partir de votre adresse IP",
+            "Text": "une empreinte à sens unique (HMAC-SHA256) : elle permet de reconnaître une même connexion pour vérifier que vous ne créez pas plusieurs activités publiques du même type en même temps, mais nous ne pouvons pas en retrouver l'adresse d'origine. Elle est effacée dès que votre activité est close."
+          }
+        ],
+        "AnimNote": "Dans les deux modes, les noms de personnages que vous inscrivez — celui qui a tenté une combinaison ou percé un coffre (Décode le code), celui qui a choisi une case (Grille des lots) — sont saisis librement par vous, à partir de ce que vous recevez (forum, gazette, en jeu). Nous ne les vérifions pas, et ils ne sont liés à aucun compte.",
+        "AnimActivitiesIntro": "Selon l'activité, l'Office conserve en plus son contenu :",
+        "AnimActivities": [
+          {
+            "Label": "Décode le code",
+            "Text": "les coffres, leur combinaison secrète (chiffrée) et les propositions reçues."
+          },
+          {
+            "Label": "Grille des lots",
+            "Text": "les dimensions de la grille et ses lots (le nom de chaque lot et la case où il se trouve)."
+          }
+        ],
+        "InventoryIntro": "Si vous utilisez le Bilan des stocks, l'Office conserve ce qui suit. Avec un compte, vos réglages d'inventaire sont enregistrés en base de données afin que vous les retrouviez d'un appareil à l'autre ; sans compte, ils restent dans votre navigateur et l'Office ne conserve rien.",
+        "InventoryFields": [
+          {
+            "Label": "Vos réglages d'inventaire",
+            "Text": "catégories personnalisées, catégories masquées, ordre et couleur des catégories, assignations d'objets aux catégories, options d'export et de visibilité. Ils ne sont pas chiffrés."
+          },
+          {
+            "Label": "Le texte de l'inventaire que vous collez",
+            "Text": "chiffré en base de données, et lisible seulement de ceux qui sont nommés au §6."
+          },
+          {
+            "Label": "Inventaire personnel",
+            "Text": "rattaché à votre personnage ; un seul exemplaire, remplacé à chaque nouveau collage ; supprimé avec votre personnage."
+          },
+          {
+            "Label": "Inventaire municipal",
+            "Text": "rattaché à la ville dont vous êtes le maire en fonction ; un seul exemplaire du dernier collage, remplacé à chaque nouveau collage ; l'inventaire peut aussi être enregistré, à votre initiative, comme un instantané daté (Registre des stocks), dont l'historique est conservé et transmis à votre successeur."
+          },
+          {
+            "Label": "Inventaire comtal",
+            "Text": "rattaché à la province dont vous êtes le commissaire au commerce ; un historique est conservé : un exemplaire par jour, un second collage le même jour remplaçant le premier (qui n'est plus consultable, mais reste conservé) ; l'historique est transmis à votre successeur. Les inventaires comtaux sont aussi enregistrés comme des instantanés datés (Registre des stocks)."
+          }
+        ],
+        "InventoryNote": "Les réglages et les inventaires d'une ville ou d'une province sont des données du poste : ils restent en place quand leur auteur quitte ses fonctions, seul le lien vers l'auteur est coupé. Si un inventaire est remplacé par un autre officier, le pseudo du rédacteur précédent reste visible dans l'historique du registre des stocks, afin de garantir la traçabilité des données du poste. Aucune interface d'administration du site ne permet de consulter vos inventaires ni vos réglages : cette restriction est inscrite dans le code, vérifiée automatiquement à chaque livraison, et le code source est public. L'éditeur conserve néanmoins un accès technique à l'hébergement, comme tout administrateur de site ; il s'engage à ne pas l'utiliser pour consulter ces données.",
+        "SecurityIntro": "La Salle des gardes (module Sécurité) — si votre personnage est douanier, prévôt des maréchaux, connétable, capitaine, juge, procureur, dirigeant de province (comte, duc…) ou maire, l'Office vous permet, selon votre titre, de consulter ou de saisir des informations liées à la défense de votre province. L'Office conserve :",
+        "SecurityFields": [
+          {
+            "Label": "Votre statut de douanier",
+            "Text": "Si vous demandez à devenir douanier : votre personnage, la ville de rattachement et la province, l'état de votre demande (en attente, validée, refusée, retirée), les dates, le niveau de la décision (prévôt ou connétable ; en leur absence capitaine, dirigeant ou maire ; ou administrateur), le personnage qui a décidé (conservé pour la traçabilité, jamais affiché), la date de votre dernier bilan saisi — elle sert à retirer l'accès après une longue inactivité — et la cause d'une fin d'accès. Vous demandez ce rôle vous-même : personne n'est inscrit d'office."
+          },
+          {
+            "Label": "Les listes rouge et verte",
+            "Text": "Des listes par province de noms de personnages à surveiller (rouge) ou de confiance (verte). Chaque entrée contient un pseudo saisi librement (le personnage peut ne pas avoir de compte sur l'Office), une raison facultative, la date d'ajout et le personnage qui l'a ajoutée. Ces listes colorent les pseudos des bilans de défense : rouge pour la liste rouge, vert pour la liste verte. La couleur s'applique à partir de la date d'ajout, tant que l'entrée est en liste : les bilans plus anciens que l'ajout n'en portent pas. Retirer une entrée la supprime définitivement ; les bilans ne la montrent alors plus, et la rajouter plus tard repart d'une nouvelle date."
+          },
+          {
+            "Label": "Les bilans de défense",
+            "Text": "Un bilan par ville et par jour du jeu, saisi par un titulaire habilité (prévôt, connétable, capitaine, maire de la ville ou douanier) à partir de ce qu'il voit en jeu. Il peut contenir : la liste des habitants de la ville (pseudo, réputation, noblesse) ; les pseudos croisés en chemin la nuit précédente ; les armées et groupes présents (pour une armée : son nom, son chef et son texte de statut ; pour un groupe : son nom, tous ses membres et son texte de statut) ; le texte du « Contrôle de la zone ». Le texte que vous collez est aussi conservé tel quel : la liste des villageois (sans le préambule), les armées, les groupes et le contrôle de la zone, et les lignes des visions du jour du bilan ; le reste du texte collé n'est pas conservé. Ces informations sont chiffrées côté serveur ; seuls les axes de consultation (province, ville, jour du jeu, lien avec l'auteur) restent en clair."
+          }
+        ],
+        "SecurityNote": "Les noms de personnages présents dans les listes et les bilans — habitants, voyageurs, soldats — sont copiés depuis le jeu. L'Office ne les vérifie pas et ils ne sont liés à aucun compte : leur présence reflète une activité de surveillance exercée dans le jeu, pas un jugement de l'Office. Les personnes citées ne sont pas prévenues une à une ; cette politique est l'information qui leur est destinée. Aucune interface d'administration du site ne permet de consulter les listes ni les bilans : cette restriction est inscrite dans le code, vérifiée automatiquement à chaque livraison, et le code source est public. L'éditeur conserve néanmoins un accès technique à l'hébergement, comme tout administrateur de site ; il s'engage à ne pas l'utiliser pour les consulter.",
+        "ToolsIntro": "À quoi sert chaque outil, qui peut l'utiliser, ce que vous y mettez et ce qu'il enregistre ou non est expliqué outil par outil sur la page {dataLink} :"
+      },
+      "Section4": {
+        "Title": "4. Ce que nous faisons de vos données",
+        "Headers": {
+          "Data": "Donnée",
+          "Purpose": "Finalité",
+          "LegalBasis": "Base légale"
+        },
+        "Rows": [
+          {
+            "Data": "Adresse email",
+            "Purpose": "Vous authentifier, vous contacter pour les besoins du service",
+            "LegalBasis": "Exécution du contrat (art. 6.1.b RGPD)"
+          },
+          {
+            "Data": "Mot de passe (haché)",
+            "Purpose": "Vérifier votre identité à chaque connexion",
+            "LegalBasis": "Exécution du contrat"
+          },
+          {
+            "Data": "Jeton de réinitialisation du mot de passe (haché)",
+            "Purpose": "Vous permettre de choisir un nouveau mot de passe si vous l'avez oublié, grâce à un lien envoyé à votre adresse email",
+            "LegalBasis": "Exécution du contrat"
+          },
+          {
+            "Data": "Personnage(s) : pseudo, ville, statut",
+            "Purpose": "Faire fonctionner les outils privés liés à votre compte (à venir : Douane, Registre des mines)",
+            "LegalBasis": "Exécution du contrat"
+          },
+          {
+            "Data": "Date d'inscription",
+            "Purpose": "Traçabilité administrative, audit",
+            "LegalBasis": "Intérêt légitime"
+          },
+          {
+            "Data": "Date de vérification de l'email",
+            "Purpose": "Vérifier que vous avez accès à l'adresse déclarée",
+            "LegalBasis": "Intérêt légitime (sécurité du compte)"
+          },
+          {
+            "Data": "Rôle (utilisateur / administrateur)",
+            "Purpose": "Contrôle d'accès aux fonctions d'administration réservées à l'éditeur du site",
+            "LegalBasis": "Intérêt légitime"
+          },
+          {
+            "Data": "Postes déclarés (mandats)",
+            "Purpose": "Vérifier votre poste, puis indiquer aux modules qui peut écrire au titre d'une fonction",
+            "LegalBasis": "Exécution du contrat"
+          },
+          {
+            "Data": "Statut de douanier",
+            "Purpose": "Savoir qui peut saisir les bilans de défense d'une province, et retirer l'accès après une longue inactivité",
+            "LegalBasis": "Exécution du contrat"
+          },
+          {
+            "Data": "Listes rouge et verte, bilans de défense",
+            "Purpose": "Permettre aux titulaires habilités d'une province de suivre sa défense et de comparer un jour à l'autre",
+            "LegalBasis": "Intérêt légitime"
+          },
+          {
+            "Data": "Naissances d'animaux et prix du grain",
+            "Purpose": "Tenir pour une province le coût de ses naissances, d'un titulaire au suivant",
+            "LegalBasis": "Exécution du contrat"
+          }
+        ],
+        "NoCommercialUse": "Aucune donnée personnelle n'est utilisée à des fins commerciales, publicitaires, statistiques agrégées ou de profilage."
+      },
+      "Section5": {
+        "Title": "5. Combien de temps nous conservons vos données",
+        "ActiveAccount": "Compte actif : vos données sont conservées tant que votre compte existe.",
+        "InactiveAccount": "Compte inactif : après 1 an sans connexion, votre compte peut être supprimé automatiquement, après un email de préavis à l'adresse déclarée.",
+        "UnverifiedAccount": "Compte non confirmé : si l'adresse email n'est pas confirmée, le compte est supprimé au bout de 30 jours, et au plus tôt une semaine après un rappel envoyé à cette adresse.",
+        "PasswordReset": "Réinitialisation du mot de passe : le jeton du lien reçu par email est conservé haché, 60 minutes au plus ; il est effacé dès que vous choisissez un nouveau mot de passe, à son expiration (nettoyage quotidien) ou à la suppression de votre compte. Choisir un nouveau mot de passe vous déconnecte de tous vos appareils, et un email vous prévient du changement.",
+        "DeletedAccount": "Compte supprimé : suppression immédiate et définitive des données personnelles associées (adresse email, mot de passe haché, personnages liés).",
+        "TechnicalLogs": "Logs techniques (accès serveur, erreurs applicatives) : conservés 12 mois maximum pour investigation d'incidents et sécurité du service, puis effacés.",
+        "Mandates": "Postes déclarés : vos demandes et vos mandats, y compris terminés, refusés ou révoqués avec leur motif, sont conservés tant que votre compte existe. À la suppression de votre personnage ou de votre compte, tout est effacé SAUF l'historique des postes tenus : le nom de votre personnage, le poste, la province ou la ville, les dates et la façon dont le poste a pris fin. Ces informations sont publiques dans le jeu ; ce qui en reste est un pseudonyme et un rôle, et l'Office ne conserve plus rien qui relie ce pseudonyme à vous (ni adresse email, ni compte).",
+        "MineRegistry": "Registre des mines : les relevés que vous enregistrez sont conservés sans limite de durée, parce qu'ils forment la mémoire de gestion d'une province, transmise d'un titulaire au suivant. À la suppression de votre personnage ou de votre compte, le relevé reste, mais le lien avec votre compte est supprimé : il garde sa date, sa province et le poste utilisé, et ne désigne plus aucun personnage. Nous écrivons « le lien est supprimé » et non « le relevé est anonymisé » : l'historique des postes de la province reste consultable, et il peut permettre de rapprocher une date et un poste d'un nom de personnage. Enfin, aucun relevé ne peut être effacé, pas même par celui qui l'a écrit : un relevé erroné est remplacé, et le remplacement reste visible.",
+        "MinePrices": "Prix des mines : les prix enregistrés sont conservés sans limite de durée, parce qu'ils servent à calculer les bilans de la province, d'un titulaire au suivant. Vous pouvez corriger un prix pendant votre mandat ; à son terme, il est verrouillé. Les jeux de prix successifs forment un historique et restent tous consultables ; en revanche, corriger un jeu remplace ses valeurs, et l'ancienne valeur n'est pas conservée. Personne ne peut effacer un prix. À la suppression de votre personnage ou de votre compte, les prix restent, mais le lien avec votre compte est supprimé : ils gardent leur date et leur province, et ne désignent plus aucun personnage. Là encore, « le lien est supprimé » et non « anonymisé » : l'historique des postes de la province peut permettre de rapprocher une date d'un nom de personnage.",
+        "Births": "Registre des naissances : les naissances et les prix du grain sont conservés sans limite de durée, parce qu'ils forment la mémoire de gestion d'une province, transmise d'un titulaire au suivant. Vous pouvez inscrire une naissance tant que vous tenez le poste, pour un jour de votre mandat. Vous pouvez retirer une naissance le jour du jeu où vous l'avez inscrite : elle n'est plus comptée, mais reste conservée ; ensuite elle ne change plus. Vous pouvez corriger un prix pendant votre mandat ; l'ancienne valeur n'est pas conservée. Après la fin de votre mandat, tant qu'aucun successeur n'est en poste et pendant 30 jours au plus, vous pouvez encore inscrire ou retirer une naissance, jours d'attente compris, mais plus ajouter ni corriger un prix ; ensuite, plus rien ne change. À la suppression de votre personnage ou de votre compte, ces données restent, mais le lien avec votre compte est supprimé : elles gardent leur date et leur province, et ne désignent plus aucun personnage. Nous écrivons « le lien est supprimé » et non « anonymisé » : l'historique des postes de la province peut permettre de rapprocher une date d'un nom de personnage.",
+        "Animation": "Animation (Décode le code, Grille des lots) : en mode privé, l'activité et son contenu — les coffres et les propositions que vous avez inscrites (Décode le code), les lots (Grille des lots) — sont conservés tant que vous ne supprimez ni l'activité, ni le personnage, ni le compte qui l'a créée — leur suppression supprime l'activité avec eux, contenu compris. Dans les deux modes, une activité sans action depuis 30 jours est automatiquement close ; en mode privé, vous pouvez la rouvrir et tout est conservé, alors qu'en mode public cette fermeture est définitive : aucune réouverture n'est possible. En mode public, à la clôture, qu'elle soit manuelle ou automatique, l'empreinte de votre connexion, votre adresse email, votre mot de passe et toute demande de réinitialisation en attente sont effacés ; pour Décode le code, un compte rendu incluant l'ensemble des propositions reçues est d'abord envoyé à votre adresse email si vous en avez confirmé une. Ce qui reste visible à la communauté pendant 5 ans après la clôture : le nom de l'activité, votre pseudo d'organisateur et le lieu, plus, pour Décode le code, les coffres percés avec le pseudo de qui les a trouvés et le classement final — jamais les propositions reçues, qui sont effacées à la clôture — et, pour la Grille des lots, les dimensions, tous les lots et le nom des personnages qui ont choisi une case. Passé ce délai, la page et le pseudonyme sont supprimés. Pour demander le retrait d'un nom inscrit sur une de ces pages avant ce délai, contactez {email}.",
+        "Inventory": "Bilan des stocks : vos réglages et votre inventaire personnels sont conservés tant que votre personnage existe, et supprimés avec lui. Les réglages et l'inventaire d'une ville ou d'une province sont conservés tant que cette ville ou cette province existe dans le référentiel du jeu, et restent en place quand leur auteur quitte ses fonctions. L'historique des inventaires d'une province ou d'une ville est conservé sans limite de durée, parce qu'il forme la mémoire de gestion du poste, transmise d'un titulaire au suivant. À la suppression de votre personnage ou de votre compte, ce qui concerne une ville ou une province reste, mais le lien avec votre compte est supprimé : nous écrivons « le lien est supprimé » et non « anonymisé », comme pour le Registre des mines.",
+        "Security": "La Salle des gardes : votre statut de douanier est conservé tant que votre personnage existe et supprimé avec lui. Les entrées des listes rouge et verte, tant qu'elles n'ont pas été retirées (un retrait les supprime définitivement), et les bilans de défense sont conservés sans limite de durée, parce qu'ils forment la mémoire de défense de la province : les bilans servent à comparer un jour à l'autre (arrivées et départs) et à transmettre un suivi d'un titulaire au suivant ; une date d'expiration rendrait ces usages inopérants. À la suppression de votre personnage ou de votre compte, ce que vous avez saisi reste, mais le lien avec votre compte est supprimé : nous écrivons « le lien est supprimé » et non « anonymisé », comme pour le Registre des mines. Les pseudos de tiers figurant dans les listes et les bilans ne sont liés à aucun compte : la suppression d'un compte ne les retire pas."
+      },
+      "Section6": {
+        "Title": "6. À qui vos données sont accessibles",
+        "Yourself": "Vous-même, via votre compte (page Profil).",
+        "Editor": "L'administrateur du site (voir §2), pour l'administration technique, le support utilisateur et la vérification de vos demandes de poste — accès limité au strict nécessaire.",
+        "CouncilOffices": "Postes du conseil : à la fin de son mandat, un conseiller reste en poste tant qu'aucun successeur n'est connu de l'Office, pendant 30 jours au plus. Pendant cette attente, il garde les accès liés à son poste, mais ne peut plus ajouter ni corriger un prix. Elle prend fin plus tôt à l'élection du nouveau dirigeant, ou lorsqu'un autre personnage reçoit le poste.",
+        "NoOneElse": "Personne d'autre en dehors de ce qui précède. Aucun partage, aucune revente, aucune transmission à des tiers, y compris à Celsius Online (éditeur du jeu Renaissance Kingdoms), sauf réquisition judiciaire dûment notifiée.",
+        "Hosting": "Les données sont hébergées sur des serveurs situés dans l'Union européenne (hébergeur : o2switch, France).",
+        "ProvincePlayers": "Les autres joueurs dont un personnage réside dans la même province, pour l'historique des postes de cette province (noms de personnages, postes, dates, façon dont le poste a pris fin) — y compris après la suppression de votre compte, et qu'ils peuvent recopier sur le forum du jeu. Jamais votre adresse email, vos demandes en attente, vos refus ni les notes de l'administration.",
+        "MineRegistryHolders": "Le commissaire aux mines et le bailli de la province concernée, qui tiennent le Registre des mines de cette province, ainsi que son commissaire au commerce et son dirigeant (comte, duc…), qui peuvent le consulter, ainsi que les anciens titulaires de ces postes, qui peuvent relire les relevés de la période de leur mandat, sans limite de durée, tant que ces relevés existent — y compris les titulaires qui vous succéderont, et y compris après la suppression de votre compte. C'est la fonction même du registre : la gestion des mines d'une province passe de main en main, et tous les postes sont vidés à chaque élection. Jamais les autres conseillers, jamais un joueur d'une autre province.",
+        "MinePricesHolders": "Prix des mines : le commissaire au commerce, le commissaire aux mines et le bailli de la province, qui les gèrent, et son dirigeant (comte, duc…), qui peut les consulter — y compris les titulaires qui vous succéderont, et y compris après la suppression de votre compte. Les autres titulaires de ces trois postes reçoivent aussi, une fois par jour, un email qui résume les prix modifiés et nomme le personnage qui les a modifiés. Jamais les autres conseillers, jamais un joueur d'une autre province.",
+        "BirthsHolders": "Registre des naissances : le bailli de la province, qui le tient, et son dirigeant (comte, duc…), qui peut le consulter, ainsi que les anciens titulaires de ces postes, qui peuvent relire ce qui concerne la période de leur mandat — y compris les titulaires qui vous succéderont, et y compris après la suppression de votre compte. Jamais les autres conseillers, jamais un joueur d'une autre province.",
+        "AnimationHolders": "Animation (Décode le code, Grille des lots) : la page publique d'une activité est visible de tout le monde, qu'elle ait été créée en mode privé ou public — c'est le but de ces outils, partagés sur le forum du jeu. Elle montre le nom, le lieu et le pseudo de l'organisateur, plus, pour Décode le code, les coffres percés et le classement ; pour la Grille des lots, visible dès le tirage, les cases et, pour chaque case choisie, le lot révélé et le nom du personnage qui l'a choisie (le contenu des cases non choisies reste caché jusqu'à la clôture, où tous les lots deviennent visibles). Votre mot de passe n'est jamais visible de personne, pas même de l'administrateur du site. Votre adresse email, si vous en avez confirmé une, est visible de l'administrateur du site dans son panneau d'administration — pour vous aider en cas de mot de passe oublié et pour les besoins de l'administration technique du service. Votre pseudo d'organisateur et, le cas échéant, la date de la dernière réinitialisation de mot de passe y sont également visibles.",
+        "InventoryHolders": "Bilan des stocks : votre inventaire personnel, vous seul. L'inventaire et les réglages d'une ville : le maire en fonction de cette ville, y compris ceux qui vous succéderont. L'inventaire et les réglages d'une province, historique compris : le commissaire au commerce en fonction et le dirigeant de la province (comte, duc…), ce dernier en lecture seule — y compris ceux qui vous succéderont, et y compris après la suppression de votre compte. Jamais les autres conseillers, jamais un joueur d'une autre ville ou d'une autre province, et aucune interface d'administration du site (voir §3).",
+        "SecurityHolders": "La Salle des gardes : les listes et les bilans ne sont jamais publics. Le trio de sécurité (prévôt des maréchaux, connétable et capitaine, en fonction) : lecture et écriture, listes et bilans, sur toute la province ; l'auteur d'un bilan peut le corriger le jour du jeu même ; seuls le prévôt et le connétable corrigent le bilan d'un autre ou saisissent un jour passé. Les douaniers validés : lecture et saisie des bilans de toutes les villes de leur province, lecture des listes ; écriture sur les listes seulement si aucun membre du trio n'est connu de l'Office pour la province. Le maire : lecture et saisie des bilans de sa ville (de toute la province s'il est aussi douanier validé), lecture des listes, écriture sous la même condition que les douaniers. Le juge : lecture des listes et ajout à la liste rouge, jamais de retrait. Le procureur et le dirigeant de la province (comte, duc…) : lecture seule, listes et bilans — y compris ceux qui vous succéderont, et y compris après la suppression de votre compte. L'auteur d'une entrée de liste n'est visible que du trio ; les autres voient « ajoutée par moi » sur leurs propres entrées et rien sur celles des autres. L'auteur d'un bilan n'est jamais affiché. Jamais les autres conseillers, jamais un joueur sans titre, et aucune interface d'administration du site (voir §3)."
+      },
+      "DataPageLink": "Vos données, outil par outil",
+      "Section7": {
+        "Title": "7. Vos droits RGPD",
+        "Intro": "Conformément aux articles 15 à 22 du RGPD, vous disposez à tout moment des droits suivants sur vos données personnelles :",
+        "Rights": [
+          {
+            "Label": "Droit d'accès",
+            "Text": "obtenir la confirmation que vos données sont traitées et en recevoir une copie."
+          },
+          {
+            "Label": "Droit de rectification",
+            "Text": "corriger les données inexactes vous concernant (email et pseudo modifiables depuis votre Profil ; les autres champs sur demande)."
+          },
+          {
+            "Label": "Droit à l'effacement (« droit à l'oubli »)",
+            "Text": "demander la suppression de votre compte et de toutes les données associées."
+          },
+          {
+            "Label": "Droit à la limitation du traitement",
+            "Text": "demander la suspension du traitement de vos données dans certaines situations."
+          },
+          {
+            "Label": "Droit d'opposition",
+            "Text": "vous opposer au traitement de vos données fondé sur l'intérêt légitime."
+          },
+          {
+            "Label": "Droit à la portabilité",
+            "Text": "recevoir une copie de vos données personnelles dans un format électronique d'usage courant, pour les transmettre à un autre service."
+          }
+        ],
+        "Complaint": "Droit d'introduire une réclamation auprès de l'{apdLink} si vous estimez que le traitement de vos données n'est pas conforme au RGPD.",
+        "HowToExercise": "Pour exercer ces droits : contactez {email}. Une réponse vous sera fournie dans un délai maximum d'un mois. Le téléchargement de vos données et la suppression de votre compte sont disponibles immédiatement depuis votre Profil ; le canal email reste disponible en secours.",
+        "SecurityThirdParty": "Données de tiers dans la Salle des gardes : les noms de personnages figurant dans les bilans de défense et les listes rouge/verte reflètent des décisions et des observations prises dans le jeu, par les titulaires habilités de la province. L'Office les enregistre ; il ne les prononce pas et n'en assure pas la modération. Le recours contre une décision provinciale (inscription sur une liste, par exemple) relève du jeu, auprès de la province concernée."
+      },
+      "Section8": {
+        "Title": "8. Sécurité de vos données",
+        "Intro": "Nous mettons en œuvre les mesures techniques et organisationnelles suivantes pour protéger vos données :",
+        "Measures": [
+          "Mots de passe hachés (jamais stockés en clair, impossible à reconstituer).",
+          "Authentification par jetons OAuth 2.0 (Laravel Passport) : jeton d'accès à courte durée (15 minutes) et jeton de rafraîchissement séparé (12 heures ou 30 jours si « Rester connecté »).",
+          "Rotation des jetons de rafraîchissement à chaque utilisation, avec détection de réutilisation (signal de compromission possible).",
+          "Communications chiffrées en HTTPS (TLS 1.2 minimum).",
+          "Vérification d'email obligatoire avant première connexion.",
+          "Accès administrateur restreint à un rôle unique, attribué manuellement par l'éditeur.",
+          "Sauvegardes régulières des données côté serveur."
+        ],
+        "BreachNotice": "Aucun système n'étant infaillible, en cas de faille de sécurité affectant vos données personnelles, vous serez notifié conformément à l'article 34 du RGPD."
+      },
+      "Section9": {
+        "Title": "9. Cookies et stockage local",
+        "Content": "Le stockage côté navigateur (cookies techniques, localStorage) fait l'objet d'une politique dédiée : {cookiesLink}. Elle décrit notamment les jetons d'authentification stockés dans votre navigateur pour maintenir votre connexion."
+      },
+      "Section10": {
+        "Title": "10. Modifications de cette politique",
+        "Content": "Cette politique peut être modifiée pour refléter des évolutions techniques ou réglementaires. Toute modification substantielle vous sera notifiée par email à l'adresse déclarée. La date de dernière modification est indiquée en bas de cette page."
+      },
+      "Section11": {
+        "Title": "11. Contact",
+        "Content": "Pour toute question relative à cette politique ou à l'exercice de vos droits : {email}"
+      },
+      "LastUpdated": "Dernière modification : {date}"
+    },
+    "Mentions": {
+      "Preamble": "Conformément aux obligations légales belges et européennes applicables aux sites internet édités depuis la Belgique, la présente page rassemble l'identification de l'éditeur du site, de son hébergeur, et les coordonnées de contact.",
+      "Section1": {
+        "Title": "1. Éditeur du site",
+        "StatusLabel": "Statut",
+        "Status": "Édition non commerciale, site communautaire à titre bénévole."
+      },
+      "Section2": {
+        "Title": "2. Hébergeur du site",
+        "HostNameLabel": "Nom",
+        "HostName": "o2switch",
+        "HostAddressLabel": "Adresse",
+        "HostAddress": "222-224 Boulevard Gustave Flaubert, 63000 Clermont-Ferrand, France",
+        "HostWebsiteLabel": "Site web",
+        "HostTypeLabel": "Type d'hébergement",
+        "HostType": "Mutualisé, serveur en France (Union européenne)."
+      },
+      "Section3": {
+        "Title": "3. Directeur de la publication",
+        "Content": "Gregory Van den Bergh, éditeur du site (voir §1)."
+      },
+      "Section4": {
+        "Title": "4. Nature du site",
+        "Content": "L'Office des Coffres est un outil communautaire non officiel destiné aux joueurs et joueuses du jeu Renaissance Kingdoms (MMORPG médiéval édité par Celsius Online). Le site n'est ni affilié ni endossé par Celsius Online. Il est développé bénévolement et proposé gratuitement, sans finalité commerciale, publicitaire ou lucrative."
+      },
+      "Section5": {
+        "Title": "5. Propriété intellectuelle",
+        "Content": "Le code source du site est open source (voir dépôts GitHub {frontendRepoLink} et {backendRepoLink}). Les marques, dénominations, illustrations et références au jeu Renaissance Kingdoms sont la propriété de Celsius Online — leur usage sur ce site relève d'un but purement communautaire et informationnel, sans revendication de droits."
+      },
+      "Section6": {
+        "Title": "6. Données personnelles et cookies",
+        "Intro": "Le traitement des données personnelles et l'usage du stockage local (cookies techniques, localStorage) sont détaillés dans des documents dédiés :"
+      },
+      "Section7": {
+        "Title": "7. Contact",
+        "Content": "Pour toute question relative à ces mentions légales ou au site en général : {email}"
+      },
+      "LastUpdated": "Dernière modification : {date}"
+    }
+  }
+}
