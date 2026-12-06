@@ -258,7 +258,8 @@
       "Label": "Secret de maintenance",
       "Submit": "Entrer",
       "Refused": "Secret refusé.",
-      "NetworkError": "Vérification impossible, réessayez."
+      "NetworkError": "Vérification impossible, réessayez.",
+      "Hint": "Le secret n'est pas gardé : il sert une seule fois à ouvrir l'accès, valable 12 heures sur cet appareil."
     }
   },
   "NotFound": {
