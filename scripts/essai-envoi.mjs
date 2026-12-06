@@ -8,7 +8,12 @@ import { establishPin, toPem } from '../.github/actions/deploy-site/src/certific
 import { createTransport } from '../.github/actions/deploy-site/src/transport.mjs'
 
 const say = (key, value) => console.log(`essai ${key} = ${value}`)
-const env = (name) => process.env[name] ?? ''
+const raw = (name) => process.env[name] ?? ''
+// Les secrets ont-ils un blanc ou un saut de ligne en tête ou en fin ? (oui/non seulement ; l'essai poursuit avec les valeurs rognées)
+for (const [key, name] of [['serveur', 'ESSAI_SERVEUR'], ['identifiant', 'ESSAI_UTILISATEUR'], ['mot_de_passe', 'ESSAI_MOT_DE_PASSE'], ['nom_attendu', 'ESSAI_NOM']]) {
+  say(`blanc_autour_${key}`, raw(name) !== raw(name).trim() ? 'oui' : 'non')
+}
+const env = (name) => (name === 'ESSAI_MOT_DE_PASSE' ? raw(name) : raw(name).trim())
 const host = env('ESSAI_SERVEUR')
 const dir = env('ESSAI_DOSSIER')
 const code = (error) => (/^[A-Z0-9_]{3,60}$/.test(error?.cause?.code ?? '') ? error.cause.code : (String(error?.message).match(/curl (\d+)/)?.[1] ?? 'inconnu'))
