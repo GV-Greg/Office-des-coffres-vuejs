@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import PrivacyPolicyView from '../../src/views/legal/PrivacyPolicyView.vue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
+import { readLocale } from '../helpers/readLocale.js'
 import { createTestRouter } from '../helpers/testRouter'
 
 // Mock api.js (importé par authStore.js, lui-même importé par router/index.js)
@@ -360,6 +361,20 @@ describe('PrivacyPolicyView', () => {
     const items = wrapper.findAll('li').map(li => li.text())
     expect(items.indexOf('Sécurité : sans limite.')).toBe(items.indexOf('Stocks : tant que le personnage existe.') + 1)
     expect(wrapper.find('[data-testid="privacy-security-third-party"]').text()).toBe('Salle des gardes : le recours relève du jeu.')
+  })
+
+  // Journal des suppressions de compte (lot 1b, texte validé par Greg le 11/12/2026, non substantiel) : juste après les journaux techniques (§5).
+  it('rend le journal des suppressions de compte (§5) juste après les journaux techniques ; son texte anglais existe', () => {
+    const wrapper = mountView()
+    const items = wrapper.findAll('li').map(li => li.text())
+    const log = 'Journal des suppressions de compte (numéro interne du compte, date et voie de suppression, sans adresse ni nom) : conservé 180 jours, puis effacé.'
+    expect(items.indexOf(log)).toBeGreaterThan(-1)
+    expect(items.indexOf(log)).toBe(items.indexOf('Logs : 12 mois.') + 1)
+
+    // La vue est montée en français : le texte anglais se lit dans la locale réelle.
+    expect(readLocale('en').Legal.Privacy.Section5.DeletionLog).toBe(
+      'Account deletion log (internal account number, date and deletion path, no address or name): kept for 180 days, then erased.',
+    )
   })
 
   it('affiche une date de dernière modification', () => {
