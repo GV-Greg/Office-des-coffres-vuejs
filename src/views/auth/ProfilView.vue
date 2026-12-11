@@ -63,14 +63,20 @@
   }
 
 /*
-  export de données (art. 20 RGPD)
+  export de données (art. 15 et 20 RGPD) : le résumé en PDF et la copie complète en JSON.
+  Un seul téléchargement à la fois (les deux routes partagent le même limiteur).
 */
-  const isDownloading = ref(false)
+  const EXPORTS = {
+    pdf: { route: 'auth/account/export/pdf', extension: 'pdf' },
+    json: { route: 'auth/account/export', extension: 'json' },
+  }
+  const downloading = ref(null)
+  const isDownloading = computed(() => downloading.value !== null)
 
-  const downloadData = async () => {
-    isDownloading.value = true
+  const downloadData = async (kind = 'pdf') => {
+    downloading.value = kind
     try {
-      const response = await http.get('auth/account/export/pdf', {
+      const response = await http.get(EXPORTS[kind].route, {
         headers: { Authorization: `Bearer ${authStore.getToken}` },
         responseType: 'blob',
       })
@@ -78,7 +84,7 @@
       const today = new Date().toISOString().slice(0, 10)
       const a = document.createElement('a')
       a.href = url
-      a.download = `office-des-coffres-export-${today}.pdf`
+      a.download = `office-des-coffres-export-${today}.${EXPORTS[kind].extension}`
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
@@ -91,7 +97,7 @@
         push.error(t('Profil.DataExport.ErrorToast'))
       }
     } finally {
-      isDownloading.value = false
+      downloading.value = null
     }
   }
 
@@ -353,16 +359,33 @@
               <p class="text-sm text-slate-600 dark:text-slate-600">
                 {{ t('Profil.DataExport.Text') }}
               </p>
+              <p class="mt-3 text-sm text-slate-600 dark:text-slate-600">
+                {{ t('Profil.DataExport.PdfHint') }}
+              </p>
               <button
                 type="button"
-                class="odc-btn odc-btn--soft odc-btn--sm odc--slate mt-3"
+                class="odc-btn odc-btn--soft odc-btn--sm odc--slate mt-2"
                 :disabled="isDownloading"
-                :aria-busy="isDownloading ? 'true' : 'false'"
+                :aria-busy="downloading === 'pdf' ? 'true' : 'false'"
                 data-testid="export-data-button"
-                @click="downloadData"
+                @click="downloadData('pdf')"
               >
                 <v-icon name="ri-download-2-line" />
-                {{ isDownloading ? t('Profil.DataExport.Preparing') : t('Profil.DataExport.Button') }}
+                {{ downloading === 'pdf' ? t('Profil.DataExport.Preparing') : t('Profil.DataExport.Button') }}
+              </button>
+              <p class="mt-4 text-sm text-slate-600 dark:text-slate-600">
+                {{ t('Profil.DataExport.JsonHint') }}
+              </p>
+              <button
+                type="button"
+                class="odc-btn odc-btn--soft odc-btn--sm odc--slate mt-2"
+                :disabled="isDownloading"
+                :aria-busy="downloading === 'json' ? 'true' : 'false'"
+                data-testid="export-json-button"
+                @click="downloadData('json')"
+              >
+                <v-icon name="ri-download-2-line" />
+                {{ downloading === 'json' ? t('Profil.DataExport.Preparing') : t('Profil.DataExport.ButtonJson') }}
               </button>
             </div>
           </details>

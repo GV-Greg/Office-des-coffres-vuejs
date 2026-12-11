@@ -8,6 +8,21 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-11] — Profil : second bouton, la copie complète de vos données (JSON)
+
+### Added
+- Dans « Mes données » du profil, un second bouton **« Télécharger la copie complète (JSON) »** à côté du résumé PDF. Il appelle la route existante de l'export (`auth/account/export`) : la copie entière des données, postes, douane et inventaire compris. Jusqu'ici le site n'offrait que le PDF.
+
+### Changed
+- Le bouton existant devient **« Télécharger le résumé (PDF) »** ; le texte de la section et une ligne sous chaque bouton disent la différence entre le résumé et la copie complète (FR et EN). Un seul téléchargement à la fois : les deux boutons sont désactivés pendant l'un d'eux.
+- Aucun texte légal modifié : la politique et la page « Vos données » promettaient déjà cette copie.
+
+### Tests
+- `DataExport.test.js` : les deux boutons dans les deux langues, la route et le nom `.json`, la route PDF inchangée, les boutons désactivés pendant un téléchargement, le 429 sur le JSON, les textes réels FR et EN.
+
+### Production
+- **À fusionner avant la PR backend du lot « PDF en résumé »** : le PDF renvoie à ce bouton.
+
 ## [2026-12-11] — Politique de confidentialité §5 : journal des suppressions de compte
 
 ### Added
