@@ -94,8 +94,11 @@
     },
     "DataExport": {
       "SectionTitle": "My data",
-      "Text": "Download a copy of the data the Office keeps about you: your account and your characters. Your preferences and what you enter in the public modules stay in your browser and are not included.",
-      "Button": "Download my data",
+      "Text": "Two copies of the data the Office keeps about you: your account and your characters. Your preferences and what you enter in the public modules stay in your browser and are not included.",
+      "PdfHint": "The summary (PDF, in French and English) gives your account and, for each character, counts: offices, customs officer requests, customs activity, and whether an inventory is saved.",
+      "JsonHint": "The complete copy (JSON) contains every detail: offices, customs, inventory.",
+      "Button": "Download the summary (PDF)",
+      "ButtonJson": "Download the complete copy (JSON)",
       "Preparing": "Preparing…",
       "SuccessToast": "Your data has been downloaded.",
       "RateLimitToast": "Too many requests. Please try again in a minute.",
