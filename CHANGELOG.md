@@ -8,6 +8,20 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-11] — Politique de confidentialité §5 : journal des suppressions de compte
+
+### Added
+- Une ligne au §5 (durées de conservation), en français et en anglais : le **journal des suppressions de compte** (numéro interne du compte, date et voie de suppression, sans adresse ni nom) est conservé 180 jours, puis effacé. Texte validé par Greg, non substantiel (journal de la politique : `substantial: false`).
+
+### Changed
+- Date de dernière mise à jour de la page : 11/12/2026 ; commentaire de la constante corrigé (la page « Vos données » tient sa propre date).
+
+### Tests
+- `PrivacyPolicyView.test.js` : la ligne du journal des suppressions est rendue juste après les journaux techniques (§5) ; son texte anglais est celui validé.
+
+### Production
+- **À fusionner avant la PR backend du même lot** : le texte doit être en ligne avant le code qui écrit ce journal.
+
 ## [2026-12-06] — Action d'envoi : la commande `pin` dépose la chaîne et le nom pour `curl`
 
 ### Changed

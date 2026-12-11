@@ -14,9 +14,9 @@
 
   // Date de dernière publication du contenu de cette politique — à mettre à jour manuellement
   // à chaque modification substantielle (Legal.Privacy.Section10 / draft).
-  // Date de MISE EN LIGNE de la dernière modification : la page « Vos données » (front #90), qui lui
-  // ajoute une ligne par outil (§3) — même date que DataPageView.vue.
-  const LAST_UPDATED = '2026-11-28'
+  // Date de la dernière modification (le jour du commit : la PR est fusionnée peu après). La page « Vos
+  // données » (DataPageView.vue) tient sa propre date, qui n'a pas à suivre celle-ci.
+  const LAST_UPDATED = '2026-12-11'
   const lastUpdated = computed(() => new Intl.DateTimeFormat(
     locale.value === 'fr' ? 'fr-FR' : 'en-GB',
     { year: 'numeric', month: 'long', day: 'numeric' }
@@ -233,6 +233,7 @@
               <li>{{ t('Legal.Privacy.Section5.Inventory') }}</li>
               <li>{{ t('Legal.Privacy.Section5.Security') }}</li>
               <li>{{ t('Legal.Privacy.Section5.TechnicalLogs') }}</li>
+              <li>{{ t('Legal.Privacy.Section5.DeletionLog') }}</li>
             </ul>
           </section>
 
