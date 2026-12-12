@@ -54,18 +54,18 @@ describe('HomeView', () => {
     expect(wrapper.text()).toContain('Office des coffres')
   })
 
-  it('le titre de bienvenue est le seul h1, et garde son allure (normal, bleu, 3xl)', () => {
+  it('le titre de bienvenue est le seul h1, et garde son allure (normal, ardoise, 3xl)', () => {
     const wrapper = mountHome()
     const titles = wrapper.findAll('h1')
     expect(titles).toHaveLength(1)
     expect(titles[0].text()).toContain('vous souhaite la bienvenue')
-    expect(titles[0].classes()).toEqual(expect.arrayContaining(['bg-none', 'text-3xl', 'laptop:text-3xl', 'text-blue-800']))
+    expect(titles[0].classes()).toEqual(expect.arrayContaining(['bg-none', 'text-3xl', 'laptop:text-3xl', 'text-slate-800']))
     expect(wrapper.find('h2').exists()).toBe(false)
   })
 
   it('les deux intertitres sont en gras et dans une teinte foncée (contraste)', () => {
     const wrapper = mountHome({ auth: { token: 'faketoken', user: { characters: [] } } })
-    expect(wrapper.find('#home-news-title').classes()).toEqual(expect.arrayContaining(['uppercase', 'font-bold', 'text-orange-800']))
+    expect(wrapper.find('#home-news-title').classes()).toEqual(expect.arrayContaining(['uppercase', 'font-bold', 'text-orange-700']))
     expect(wrapper.find('#home-fixes-title').classes()).toEqual(expect.arrayContaining(['uppercase', 'font-bold', 'text-slate-600']))
   })
 

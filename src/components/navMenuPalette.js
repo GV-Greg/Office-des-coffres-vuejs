@@ -9,16 +9,18 @@
   donc aucun safelist (garde-fou tests/enforcement/tailwind-safelist.unit.test.js).
 */
 export const PALETTE = {
-  blue: {
-    rest: ['#93c5fd', '#2563eb', '#1e3a8a'],
-    hover: ['#bfdbfe', '#3b82f6', '#1e40af'],
-    current: ['#60a5fa', '#1d4ed8', '#172554'],
-    icon: '#dbeafe',
+  // Accueil : l'orange, signature du site (Greg, 13/12/2026 ; le bleu devient la couleur de « Compagnie »).
+  orange: {
+    rest: ['#fdba74', '#ea580c', '#7c2d12'],
+    hover: ['#fed7aa', '#f97316', '#9a3412'],
+    current: ['#fb923c', '#c2410c', '#431407'],
+    icon: '#ffedd5',
   },
+  // Économie : vraies teintes `yellow` (et non `amber`), pour se détacher de l'orange voisin (Greg, 13/12/2026).
   yellow: {
-    rest: ['#fde68a', '#d97706', '#78350f'],
-    hover: ['#fef3c7', '#f59e0b', '#92400e'],
-    current: ['#fbbf24', '#b45309', '#451a03'],
+    rest: ['#fde047', '#ca8a04', '#713f12'],
+    hover: ['#fef08a', '#eab308', '#854d0e'],
+    current: ['#facc15', '#a16207', '#422006'],
     icon: '#fef9c3',
   },
   rose: {

@@ -8,7 +8,7 @@
 <template>
   <div class="page-card">
     <div class="overflow-y-auto flex flex-col flex-grow">
-      <!-- Module sans couleur au menu circulaire : le bleu des titres du site. -->
+      <!-- Le bleu est la couleur de « Compagnie » (Greg, 13/12/2026) : l'Accueil est passé à l'orange. -->
       <h1 class="page-title text-blue-800">{{ t('Company.Title') }}</h1>
     </div>
     <NavMenu />

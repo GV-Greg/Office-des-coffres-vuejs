@@ -410,6 +410,13 @@ describe('RewardsGridCard — clôture', () => {
     expect(byId(w, 'grid-close-btn').find('v-icon-stub').attributes('name')).toBe('fa-lock')
   })
 
+  it('dans « Ajouter une liste », « Ajouter tous » est vert avec un « plus » lui aussi (Greg, 12/12/2026)', async () => {
+    const w = mountCard(grid({ status: 'incomplete', lots: [lot(1)] }))
+    await byId(w, 'show-bulk-btn').trigger('click')
+    expect(byId(w, 'bulk-submit-btn').classes()).toContain('odc--green')
+    expect(byId(w, 'bulk-submit-btn').find('v-icon-stub').attributes('name')).toBe('fa-plus')
+  })
+
   it('sans compte : la confirmation de clôture est rouge elle aussi', async () => {
     const w = mountCard(grid({ mode: 'anonymous', status: 'confirmed' }), makeGestures({ mode: 'anonymous' }))
     await byId(w, 'grid-close-btn').trigger('click')

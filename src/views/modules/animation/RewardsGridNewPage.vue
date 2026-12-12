@@ -74,7 +74,7 @@
     </RewardsGridHero>
 
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="grid-new-error" @retry="load">
-      <p v-if="!character" class="text-slate-700 dark:text-slate-700" data-testid="grid-new-no-character">{{ t('Animation.Grid.NoCharacter') }}</p>
+      <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700" data-testid="grid-new-no-character">{{ t('Animation.Grid.NoCharacter') }}</p>
 
       <section v-else-if="open" class="rounded-xl border border-slate-300 bg-white p-5" data-testid="grid-new-already-open">
         <p class="!mt-0 text-slate-700 dark:text-slate-700">{{ t('Animation.Grid.OneAtATime', { name: open.name }) }}</p>

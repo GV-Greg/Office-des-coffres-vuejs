@@ -155,6 +155,7 @@ describe('DecodeActivityView — page publique', () => {
     const w = await mountPage({ reject: error })
 
     expect(w.find('[data-testid="decode-not-found"]').text()).toContain('Cette activité n\'existe pas.')
+    expect(w.find('h1').text()).toBe(fr.Animation.Types.decode.Name)
     expect(w.find('[data-testid="decode-name"]').exists()).toBe(false)
   })
 

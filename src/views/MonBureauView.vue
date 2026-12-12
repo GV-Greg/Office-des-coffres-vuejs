@@ -122,6 +122,7 @@ const activeSection = computed(() => {
     <div class="w-full flex flex-col gap-3 pb-4">
 
       <!-- Aucun personnage -->
+      <h1 v-if="!authStore.hasCharacters" class="page-title title-province !mb-0 text-center">{{ t('MonBureau.Title') }}</h1>
       <div v-if="!authStore.hasCharacters" class="rounded-xl bg-white shadow-md p-6 text-center" data-testid="mon-bureau-no-character">
         <p class="text-slate-700 dark:text-slate-700">{{ t('Province.NoCharacter') }}</p>
         <RouterLink to="/app/character/new" class="odc-btn odc-btn--soft odc-btn--sm odc--orange mt-3">

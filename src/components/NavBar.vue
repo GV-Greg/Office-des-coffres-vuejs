@@ -77,7 +77,7 @@
             <!-- Boutons odc-* au niveau STANDARD (`--soft`, sans laiton : le relief complet est
                  réservé au menu M1), tous à la même hauteur (44 px, taille par défaut). La taille
                  des icônes est fixée par `.odc-btn > svg`, pas par `scale`. -->
-            <RouterLink :to="{ name: 'home' }" class="odc-btn odc-btn--soft odc-btn--rect odc--blue">
+            <RouterLink :to="{ name: 'home' }" class="odc-btn odc-btn--soft odc-btn--rect odc--orange">
               <v-icon name="gi-medieval-pavilion" />{{ t('NavBar.Home') }}
             </RouterLink>
             <a
@@ -143,7 +143,7 @@
       <!-- « Accueil » en icône seule sur petit écran (Greg, 12/12/2026) : le nom reste pour les lecteurs d'écran. -->
       <RouterLink
         :to="{ name: 'home' }"
-        class="shrink-0 odc-btn odc-btn--soft odc-btn--rect odc-btn--icon odc--blue"
+        class="shrink-0 odc-btn odc-btn--soft odc-btn--rect odc-btn--icon odc--orange"
         :aria-label="t('NavBar.Home')"
         :title="t('NavBar.Home')"
         data-testid="navbar-home"

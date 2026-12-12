@@ -183,6 +183,7 @@ describe('NavBar sur petit écran', () => {
     expect(home.attributes('aria-label')).toBe('Accueil')
     expect(home.text()).toBe('')
     expect(home.classes()).toContain('odc-btn--icon')
+    expect(home.classes()).toContain('odc--orange') // l'Accueil porte l'orange du site (Greg, 13/12/2026)
     expect(wrapper.findComponent(SelectorCharacter).exists()).toBe(true)
     expect(toggle(wrapper).attributes('aria-controls')).toBe('navbar-menu')
     expect(toggle(wrapper).attributes('aria-label')).toBe('Menu')

@@ -143,6 +143,7 @@ describe('EconomyRegistry', () => {
       code: 'mine_not_reader', messages: { fr: 'Seuls le commissaire…', en: 'Only the province\'s Mines Superintendent…' },
     } } }) })
     expect(wrapper.find('[data-testid="registry-denied"]').text()).toBe('Only the province\'s Mines Superintendent…')
+    expect(wrapper.find('h1').text()).toBe(en.EconomyMines.RegistryPage.Title)
     expect(wrapper.find('[data-testid="registry-denied"] [name="gi-padlock"], [data-testid="registry-denied"] v-icon-stub').exists()).toBe(true)
     expect(wrapper.find('[data-testid="registry-error"]').exists()).toBe(false) // aucun « Réessayer » pour un refus
   })

@@ -178,6 +178,7 @@ describe('Mon bureau — une section à la fois', () => {
     })
     await flushPromises()
     expect(wrapper.find('[data-testid="mon-bureau-no-character"]').exists()).toBe(true)
+    expect(wrapper.find('h1').text()).toBe(fr.MonBureau.Title)
     expect(wrapper.find('[data-testid="mon-bureau-tabs"]').exists()).toBe(false)
   })
 })

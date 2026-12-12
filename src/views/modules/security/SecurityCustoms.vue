@@ -100,6 +100,8 @@
 <template>
   <div class="w-full" data-testid="customs-page">
     <ChestLoader :loading="!ready" accent="rose" error-testid="customs-chest-error">
+      <template #title><h1 class="page-title title-secu">{{ t('SecurityCustoms.Title') }}</h1></template>
+      <h1 v-if="!access" class="page-title title-secu">{{ t('SecurityCustoms.Title') }}</h1>
       <AccessDenied v-if="!access" :message="t('SecurityCustoms.NoAccess')" testid="customs-denied" />
 
       <div v-else class="space-y-4">

@@ -191,6 +191,8 @@ const ecusView = computed(() => {
   <div class="w-full text-slate-800 dark:text-slate-800" data-testid="inventory-registry">
     <!-- Le coffre s'ouvre pendant que le serveur dit les niveaux ouverts ; sans poste de lecture : le cadenas fermé et le message, pas une panne. -->
     <ChestLoader :loading="!ready" accent="gold" error-testid="registry-chest-error">
+    <template #title><h1 class="page-title title-eco">{{ t('Economy.RegistryStocksLink') }}</h1></template>
+    <h1 v-if="!levels.length" class="page-title title-eco">{{ t('Economy.RegistryStocksLink') }}</h1>
     <AccessDenied v-if="!levels.length" :message="t('EconomyInventoryRegistry.NoAccess')" testid="registry-no-access" />
 
     <template v-else>

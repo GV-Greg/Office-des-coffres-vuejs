@@ -109,6 +109,8 @@
 <template>
   <div class="w-full" data-testid="table-page">
     <ChestLoader :loading="!ready || (loading && !overview)" accent="rose" error-testid="table-chest-error">
+      <template #title><h1 class="page-title title-secu">{{ t('SecurityCustomsTable.Title') }}</h1></template>
+      <h1 v-if="!allowed" class="page-title title-secu">{{ t('SecurityCustomsTable.Title') }}</h1>
       <AccessDenied v-if="!allowed" :message="t('SecurityCustomsTable.NoAccess')" testid="table-denied" />
 
       <div v-else class="space-y-4" :aria-busy="loading">

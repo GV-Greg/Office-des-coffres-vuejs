@@ -6,8 +6,9 @@
        Début Fin, Entrée/Espace pour choisir, Échap ou Tab pour fermer (le focus revient au
        bouton). Clic à l'extérieur : fermeture.
        ⚠️ La liste retire son contour de focus : c'est l'option ACTIVE qui le porte, par un liseré
-       orange-700 (5,18:1 sur blanc, WCAG 1.4.11 ≥ 3:1). Un simple fond orange-50 (1,06:1) était
-       invisible — relevé à la relecture a11y du 03/10/2026. -->
+       violet-700 (7,10:1 sur blanc, WCAG 1.4.11 ≥ 3:1). Un simple fond pâle (1,06:1) était
+       invisible — relevé à la relecture a11y du 03/10/2026.
+       Violet, la couleur de « Mon bureau » : l'orange est celui de l'Accueil (Greg, 13/12/2026). -->
   <div
     v-if="authStore.isLoggedIn && authStore.getCharacters.length > 1"
     ref="root"
@@ -16,7 +17,7 @@
     <button
       ref="trigger"
       type="button"
-      class="odc-btn odc-btn--soft odc-btn--rect odc--orange max-w-full"
+      class="odc-btn odc-btn--soft odc-btn--rect odc--violet max-w-full"
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-controls="listId"
@@ -57,7 +58,7 @@
         role="option"
         :aria-selected="character.id === authStore.activeCharacter?.id"
         class="flex items-center gap-2 border-l-4 px-3 py-2 text-sm cursor-pointer"
-        :class="index === activeIndex ? 'border-orange-700 bg-orange-100 text-orange-900' : 'border-transparent text-slate-800'"
+        :class="index === activeIndex ? 'border-violet-700 bg-violet-100 text-violet-900' : 'border-transparent text-slate-800'"
         @mousemove="activeIndex = index"
         @click="choose(index)"
       >

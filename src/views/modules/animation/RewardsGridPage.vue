@@ -55,12 +55,13 @@
 
 <template>
   <div class="w-full text-slate-800 dark:text-slate-800">
-    <!-- En panne, pas de carte : le titre et le « Retour » restent au-dessus du coffre. -->
-    <RewardsGridHero v-if="error" :title="t('Animation.Grid.ManageTitle')" :divider="false" title-testid="grid-page-title" class="mb-5">
-      <template #back><RewardsGridBack /></template>
-    </RewardsGridHero>
-
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="grid-page-error" @retry="load">
+      <!-- Pendant l'attente et en panne, pas de carte : le titre et le « Retour » restent au-dessus du coffre. -->
+      <template #title>
+        <RewardsGridHero :title="t('Animation.Grid.ManageTitle')" :divider="false" title-testid="grid-page-title" class="mb-5">
+          <template #back><RewardsGridBack /></template>
+        </RewardsGridHero>
+      </template>
       <RewardsGridCard v-if="grid" :key="grid.id" :grid="grid" :gestures="gestures" @update="replace" @removed="removed">
         <template #back><RewardsGridBack /></template>
       </RewardsGridCard>
@@ -69,8 +70,8 @@
         <RewardsGridHero :title="t('Animation.Grid.ManageTitle')" :divider="false" title-testid="grid-page-title" class="mb-5">
           <template #back><RewardsGridBack /></template>
         </RewardsGridHero>
-        <p v-if="!character" class="text-slate-700 dark:text-slate-700" data-testid="grid-page-no-character">{{ t('Animation.Grid.NoCharacter') }}</p>
-        <p v-else class="text-slate-700 dark:text-slate-700" data-testid="grid-page-not-yours">{{ t('Animation.Grid.NotYours', { character: character.pseudo }) }}</p>
+        <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700" data-testid="grid-page-no-character">{{ t('Animation.Grid.NoCharacter') }}</p>
+        <p v-else class="text-center py-10 text-slate-700 dark:text-slate-700" data-testid="grid-page-not-yours">{{ t('Animation.Grid.NotYours', { character: character.pseudo }) }}</p>
       </template>
     </ChestLoader>
   </div>

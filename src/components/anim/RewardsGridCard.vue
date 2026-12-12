@@ -343,7 +343,8 @@
                 :disabled="isFilled || bulkAdding"
               ></textarea>
               <div class="flex shrink-0 flex-col gap-2">
-                <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--teal" :disabled="isFilled || bulkAdding || !bulkText.trim()" data-testid="bulk-submit-btn" @click="addBulk">
+                <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--green" :disabled="isFilled || bulkAdding || !bulkText.trim()" data-testid="bulk-submit-btn" @click="addBulk">
+                  <v-icon name="fa-plus" />
                   {{ t('Animation.Grid.AddBulk') }}
                 </button>
                 <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--slate" :disabled="bulkAdding" data-testid="bulk-cancel-btn" @click="showBulk = false; bulkText = ''">

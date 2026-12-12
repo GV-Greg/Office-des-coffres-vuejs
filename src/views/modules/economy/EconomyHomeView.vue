@@ -110,7 +110,7 @@ const groups = computed(() => {
         >
           <h3
             :id="`economy-group-${group.key}`"
-            class="!mt-0 !mb-3 border-b border-yellow-700/40 pb-1 text-sm font-bold uppercase tracking-wider text-yellow-800 dark:text-yellow-800"
+            class="!mt-0 !mb-3 border-b border-yellow-700/40 pb-1 text-sm font-bold uppercase tracking-wider text-yellow-600 dark:text-yellow-600"
           >{{ group.title }}</h3>
           <ModuleHomeCards :items="group.items" accent="gold" :layout="columnsOf(group) === 1 ? 'single' : 'duo'" :testid="`economy-home-cards-${group.key}`" />
         </section>

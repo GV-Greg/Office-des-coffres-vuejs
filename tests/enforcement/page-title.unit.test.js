@@ -31,9 +31,12 @@ describe('titre principal des pages de module', () => {
     expect(regle.split(/\s+/)).toEqual(expect.arrayContaining(['bg-none', 'text-3xl', 'laptop:text-4xl']))
   })
 
-  it.each(Object.entries(TEINTES))('%s porte la teinte 800 de son module, lisible dans les deux thèmes', (classe, teinte) => {
-    expect(style).toMatch(new RegExp(`\\.${classe} \\{\\s*@apply text-${teinte}-800;`))
-    for (const carte of CARTES) expect(contraste(colors[teinte][800], carte)).toBeGreaterThanOrEqual(4.5)
+  // Exception acceptée par Greg (13/12/2026) : l'Économie en 600, le jaune de son menu, SOUS les 3:1 d'un grand texte
+  // (2,81 et 2,37). Le plancher 2,3 empêche d'éclaircir davantage. Les autres gardent 800 et 4,5:1.
+  it.each(Object.entries(TEINTES))('%s porte la teinte de son module, au contraste convenu dans les deux thèmes', (classe, teinte) => {
+    const [cran, seuil] = classe === 'title-eco' ? [600, 2.3] : [800, 4.5]
+    expect(style).toMatch(new RegExp(`\\.${classe} \\{\\s*@apply text-${teinte}-${cran};`))
+    for (const carte of CARTES) expect(contraste(colors[teinte][cran], carte)).toBeGreaterThanOrEqual(seuil)
   })
 
   const fichiers = (dossier) => readdirSync(join(SRC, dossier), { withFileTypes: true }).flatMap((e) => {
@@ -59,5 +62,20 @@ describe('titre principal des pages de module', () => {
       .map(([balise]) => `${balise} (${fichier})`))
 
     expect(nus).toEqual([])
+  })
+
+  // Ces pages portent leur titre DANS le contenu du coffre de chargement : sans `#title`, l'attente et la panne n'en ont aucun.
+  it.each([
+    'views/modules/economy/EconomyRegistry.vue',
+    'views/modules/economy/EconomyPrices.vue',
+    'views/modules/economy/EconomyInventoryRegistry.vue',
+    'views/modules/security/SecurityCustoms.vue',
+    'views/modules/security/SecurityCustomsTable.vue',
+    'views/modules/animation/RewardsGridPublicView.vue',
+    'views/modules/animation/RewardsGridPage.vue',
+    'views/modules/animation/DecodeActivityView.vue',
+    'views/modules/animation/MyDecodeActivities.vue',
+  ])('%s garde un titre pendant l\'attente et la panne', (fichier) => {
+    expect(lire(fichier)).toContain('<template #title>')
   })
 })

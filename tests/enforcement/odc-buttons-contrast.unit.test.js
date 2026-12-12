@@ -45,10 +45,14 @@ describe('Contraste des boutons odc-* (texte sur --b1)', () => {
     }
   })
 
-  it.each(colors.map((c) => [c.name, c.b1]))('.odc--%s — texte ≥ 4,5:1 sur --b1 %s', (name, b1) => {
+  // Une seule exception, acceptée par Greg le 13/12/2026 : le bouton or au jaune du menu de l'Économie (2,94:1 pour 4,5).
+  // Le plancher 2,9 empêche de l'éclaircir davantage ; voir docs/DECISIONS.md.
+  const FLOOR = { gold: 2.9 }
+
+  it.each(colors.map((c) => [c.name, c.b1]))('.odc--%s — texte au contraste convenu sur --b1 %s', (name, b1) => {
     expect(b1, `.odc--${name} : aucun --b1 lu`).toBeTruthy()
     const ratio = contrast(TEXT[name] ?? '#ffffff', b1)
-    expect(ratio, `.odc--${name} : ${ratio.toFixed(2)}:1 — ne jamais éclaircir un --b1 sans refaire le calcul`).toBeGreaterThanOrEqual(4.5)
+    expect(ratio, `.odc--${name} : ${ratio.toFixed(2)}:1 — ne jamais éclaircir un --b1 sans refaire le calcul`).toBeGreaterThanOrEqual(FLOOR[name] ?? 4.5)
   })
 
   // Niveau discret : texte --q-fg sur fond --q-bg (repos) ET --q-bg-hover (survol).

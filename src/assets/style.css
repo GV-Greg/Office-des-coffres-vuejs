@@ -87,13 +87,15 @@
 
   /* Titre principal (h1) des pages de module : une seule taille, et la teinte foncée du module (Greg, 12/12/2026), à 4,5:1 au
      moins sur la carte dans les deux thèmes (gardé par tests/enforcement/page-title.unit.test.js). Sur un bandeau sombre, le
-     titre reste blanc. L'accueil du site garde son titre de bienvenue tel quel. */
+     titre reste blanc. L'accueil du site garde son titre de bienvenue tel quel.
+     Exception acceptée par Greg (13/12/2026) : l'Économie en `yellow-600`, le jaune de son menu ; 2,81:1 et 2,37:1, SOUS
+     les 3:1 d'un grand texte (WCAG 1.4.3). Ne pas éclaircir davantage. */
   .page-title {
     @apply !mt-0 bg-none bg-clip-border text-3xl laptop:text-4xl font-extrabold tracking-tight;
   }
 
   .title-eco {
-    @apply text-yellow-800;
+    @apply text-yellow-600;
   }
 
   .title-secu {

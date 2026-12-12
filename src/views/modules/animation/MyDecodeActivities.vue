@@ -78,6 +78,12 @@
   <div class="w-full text-slate-800 dark:text-slate-800" :class="activities.length ? '' : 'max-w-4xl'">
     <!-- Toute la page attend ses données : changer de personnage rouvre la porte de la salle, formulaire et titre compris. -->
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="mine-error" @retry="load">
+      <template #title>
+        <div class="flex items-center justify-center gap-3">
+          <DecodeCodeVisual size="title" />
+          <h1 class="!m-0 page-title title-anim">{{ t('Animation.Mine.Title') }}</h1>
+        </div>
+      </template>
       <!-- Sans salle, l'en-tête de l'entrée des salles (cases, titre, filet) ; dès qu'une salle existe, c'est SON encadré (« Ma salle … ») qui fait le titre. -->
       <template v-if="!activities.length">
         <div class="flex items-center justify-center gap-3">
@@ -91,7 +97,7 @@
         </div>
       </template>
 
-      <p v-if="!character" class="text-slate-700 dark:text-slate-700" data-testid="mine-no-character">{{ t('Animation.Mine.NoCharacter') }}</p>
+      <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700" data-testid="mine-no-character">{{ t('Animation.Mine.NoCharacter') }}</p>
       <template v-else>
         <section v-if="showCreate" class="rounded-xl border border-slate-300 p-5 bg-white" data-testid="mine-create">
           <h3 class="!mt-0 text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-red-700 to-orange-600">{{ t('Animation.Mine.CreateTitle') }}</h3>
