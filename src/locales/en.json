@@ -378,7 +378,9 @@
     "CharacterSelector": "Switch character",
     "Logout": "Log out",
     "LoggedOut": "You have been logged out.",
-    "Admin": "Admin"
+    "Admin": "Admin",
+    "Menu": "Menu",
+    "Login": "Log in"
   },
   "NavMenu": {
     "Label": "Module menu",

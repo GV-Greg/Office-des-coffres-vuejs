@@ -121,7 +121,8 @@ describe('Mon bureau — une section à la fois', () => {
   it("héros aux couleurs du module (violet) : grand titre, sous-titre, plus de bandeaux colorés par section", async () => {
     const { wrapper } = await mountAt('/app/mon-bureau/categories', { access: PRICE_ACCESS })
     expect(wrapper.find('[data-testid="mon-bureau-title"]').text()).toBe('Mon bureau')
-    expect(wrapper.find('[data-testid="mon-bureau-title"]').classes()).toEqual(expect.arrayContaining(['text-violet-800', 'font-extrabold']))
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(wrapper.find('h1').classes()).toEqual(expect.arrayContaining(['page-title', 'title-province']))
     expect(wrapper.find('[data-testid="mon-bureau-subtitle"]').text()).toBe(fr.MonBureau.Subtitle)
     // les bandeaux pleins (bg-yellow-600 / dégradé violet) répétaient l'onglet actif : titres compacts à la place
     expect(wrapper.html()).not.toContain('bg-yellow-600')

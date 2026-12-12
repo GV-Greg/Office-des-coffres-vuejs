@@ -80,6 +80,16 @@ describe('MyDecodeActivities — liste', () => {
     expect(w.text()).toContain('nul ne connaît la combinaison')
   })
 
+  it('un seul h1, que la salle soit vide ou qu\'il y en ait plusieurs', async () => {
+    const empty = await mountPage({ list: [] })
+    expect(empty.findAll('h1')).toHaveLength(1)
+
+    const two = await mountPage({ list: [activity(), activity({ id: 2, slug: 'ancienne', name: 'Ancienne', status: 'closed', current: null })] })
+    expect(two.findAll('h1')).toHaveLength(1)
+    expect(two.find('h1').text()).toContain('Coffre des Marches')
+    expect(two.findAll('h2').map(h => h.text()).join(' ')).toContain('Ancienne')
+  })
+
   it('sans personnage : un message, aucun appel', async () => {
     auth.activeCharacter = null
     const w = await mountPage()

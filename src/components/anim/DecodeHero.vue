@@ -17,6 +17,7 @@
     cellsTestid: { type: String, default: 'decode-hero-cells' },
     statusTestid: { type: String, default: 'decode-status' },
     closedTestid: { type: String, default: 'decode-closed' },
+    titleTag: { type: String, default: 'h1' }, // 'h2' quand la page porte déjà son h1
   })
   const { t } = useI18n()
 </script>
@@ -26,7 +27,7 @@
     <div class="flex flex-col items-center text-center">
       <div class="flex flex-wrap items-center justify-center gap-3">
         <DecodeCodeVisual size="title" :testid="cellsTestid" />
-        <h2 class="!m-0 text-2xl tablet:text-3xl font-extrabold text-white dark:text-white" :data-testid="titleTestid">{{ title }}</h2>
+        <component :is="titleTag" class="!m-0 page-title text-white dark:text-white" :data-testid="titleTestid">{{ title }}</component>
         <span v-if="status" class="inline-block px-3 py-0.5 rounded-full border border-teal-300 bg-teal-900 text-teal-100 dark:text-teal-100 text-xs font-bold" :data-testid="statusTestid">{{ t(`Animation.Status.${status}`) }}</span>
       </div>
       <!-- Filet orné : le dé d'Animation entre deux traits. -->

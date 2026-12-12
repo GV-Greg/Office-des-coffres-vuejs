@@ -157,7 +157,7 @@
           <div class="flex flex-wrap items-center justify-end gap-3">
             <button
               type="submit"
-              class="odc-btn odc-btn--soft odc--blue"
+              class="odc-btn odc-btn--soft odc--green"
               data-testid="change-password-submit"
               :disabled="isSubmitting"
             >

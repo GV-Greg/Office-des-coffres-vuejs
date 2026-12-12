@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { nouveautes, resumer } from './axeReference.mjs'
+import { preparer } from './preparer.mjs'
 
 const REFERENCE = new URL('./axe.baseline.json', import.meta.url)
 const NOTE = "Défauts d'accessibilité connus, par page et par règle (nombre d'éléments). Voir docs/CONTROLES.md : l'agrandir est une décision de Greg."
@@ -21,16 +22,6 @@ const PAGES = [
 
 const releves = {}
 const details = {}
-
-async function preparer(page) {
-  await page.route(/\/api\/v1\//, (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: route.request().url().includes('/map') ? '[]' : '{}',
-  }))
-  // Choix des cookies déjà enregistré : la bannière ne couvre pas la page analysée.
-  await page.addInitScript(() => localStorage.setItem('cookie-consent', JSON.stringify({ preferences: false, choiceMadeAt: Date.now() })))
-}
 
 for (const { chemin, repere } of PAGES) {
   test(`${chemin} : s'affiche, sans erreur en console, sans défaut d'accessibilité nouveau`, async ({ page }) => {

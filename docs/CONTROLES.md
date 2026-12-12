@@ -51,7 +51,12 @@ node scripts/audits.mjs --exceptions=scripts/audit-exceptions.json --npm=npm-aud
 Le site est construit puis servi par `vite preview` dans l'image officielle de Playwright, **sans réseau** après
 l'installation des paquets ; l'API est placée sur la même origine et simulée. Pages : `/`, `/app/secu/guet`,
 `/app/eco/mines`, `/login`, `/legal/privacy` (`tests/browser/pages.pw.js`). La règle de contraste d'axe est éteinte :
-`tests/browser/textContrast.mjs` mesure le contraste sur sa propre liste de pages, en clair et en sombre.
+`tests/browser/textContrast.mjs` mesure le contraste sur sa propre liste de pages (dont `/app/`), en clair et en
+sombre.
+
+**Au téléphone** (`tests/browser/telephone.pw.js`, 375 px) : les pages ci-dessus et `/app/` ne débordent pas en
+largeur ; avec un compte d'administrateur au long pseudo, les éléments de la barre et du menu ne se recouvrent pas et
+font au moins 44 px. La barre complète est vérifiée à 1280 px, son seuil.
 
 La version de l'image (`scripts/controles.sh`) doit être celle de `@playwright/test` et `playwright-core` :
 un test le vérifie. Monter de version, c'est changer les trois, empreinte comprise.

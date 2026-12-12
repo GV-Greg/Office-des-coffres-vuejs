@@ -8,7 +8,8 @@
 <template>
   <div class="page-card">
     <div class="overflow-y-auto flex flex-col flex-grow">
-      <h2>{{ t('Company.Title') }}</h2>
+      <!-- Module sans couleur au menu circulaire : le bleu des titres du site. -->
+      <h1 class="page-title text-blue-800">{{ t('Company.Title') }}</h1>
     </div>
     <NavMenu />
   </div>

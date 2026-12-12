@@ -378,7 +378,9 @@
     "CharacterSelector": "Changer de personnage",
     "Logout": "Se déconnecter",
     "LoggedOut": "Vous avez été déconnecté.",
-    "Admin": "Admin"
+    "Admin": "Admin",
+    "Menu": "Menu",
+    "Login": "Se connecter"
   },
   "NavMenu": {
     "Label": "Menu des modules",

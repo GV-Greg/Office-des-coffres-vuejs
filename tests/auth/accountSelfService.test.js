@@ -236,6 +236,11 @@ function mountPasswordModal(show = true) {
 }
 
 describe('ChangePasswordModal', () => {
+  it('« Changer le mot de passe » est vert (charte § 6.7, Greg 12/12/2026)', () => {
+    const button = mountPasswordModal(true).find('[data-testid="change-password-submit"]')
+    expect(button.classes()).toContain('odc--green')
+  })
+
   it('affiche les trois champs quand show=true', () => {
     const wrapper = mountPasswordModal(true)
     expect(wrapper.find('[data-testid="change-password-current"]').exists()).toBe(true)

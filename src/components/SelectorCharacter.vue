@@ -11,12 +11,12 @@
   <div
     v-if="authStore.isLoggedIn && authStore.getCharacters.length > 1"
     ref="root"
-    class="relative z-50"
+    class="relative z-50 min-w-0 max-w-full"
   >
     <button
       ref="trigger"
       type="button"
-      class="odc-btn odc-btn--soft odc-btn--rect odc--orange"
+      class="odc-btn odc-btn--soft odc-btn--rect odc--orange max-w-full"
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-controls="listId"
@@ -27,7 +27,7 @@
       @keydown.up.prevent="openList"
     >
       <v-icon name="gi-barbute" />
-      <span>{{ authStore.activeCharacter?.pseudo }}</span>
+      <span class="min-w-0 truncate">{{ authStore.activeCharacter?.pseudo }}</span>
       <v-icon name="fa-chevron-down" class="transition-transform" :class="{ 'rotate-180': open }" />
     </button>
 

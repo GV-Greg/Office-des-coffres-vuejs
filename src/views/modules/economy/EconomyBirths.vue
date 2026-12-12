@@ -84,7 +84,7 @@ const level = waste => 22 + 64 * waste
 <template>
   <div class="w-full mx-auto text-slate-800 dark:text-slate-800" :class="canReadHistory ? 'max-w-[75rem]' : 'max-w-2xl'">
     <div class="-mt-2 flex flex-col items-center">
-      <h1 class="!mt-0 !mb-0 bg-none text-3xl laptop:text-4xl title-eco" data-testid="births-title">
+      <h1 class="page-title title-eco !mb-0" data-testid="births-title">
         {{ t('EconomyBirths.PageTitle') }}
       </h1>
       <p class="!m-0 text-center text-sm italic text-slate-700 dark:text-slate-700">{{ t('EconomyBirths.Intro') }}</p>

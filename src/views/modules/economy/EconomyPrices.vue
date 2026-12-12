@@ -102,7 +102,7 @@
     <ChestLoader v-else :loading="loading" :error="error" accent="gold" error-testid="prices-error" @retry="load">
     <template v-if="province">
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitle', { province: province.name }) }}</h1>
+        <h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitle', { province: province.name }) }}</h1>
       </div>
       <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-300 pb-2">
         <!-- Retour à gauche, en bouton avec icône (Greg, 15/10/2026), l'ajout à droite ; le titre est au-dessus. -->

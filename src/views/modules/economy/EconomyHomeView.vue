@@ -87,7 +87,7 @@ const groups = computed(() => {
 <template>
   <div class="w-full max-w-6xl mx-auto">
     <header class="text-center mb-6">
-      <h2 class="!mt-0 !mb-1 text-4xl tablet:text-5xl font-extrabold tracking-tight text-yellow-800 dark:text-yellow-800">{{ t('Economy.Home.Title') }}</h2>
+      <h1 class="page-title title-eco !mb-1">{{ t('Economy.Home.Title') }}</h1>
       <div class="flex items-center justify-center gap-3 text-yellow-700 dark:text-yellow-700" aria-hidden="true">
         <span class="h-px w-16 bg-yellow-700/40"></span>
         <v-icon name="gi-crown-coin" scale="1.4" />

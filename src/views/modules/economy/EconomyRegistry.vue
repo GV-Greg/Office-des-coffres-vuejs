@@ -257,7 +257,7 @@
     <ChestLoader v-else :loading="loading" :error="error || ''" accent="gold" error-testid="registry-error" block-class="laptop:mt-14 laptop:w-[calc((100%-2rem)*3/5)]" @retry="load">
     <template v-if="registry">
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
+        <h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
       </div>
       <header v-if="!readOnly" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-slate-300 pb-2">
         <div class="flex flex-wrap items-center gap-3">

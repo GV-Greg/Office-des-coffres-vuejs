@@ -4,6 +4,25 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Barre du haut en menu sur petit écran, titres et exceptions à la charte (12/12/2026)
+
+**Contexte** — Au téléphone, les trois colonnes de la barre du haut se chevauchaient, « Gérer mes préférences » était
+illisible et la page débordait en largeur. Une revue du site relevait aussi des écarts à la charte graphique.
+
+**Décision** (Greg) — Sous le point de rupture `desktop` (1280 px), un **menu** : logo, « Accueil » en icône seule,
+sélecteur de personnage, bouton menu ; le reste dans un panneau. Deux structures choisies par `matchMedia`, et non
+masquées en CSS : le sélecteur de personnage ne doit exister qu'une fois (identifiants de la liste). Le titre principal
+des pages de module est un `h1` de taille unique dans la teinte foncée du module (blanc sur les bandeaux sombres) ; les
+titres de section gardent la couleur de leur sujet.
+
+**Exceptions assumées à la charte** — « Ajouter un personnage » reste orange, « Modifier la résidence » et
+« S'enregistrer » restent bleus. « Découvrir » et « Confier au scribe » gardent leur icône détaillée de l'univers du jeu.
+Le titre de bienvenue de l'accueil garde sa taille, sa graisse et ses couleurs. Les intertitres de l'accueil restent en
+petites capitales.
+
+**Conséquences** — Sous 1280 px, thème, langue et préférences demandent un geste de plus. Une nouvelle action de la barre
+est à ajouter dans les deux structures de `NavBar.vue`.
+
 ## Pas de cartes des sources dans le site livré (03/12/2026)
 
 **Contexte** — La construction de production générait 99 cartes (`.map`), environ 17 Mo sur 19 Mo construits, envoyées et

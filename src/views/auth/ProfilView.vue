@@ -165,7 +165,7 @@
             {{ t('Profil.AddCharacter') }}
           </RouterLink>
         </div>
-        <h2 class="my-0 text-center tablet:order-none -order-1">{{ t('Profil.Title', authStore.getCharacters.length > 1 ? 2 : 1) }}</h2>
+        <h1 class="page-title title-profil !mb-0 text-center tablet:order-none -order-1">{{ t('Profil.Title', authStore.getCharacters.length > 1 ? 2 : 1) }}</h1>
         <div class="hidden tablet:block"></div>
       </div>
 

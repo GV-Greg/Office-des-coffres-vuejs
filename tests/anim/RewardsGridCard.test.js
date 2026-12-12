@@ -400,6 +400,22 @@ describe('RewardsGridCard — grille tirée', () => {
 })
 
 describe('RewardsGridCard — clôture', () => {
+  it('couleurs de la charte : ajouter en vert avec un « plus », clore en rouge avec un cadenas (Greg, 12/12/2026)', () => {
+    const w = mountCard(grid({ status: 'incomplete', lots: [lot(1)] }))
+    for (const testid of ['add-lot-btn', 'show-bulk-btn']) {
+      expect(byId(w, testid).classes()).toContain('odc--green')
+      expect(byId(w, testid).find('v-icon-stub').attributes('name')).toBe('fa-plus')
+    }
+    expect(byId(w, 'grid-close-btn').classes()).toContain('odc--red')
+    expect(byId(w, 'grid-close-btn').find('v-icon-stub').attributes('name')).toBe('fa-lock')
+  })
+
+  it('sans compte : la confirmation de clôture est rouge elle aussi', async () => {
+    const w = mountCard(grid({ mode: 'anonymous', status: 'confirmed' }), makeGestures({ mode: 'anonymous' }))
+    await byId(w, 'grid-close-btn').trigger('click')
+    expect(byId(w, 'grid-close-confirm').classes()).toContain('odc--red')
+  })
+
   it('privé : un clic clôt', async () => {
     const gestures = makeGestures()
     const w = mountCard(grid({ status: 'confirmed', lots: [lot(1, { place: 1 })] }), gestures)

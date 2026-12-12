@@ -164,8 +164,8 @@ describe('Relevé de guet — présentation (fil module-securite 19, A1 à A5, 2
 
   it('libellés dans la couleur du module Sécurité (rose, comme le titre du menu), jamais en orange', async () => {
     const w = await mountGuet()
-    // le titre aussi : le dégradé orange global du h1 est neutralisé
-    expect(find(w, 'guet-title').classes()).toEqual(expect.arrayContaining(['bg-none', 'text-rose-600']))
+    // le titre aussi : `page-title` neutralise le dégradé orange global du h1, `title-secu` donne la teinte du module
+    expect(find(w, 'guet-title').classes()).toEqual(expect.arrayContaining(['page-title', 'title-secu']))
     for (const id of ['yesterday', 'today', 'visions', 'armies']) {
       const classes = w.find(`label[for="guet-${id}"]`).classes()
       expect(classes).toContain('text-rose-700')

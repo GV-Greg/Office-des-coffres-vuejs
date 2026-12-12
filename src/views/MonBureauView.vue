@@ -134,7 +134,7 @@ const activeSection = computed(() => {
         <!-- Héros, comme l'accueil du module Animation mais aux couleurs de Mon bureau (violet, 7,6:1 sur la carte) : grand
              titre, filet orné d'une plume, sous-titre. Compact : le filet et le sous-titre tiennent sur une seule ligne. -->
         <header class="text-center" data-testid="mon-bureau-hero">
-          <h2 class="!mt-0 !mb-1 text-3xl tablet:text-4xl font-extrabold tracking-tight text-violet-800 dark:text-violet-800" data-testid="mon-bureau-title">{{ t('MonBureau.Title') }}</h2>
+          <h1 class="page-title title-province !mb-1" data-testid="mon-bureau-title">{{ t('MonBureau.Title') }}</h1>
           <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-violet-700 dark:text-violet-700">
             <span class="hidden tablet:block h-px w-14 bg-violet-700/40" aria-hidden="true"></span>
             <v-icon name="gi-quill" scale="1.2" aria-hidden="true" />

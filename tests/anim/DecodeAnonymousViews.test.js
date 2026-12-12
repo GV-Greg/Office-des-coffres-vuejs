@@ -62,7 +62,8 @@ describe('DecodeCreateAnonymousView', () => {
   it('le titre rappelle l\'activité, et le formulaire est celui du mode sans compte', () => {
     const w = mountCreate()
 
-    expect(w.find('h2').text()).toBe('Décode le code — Organiser une activité sans compte')
+    expect(w.findAll('h1')).toHaveLength(1)
+    expect(w.find('h1').text()).toBe('Décode le code — Organiser une activité sans compte')
     expect(w.findAll('[data-testid="create-visual"] span')).toHaveLength(5)
     expect(w.find('[data-testid="form-stub"]').attributes('data-mode')).toBe('anonymous')
   })

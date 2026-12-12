@@ -191,10 +191,10 @@
         <template v-if="closeConfirming">
           <span class="text-xs text-orange-200">{{ t('Animation.Mine.CloseConfirmAnonymous') }}</span>
           <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--slate" data-testid="grid-close-cancel" @click="closeConfirming = false">{{ t('Animation.Mine.DeleteCancel') }}</button>
-          <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--orange" data-testid="grid-close-confirm" @click="close">{{ t('Animation.Mine.CloseConfirmButton') }}</button>
+          <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--red" data-testid="grid-close-confirm" @click="close">{{ t('Animation.Mine.CloseConfirmButton') }}</button>
         </template>
-        <button v-else type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--orange" data-testid="grid-close-btn" @click="close">
-          {{ grid.mode === 'anonymous' ? t('Animation.Grid.CloseDefinitive') : t('Animation.Grid.Close') }}
+        <button v-else type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--red" data-testid="grid-close-btn" @click="close">
+          <v-icon name="fa-lock" aria-hidden="true" />{{ grid.mode === 'anonymous' ? t('Animation.Grid.CloseDefinitive') : t('Animation.Grid.Close') }}
         </button>
       </template>
 
@@ -319,11 +319,11 @@
                 data-testid="lot-name-input"
                 :disabled="isFilled"
               />
-              <button type="submit" class="odc-btn odc-btn--soft odc-btn--sm odc--teal" :disabled="isFilled || addingLot" data-testid="add-lot-btn">
-                {{ t('Animation.Grid.AddLot') }}
+              <button type="submit" class="odc-btn odc-btn--soft odc-btn--sm odc--green" :disabled="isFilled || addingLot" data-testid="add-lot-btn">
+                <v-icon name="fa-plus" aria-hidden="true" />{{ t('Animation.Grid.AddLot') }}
               </button>
-              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--slate" :disabled="isFilled" data-testid="show-bulk-btn" @click="showBulk = true">
-                {{ t('Animation.Grid.AddList') }}
+              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--green" :disabled="isFilled" data-testid="show-bulk-btn" @click="showBulk = true">
+                <v-icon name="fa-plus" aria-hidden="true" />{{ t('Animation.Grid.AddList') }}
               </button>
             </div>
           </form>

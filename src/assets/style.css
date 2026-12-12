@@ -85,9 +85,31 @@
     @apply text-red-600 text-sm ml-2;
   }
 
-  /* Titre des pages d'Économie : même gabarit que ceux de la Sécurité, au jaune des titres de section du module (yellow-500). */
+  /* Titre principal (h1) des pages de module : une seule taille, et la teinte foncée du module (Greg, 12/12/2026), à 4,5:1 au
+     moins sur la carte dans les deux thèmes (gardé par tests/enforcement/page-title.unit.test.js). Sur un bandeau sombre, le
+     titre reste blanc. L'accueil du site garde son titre de bienvenue tel quel. */
+  .page-title {
+    @apply !mt-0 bg-none bg-clip-border text-3xl laptop:text-4xl font-extrabold tracking-tight;
+  }
+
   .title-eco {
-    @apply text-yellow-500;
+    @apply text-yellow-800;
+  }
+
+  .title-secu {
+    @apply text-rose-800;
+  }
+
+  .title-anim {
+    @apply text-teal-800;
+  }
+
+  .title-province {
+    @apply text-violet-800;
+  }
+
+  .title-profil {
+    @apply text-slate-800;
   }
 
   /* Cards */

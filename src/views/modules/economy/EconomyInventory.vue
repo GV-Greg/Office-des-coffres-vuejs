@@ -317,7 +317,7 @@ async function recordRegistry(confirmReplace = false) {
 <template>
   <div>
     <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-2">
-      <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyInventory.PageTitle') }}</h1>
+      <h1 class="page-title title-eco">{{ t('EconomyInventory.PageTitle') }}</h1>
     </div>
 
     <!-- Ligne du haut : input (moitié) + contrôles (moitié) -->

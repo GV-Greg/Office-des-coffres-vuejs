@@ -10,7 +10,7 @@
     Accueil du module Animation : un titre centré, puis une carte par ACTIVITÉ ouverte, avec son nom et son descriptif. Le serveur dit
     quelles activités sont ouvertes (types désactivés absents) ; la liste est chargée une seule fois par MainAnimation (le menu de gauche)
     et passée ici par `provide` — pas de seconde requête. Ajouter une activité = une ligne dans ACTIVITIES, avec ses textes dans les locales.
-    Titre : h2 sur la carte claire, en teinte du module (teal-800, 7,6:1) ; le sous-titre en slate-600 (≥ 4,5:1) ; filet orné d'un coffre.
+    Titre : h1 sur la carte claire, en teinte du module (`title-anim`) ; le sous-titre en slate-600 (≥ 4,5:1) ; filet orné d'un coffre.
   */
   const { t } = useI18n()
   const openTypes = inject('animationTypes', null)
@@ -34,7 +34,7 @@
 <template>
   <div class="w-full max-w-4xl mx-auto">
     <header class="text-center mb-6">
-      <h2 class="!mt-0 !mb-1 text-4xl tablet:text-5xl font-extrabold tracking-tight text-teal-800 dark:text-teal-800" data-testid="animation-home-title">{{ t('Animation.Home.Title') }}</h2>
+      <h1 class="page-title title-anim !mb-1" data-testid="animation-home-title">{{ t('Animation.Home.Title') }}</h1>
       <div class="flex items-center justify-center gap-3 text-teal-700 dark:text-teal-700" aria-hidden="true">
         <span class="h-px w-16 bg-teal-700/40"></span>
         <v-icon name="gi-rolling-dice-cup" scale="1.4" />

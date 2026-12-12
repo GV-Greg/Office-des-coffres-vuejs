@@ -82,7 +82,7 @@
       <template v-if="!activities.length">
         <div class="flex items-center justify-center gap-3">
           <DecodeCodeVisual size="title" />
-          <h2 class="!m-0 text-2xl font-bold text-slate-800 dark:text-slate-800">{{ t('Animation.Mine.Title') }}</h2>
+          <h1 class="!m-0 page-title title-anim">{{ t('Animation.Mine.Title') }}</h1>
         </div>
         <div class="mx-auto my-3 flex w-full max-w-md items-center gap-3" aria-hidden="true">
           <span class="h-px flex-1 bg-slate-400"></span>
@@ -100,7 +100,8 @@
         </section>
 
         <p v-if="!activities.length" class="mt-4 text-center text-sm italic text-slate-700 dark:text-slate-700" data-testid="mine-empty">{{ t('Animation.Mine.Empty') }}</p>
-        <DecodeActivityCard v-for="a in activities" :key="a.id" :activity="a" :gestures="gestures" @update="replace" @removed="removed" />
+        <!-- Un seul h1 par page : la première salle le porte, les suivantes (closes) un h2 de même allure. -->
+        <DecodeActivityCard v-for="(a, index) in activities" :key="a.id" :activity="a" :title-tag="index === 0 ? 'h1' : 'h2'" :gestures="gestures" @update="replace" @removed="removed" />
       </template>
     </ChestLoader>
   </div>

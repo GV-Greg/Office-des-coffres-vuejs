@@ -32,7 +32,7 @@
       <div v-if="$slots.back" class="mb-4 self-start laptop:mb-0 laptop:absolute laptop:left-8 laptop:top-1/2 laptop:-translate-y-1/2"><slot name="back" /></div>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <RewardsGridVisual size="title" :data-testid="cellsTestid || visualTestid" aria-hidden="true" />
-        <h2 class="!m-0 text-2xl tablet:text-3xl font-extrabold text-white dark:text-white" :data-testid="titleTestid">{{ title }}</h2>
+        <h1 class="!m-0 page-title text-white dark:text-white" :data-testid="titleTestid">{{ title }}</h1>
         <span v-if="statusLabel || status" class="inline-block px-3 py-0.5 rounded-full border border-teal-300 bg-teal-900 text-teal-100 dark:text-teal-100 text-xs font-bold" :data-testid="statusTestid">{{ statusLabel || t(`Animation.Status.${status}`) }}</span>
         <span v-if="badge" class="inline-block px-3 py-0.5 rounded-full border border-slate-500 bg-slate-700 text-slate-200 dark:text-slate-200 text-xs font-semibold">{{ badge }}</span>
       </div>
