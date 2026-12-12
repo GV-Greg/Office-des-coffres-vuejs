@@ -51,6 +51,9 @@ export const DATE_FIELDS = Object.freeze({
   customs_in_office_from: 'real',
   customs_last_report_at: 'real',
   customs_lapses_at: 'real',
+  // Grille des lots (liste de l'accueil) : tirage et clôture sont des gestes faits sur le site, en année RÉELLE.
+  grid_drawn_at: 'real',
+  grid_closed_at: 'real',
   // Gestes de l'Office
   processed_at: 'real',
   revoked_at: 'real',

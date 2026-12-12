@@ -33,7 +33,7 @@ const readLocale = lang => JSON.parse(fs.readFileSync(path.join(localesDir, `${l
 const fr = readLocale('fr')
 const en = readLocale('en')
 
-const mine = (over = {}) => ({ id: 1, slug: 'foire', name: 'Foire de Toulouse', status: 'incomplete', mode: 'private', ...over })
+const mine = (over = {}) => ({ id: 1, slug: 'foire', name: 'Foire de Toulouse', status: 'incomplete', mode: 'private', width: 5, height: 5, ...over })
 const anon = (over = {}) => ({ slug: 'foire-anonyme', name: 'Foire anonyme', status: 'confirmed', mode: 'anonymous', ...over })
 
 // Le serveur répond selon l'adresse : la liste privée, la lecture publique (404 tant que la grille n'est pas tirée), l'aperçu du slug.
@@ -75,49 +75,117 @@ describe('RewardsStartPanel — connecté', () => {
     expect(http.get).not.toHaveBeenCalled()
   })
 
-  it('avec une grille en cours : la reprendre, avec son nom, son personnage et son statut de grille', async () => {
-    auth.isLoggedIn = true
-    auth.activeCharacter = { id: 7, pseudo: 'Artifice' }
+  const login = () => { auth.isLoggedIn = true; auth.activeCharacter = { id: 7, pseudo: 'Artifice' } }
+  const byId = (w, id) => w.find(`[data-testid="${id}"]`)
+  const rows = w => w.findAll('[data-testid^="grid-row-"][data-open]')
+
+  it('avec une grille ouverte : sa ligne, son bouton « Gérer », pas de « Créer », et on va droit à sa page', async () => {
+    login()
     server({ list: [mine()] })
     const w = await mountPanel()
 
     expect(http.get).toHaveBeenCalledWith('characters/7/rewards-grids', { headers: { Authorization: 'Bearer jeton' } })
     expect(scenario(w)).toBe('user-resume')
-    expect(w.find('[data-testid="start-mine-text"]').text()).toContain('Foire de Toulouse')
-    expect(w.find('[data-testid="start-mine-text"]').text()).toContain('Artifice')
-    expect(w.find('[data-testid="start-mine-status"]').text()).toBe(fr.Animation.GridStatus.incomplete)
-    expect(w.find('[data-testid="rewards-action-mine"]').attributes('data-to')).toContain('animation-rewards-mine')
-    expect(router.replace).toHaveBeenCalledWith({ name: 'animation-rewards-mine' })
+    expect(byId(w, 'grid-list-intro').text()).toBe('Grilles organisées avec Artifice.')
+    expect(byId(w, 'grid-row-1').text()).toContain('Foire de Toulouse')
+    expect(byId(w, 'grid-row-size').text()).toBe('5 × 5')
+    expect(byId(w, 'grid-row-status').text()).toBe(fr.Animation.GridStatus.incomplete)
+    expect(byId(w, 'grid-row-date').exists()).toBe(false) // pas encore tirée : aucun geste daté
+    expect(byId(w, 'grid-manage-1').attributes('data-to')).toBe(JSON.stringify({ name: 'animation-rewards-grid', params: { id: 1 } }))
+    expect(byId(w, 'grid-manage-1').attributes('aria-label')).toBe('Gérer la grille « Foire de Toulouse »')
+    expect(byId(w, 'grid-list-new').exists()).toBe(false)
+    expect(router.replace).toHaveBeenCalledWith({ name: 'animation-rewards-grid', params: { id: 1 } })
+  })
+
+  it.each([
+    [3, 8, 3, 8],
+    [3, 20, 2, 12],
+    [20, 5, 12, 3],
+    [20, 20, 12, 12],
+  ])('la miniature d\'une grille %s × %s garde ses proportions (%s × %s)', async (width, height, columns, lines) => {
+    login()
+    server({ list: [mine({ width, height })] })
+    const board = byId(await mountPanel(), 'grid-row-board')
+
+    expect(board.find('div').attributes('style')).toContain(`repeat(${columns}, minmax(0, 1fr))`)
+    expect(board.findAll('span')).toHaveLength(columns * lines)
   })
 
   it('arrivé de l\'intérieur du module, on ne renvoie pas', async () => {
-    window.history.replaceState({ back: '/app/anim/grille/ma-grille' }, '')
-    auth.isLoggedIn = true
-    auth.activeCharacter = { id: 7, pseudo: 'Artifice' }
+    window.history.replaceState({ back: '/app/anim/grille/mes-grilles/1' }, '')
+    login()
     server({ list: [mine()] })
     await mountPanel()
 
     expect(router.replace).not.toHaveBeenCalled()
   })
 
-  it('sans grille : propose d\'en créer une, sans redirection', async () => {
-    auth.isLoggedIn = true
-    auth.activeCharacter = { id: 7, pseudo: 'Artifice' }
+  it('revenu par le « précédent » du navigateur depuis sa grille, on reste sur la liste', async () => {
+    window.history.replaceState({ back: '/app/profil', forward: '/app/anim/grille/mes-grilles/1' }, '')
+    login()
+    server({ list: [mine()] })
+    const w = await mountPanel()
+
+    expect(router.replace).not.toHaveBeenCalled()
+    expect(byId(w, 'grid-row-1').exists()).toBe(true)
+  })
+
+  it('sans grille : le dit, propose « Créer une grille », sans redirection', async () => {
+    login()
     const w = await mountPanel()
 
     expect(scenario(w)).toBe('user-create')
-    expect(w.find('[data-testid="rewards-action-mine"]').text()).toContain(fr.Animation.Rewards.Start.CreateMine)
+    expect(byId(w, 'grid-list-empty').text()).toBe(fr.Animation.Grid.Empty)
+    expect(byId(w, 'grid-list-new').attributes('data-to')).toContain('animation-rewards-new')
+    expect(byId(w, 'grid-list-new').classes()).toContain('odc--green')
     expect(router.replace).not.toHaveBeenCalled()
   })
 
-  it('une grille close n\'envoie pas sur la page de gestion', async () => {
-    auth.isLoggedIn = true
-    auth.activeCharacter = { id: 7, pseudo: 'Artifice' }
-    server({ list: [mine({ status: 'closed' })] })
+  it('que des grilles closes : toutes listées dans l\'ordre du serveur, datées, avec « Créer une grille » et sans redirection', async () => {
+    login()
+    server({ list: [
+      mine({ id: 3, name: 'Automne', status: 'closed', closed_at: '2026-12-11T10:00:00+00:00' }),
+      mine({ id: 2, name: 'Été', status: 'closed', closed_at: '2026-09-02T10:00:00+00:00' }),
+    ] })
     const w = await mountPanel()
 
+    expect(rows(w).map(r => r.attributes('data-testid'))).toEqual(['grid-row-3', 'grid-row-2'])
+    expect(byId(w, 'grid-row-3').text()).toContain('Close le 11/12/2026') // année réelle
+    expect(byId(w, 'grid-list-new').exists()).toBe(true)
     expect(router.replace).not.toHaveBeenCalled()
-    expect(w.find('[data-testid="rewards-action-mine"]').text()).toContain(fr.Animation.Rewards.Start.SeeMine)
+  })
+
+  it('la grille ouverte passe en tête et se distingue ; tirée, elle porte la date du tirage', async () => {
+    login()
+    server({ list: [
+      mine({ id: 3, status: 'closed', closed_at: '2026-12-11T10:00:00+00:00' }),
+      mine({ id: 2, status: 'confirmed', drawn_at: '2026-12-10T10:00:00+00:00' }),
+    ] })
+    const w = await mountPanel()
+
+    expect(rows(w).map(r => r.attributes('data-testid'))).toEqual(['grid-row-2', 'grid-row-3'])
+    expect(rows(w).map(r => r.attributes('data-open'))).toEqual(['true', 'false'])
+    expect(byId(w, 'grid-row-2').text()).toContain('Tirée le 10/12/2026')
+  })
+
+  it('lecture en panne : le message, sans liste ni bouton de création', async () => {
+    login()
+    http.get.mockRejectedValue({ response: { status: 500, data: { messages: { fr: 'Panne.', en: 'Outage.' }, message: 'Panne.' } } })
+    const w = await mountPanel()
+
+    expect(byId(w, 'grid-list-error').text()).toBe('Panne.')
+    expect(byId(w, 'grid-list-new').exists()).toBe(false)
+    expect(byId(w, 'grid-list-empty').exists()).toBe(false)
+  })
+
+  it('en anglais : introduction, bouton et dates', async () => {
+    login()
+    server({ list: [mine({ status: 'closed', closed_at: '2026-12-11T10:00:00+00:00' })] })
+    const w = await mountPanel('en')
+
+    expect(byId(w, 'grid-list-intro').text()).toBe('Grids organized with Artifice.')
+    expect(byId(w, 'grid-row-1').text()).toContain('Closed on 11/12/2026')
+    expect(byId(w, 'grid-list-new').text()).toContain(en.Animation.Grid.CreateTitle)
   })
 })
 

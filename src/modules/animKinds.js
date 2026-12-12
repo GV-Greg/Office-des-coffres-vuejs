@@ -6,7 +6,9 @@
     - `api`    : noms des routes (`anim/{key}-manage`, `anim/{key}-slug`, collection privée) et clés de la réponse JSON.
     - `ns`     : espace de textes propre au type. Une clé absente de `Animation.{ns}` retombe sur `Animation.*` (textes communs de
                  Décode) : un type ne redéfinit que ce qu'il dit autrement. Voir `use/useAnimKind.js`.
-    - `routes` : noms de routes du type (create, manage, mine, public).
+    - `routes` : noms de routes du type (create, manage, public, et les pages du compte).
+    - `mineRoute` : la page de gestion d'une activité AVEC COMPTE (Décode : « Ma salle » ; Grille des lots : la page de CETTE grille).
+    - `publicAtCreation` : la page publique existe-t-elle dès la création ? (Une grille n'en a une qu'au tirage.)
     - `autoClose` : l'écran peut-il promettre la clôture automatique après 30 jours sans action ?
     (L'encadré sombre propre à chaque type vit dans `components/anim/animHeroes.js` : ce fichier ne dépend d'aucun composant.)
 */
@@ -19,6 +21,8 @@ export const ANIM_KINDS = {
     ns: 'Animation',
     typeName: 'Animation.Types.decode.Name',
     routes: { create: 'animation-create', manage: 'animation-manage', mine: 'animation-mine', public: 'animation-public' },
+    mineRoute: () => ({ name: 'animation-mine' }),
+    publicAtCreation: true,
     publicPath: slug => `/public/activite/decode/${slug}`,
     autoClose: true, // 30 jours sans action : la clôture automatique est planifiée côté serveur (anim:close-inactive)
     titleClass: 'text-transparent bg-clip-text bg-gradient-to-br from-red-700 to-orange-600',
@@ -31,7 +35,9 @@ export const ANIM_KINDS = {
     statusNs: 'Animation.GridStatus',
     ns: 'Animation.Rewards',
     typeName: 'Animation.Types.rewards.Name',
-    routes: { create: 'animation-rewards-create', manage: 'animation-rewards-manage', mine: 'animation-rewards-mine', public: 'animation-rewards-public' },
+    routes: { create: 'animation-rewards-create', manage: 'animation-rewards-manage', public: 'animation-rewards-public', grid: 'animation-rewards-grid', new: 'animation-rewards-new' },
+    mineRoute: grid => ({ name: 'animation-rewards-grid', params: { id: grid.id } }),
+    publicAtCreation: false,
     publicPath: slug => `/public/activite/grille/${slug}`,
     autoClose: true, // 30 jours sans action : anim:close-inactive couvre aussi les grilles (`AnimKinds`) ; le texte propre à la grille dit que, non tirée, elle ne se rouvre plus
     titleClass: 'text-transparent bg-clip-text bg-gradient-to-br from-teal-700 to-green-600',

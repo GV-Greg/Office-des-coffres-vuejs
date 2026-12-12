@@ -12,12 +12,11 @@ import RewardsGridResetView from '../../src/views/modules/animation/RewardsGridR
 import RewardsGridConfirmEmailView from '../../src/views/modules/animation/RewardsGridConfirmEmailView.vue'
 import RewardsGridEntryView from '../../src/views/modules/animation/RewardsGridEntryView.vue'
 import RewardsGridPublicView from '../../src/views/modules/animation/RewardsGridPublicView.vue'
-import MyRewardsGrids from '../../src/views/modules/animation/MyRewardsGrids.vue'
 import RewardsCreateForm from '../../src/components/anim/RewardsCreateForm.vue'
 import { http } from '../../src/api.js'
 
 // Les écrans de la Grille des lots : créer sans compte, retrouver (adresse + mot de passe), choisir un nouveau mot de passe, confirmer l'email,
-// l'entrée, la page publique et « Ma grille ». Ils partagent leur structure avec Décode le code (Anim*View) : ici on vérifie ce qui est propre à la
+// l'entrée et la page publique. Ils partagent leur structure avec Décode le code (Anim*View) : ici on vérifie ce qui est propre à la
 // grille et que rien n'a glissé entre les deux types. Aucune règle côté site : le serveur juge, ses refus s'affichent tels quels.
 
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
@@ -92,7 +91,7 @@ describe('RewardsGridCreateView', () => {
     expect(byId(w, 'create-done-address').text()).toContain('foire')
     expect(cookieSet).toHaveBeenCalledWith('anim_rewards_slug', 'foire')
     expect(byId(w, 'create-done-manage').attributes('data-to')).toContain('animation-rewards-manage')
-    expect(byId(w, 'create-done-public').attributes('data-to')).toContain('animation-rewards-public')
+    expect(byId(w, 'create-done-public').exists()).toBe(false) // la page publique n'existe qu'au tirage
     expect(byId(w, 'create-done-email').exists()).toBe(false)
   })
 
@@ -124,12 +123,28 @@ describe('RewardsGridCreateView', () => {
 describe('RewardsCreateForm', () => {
   const mountForm = (props = {}) => mountView(RewardsCreateForm, { props: { mode: 'anonymous', slugDelay: 0, ...props } })
 
-  it('les dimensions sont dans la colonne de la grille, 5 × 5 au départ, sans borne côté site', () => {
+  it('les dimensions sont dans la colonne de la grille, 5 × 5 au départ, sans alerte', () => {
     const w = mountForm()
 
     expect(byId(w, 'create-width').element.value).toBe('5')
     expect(byId(w, 'create-height').element.value).toBe('5')
-    expect(byId(w, 'create-width').attributes('max')).toBeUndefined()
+    expect(byId(w, 'create-error-width').exists()).toBe(false)
+    expect(byId(w, 'create-error-height').exists()).toBe(false)
+  })
+
+  it.each([
+    ['width', 2], ['width', 3.5], ['width', ''], ['height', 21],
+  ])('hors bornes (%s = %s) : l\'alerte s\'affiche dès la saisie sous ce champ seul, puis disparaît', async (side, value) => {
+    const w = mountForm()
+    const other = side === 'width' ? 'height' : 'width'
+
+    await byId(w, `create-${side}`).setValue(value)
+    expect(byId(w, `create-error-${side}`).text()).toBe('Les dimensions de la grille doivent être comprises entre 3 et 20.')
+    expect(byId(w, `create-error-${other}`).exists()).toBe(false)
+    expect(byId(w, 'create-continue').attributes('disabled')).toBeDefined()
+
+    await byId(w, `create-${side}`).setValue(20)
+    expect(byId(w, `create-error-${side}`).exists()).toBe(false)
   })
 
   it('un refus de dimensions du serveur s\'affiche sous les champs', () => {
@@ -343,7 +358,7 @@ describe('RewardsGridConfirmEmailView', () => {
   })
 })
 
-// ── Entrée, page publique, « Ma grille » ──────────────────────────────────────────────────────────
+// ── Entrée, page publique ──────────────────────────────────────────────────────────
 
 describe('RewardsGridEntryView', () => {
   it('le héros, le panneau « Votre grille » (3/4) et les quatre étapes (1/4)', () => {
@@ -516,132 +531,5 @@ describe('RewardsGridPublicView', () => {
     await flushPromises()
 
     expect(byId(w, 'public-grid-error').text()).toContain('Outage.')
-  })
-})
-
-describe('MyRewardsGrids', () => {
-  const Form = {
-    props: ['mode', 'errors', 'submitting'],
-    emits: ['confirm'],
-    template: '<div data-testid="form-stub" :data-mode="mode"><button data-testid="stub-confirm" @click="$emit(\'confirm\', { slug: \'foire\', name: \'Foire\', width: 3, height: 3 })">ok</button></div>',
-  }
-  const Card = { props: ['grid', 'gestures'], template: '<div data-testid="card-stub">{{ grid.name }}</div>' }
-  const stubs = { RewardsCreateForm: Form, RewardsGridCard: Card }
-  const login = () => { auth.isLoggedIn = true; auth.activeCharacter = { id: 7, pseudo: 'Artifice' } }
-  const serverWith = (grids) => http.get.mockImplementation(async url => ({ data: { success: true, grids: url.startsWith('characters/') ? grids : undefined } }))
-
-  it('sans personnage actif : le dit, sans appeler l\'API', async () => {
-    const w = mountView(MyRewardsGrids, { stubs })
-    await flushPromises()
-
-    expect(byId(w, 'mine-no-character').exists()).toBe(true)
-    expect(http.get).not.toHaveBeenCalled()
-  })
-
-  it('sans grille : le formulaire privé et l\'invitation ; avec une grille ouverte : le formulaire disparaît', async () => {
-    login()
-    serverWith([])
-    const empty = mountView(MyRewardsGrids, { stubs })
-    await flushPromises()
-    expect(http.get).toHaveBeenCalledWith('characters/7/rewards-grids', { headers: { Authorization: 'Bearer jeton' } })
-    expect(byId(empty, 'form-stub').attributes('data-mode')).toBe('private')
-    expect(byId(empty, 'mine-empty').exists()).toBe(true)
-
-    serverWith([grid({ mode: 'private' })])
-    const open = mountView(MyRewardsGrids, { stubs })
-    await flushPromises()
-    expect(byId(open, 'mine-create').exists()).toBe(false)
-    expect(byId(open, 'card-stub').text()).toBe('Foire')
-  })
-
-  it('une grille close laisse créer la suivante', async () => {
-    login()
-    serverWith([grid({ mode: 'private', status: 'closed' })])
-    const w = mountView(MyRewardsGrids, { stubs })
-    await flushPromises()
-
-    expect(byId(w, 'mine-create').exists()).toBe(true)
-  })
-
-  it('crée avec le jeton ; la grille paraît ; un toast le dit', async () => {
-    login()
-    serverWith([])
-    http.post.mockResolvedValue({ data: { success: true, grid: grid({ mode: 'private' }) } })
-    const w = mountView(MyRewardsGrids, { stubs })
-    await flushPromises()
-
-    serverWith([grid({ mode: 'private' })]) // la relecture qui suit la création rend la liste à jour
-    await byId(w, 'stub-confirm').trigger('click')
-    await flushPromises()
-
-    expect(http.post).toHaveBeenCalledWith('characters/7/rewards-grids', { slug: 'foire', name: 'Foire', width: 3, height: 3 }, { headers: { Authorization: 'Bearer jeton' } })
-    expect(byId(w, 'card-stub').text()).toBe('Foire')
-    expect(push.success).toHaveBeenCalledWith(fr.Animation.Grid.Created)
-  })
-
-  // Lot 2, écart n° 3 : « Rouvrir » suit `can_reopen`, que seul le serveur sait ; il change quand on crée ou supprime une grille.
-  describe('la liste suit `can_reopen` sans rechargement', () => {
-    const FlagCard = {
-      props: ['grid', 'gestures'],
-      emits: ['removed'],
-      template: '<div data-testid="flag-card" :data-reopen="String(grid.can_reopen)"><button data-testid="flag-remove" @click="$emit(\'removed\', grid)">x</button></div>',
-    }
-    const flagStubs = { RewardsCreateForm: Form, RewardsGridCard: FlagCard }
-
-    it('après une création : la grille précédente n\'est plus rouvrable, sans que la page se recharge', async () => {
-      login()
-      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
-      http.post.mockResolvedValue({ data: { success: true, grid: grid({ id: 2, mode: 'private' }) } })
-      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
-      await flushPromises()
-      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['true'])
-
-      serverWith([grid({ id: 2, mode: 'private' }), grid({ id: 1, mode: 'private', status: 'closed', can_reopen: false })])
-      await byId(w, 'stub-confirm').trigger('click')
-      await flushPromises()
-
-      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['false', 'false'])
-      expect(byId(w, 'mine-error').exists()).toBe(false) // le coffre ne s'est pas refermé
-    })
-
-    it('après une suppression : la grille précédente redevient rouvrable', async () => {
-      login()
-      serverWith([
-        grid({ id: 2, mode: 'private', status: 'closed', can_reopen: true }),
-        grid({ id: 1, mode: 'private', status: 'closed', can_reopen: false }),
-      ])
-      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
-      await flushPromises()
-
-      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
-      await w.findAll('[data-testid="flag-remove"]')[0].trigger('click')
-      await flushPromises()
-
-      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['true'])
-    })
-
-    it('une relecture qui échoue garde la liste déjà affichée, sans message d\'erreur', async () => {
-      login()
-      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
-      http.post.mockResolvedValue({ data: { success: true, grid: grid({ id: 2, mode: 'private' }) } })
-      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
-      await flushPromises()
-
-      http.get.mockRejectedValue(refusal(500, { fr: 'Panne.', en: 'Outage.' }))
-      await byId(w, 'stub-confirm').trigger('click')
-      await flushPromises()
-
-      expect(w.findAll('[data-testid="flag-card"]').length).toBe(2) // la nouvelle grille et l'ancienne
-      expect(byId(w, 'mine-error').exists()).toBe(false)
-    })
-  })
-
-  it('une panne de lecture : le message du serveur, dans la langue', async () => {
-    login()
-    http.get.mockRejectedValue(refusal(500, { fr: 'Panne.', en: 'Outage.' }))
-    const w = mountView(MyRewardsGrids, { stubs, locale: 'en' })
-    await flushPromises()
-
-    expect(byId(w, 'mine-error').text()).toContain('Outage.')
   })
 })

@@ -42,7 +42,7 @@ describe('redirectToHomeIfNotLoggedIn', () => {
 
     await redirectToHomeIfNotLoggedIn(null, null, next)
 
-    expect(push.error).toHaveBeenCalled()
+    expect(push.error).toHaveBeenCalledWith('Accès non autorisé') // lu dans les textes traduits (FR par défaut)
     expect(next).toHaveBeenCalledWith({ name: 'login' })
   })
 
