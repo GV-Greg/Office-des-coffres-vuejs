@@ -151,7 +151,12 @@
   const canEditLots = computed(() => ['new', 'incomplete', 'filled'].includes(props.grid.status))
   const publicPath = computed(() => `/public/activite/grille/${props.grid.slug}`)
     const hasAssigned = computed(() => lots.value.some(l => l.player))
-  const published = computed(() => ['drawed', 'confirmed', 'closed'].includes(props.grid.status))
+  // La page publique existe depuis le tirage. Une grille close SANS tirage (`drawn_at` nul) n'est jamais publique : son lien donnerait un 404.
+  const published = computed(() => ['drawed', 'confirmed'].includes(props.grid.status) || (isClosed.value && !!props.grid.drawn_at))
+  // Close SANS tirage : aucune case n'a de numéro, le plateau serait vide. L'organisateur relit à la place ses lots, en lecture seule (le serveur les lui renvoie).
+  const isClosedNoDraw = computed(() => isClosed.value && !props.grid.drawn_at)
+  // Sans compte, la clôture efface le mot de passe : le serveur ne renvoie plus les noms de lots d'une grille close sans tirage. Pas de liste de cases vides.
+  const hasLotNames = computed(() => lots.value.some(l => l.name))
 </script>
 
 <template>
@@ -240,9 +245,36 @@
       <div class="space-y-5" :class="canEditLots ? '' : 'laptop:col-span-2'">
 
         <!-- Plateau (grille close : tous les lots révélés) -->
-        <section v-if="isClosed" data-testid="grid-board">
+        <section v-if="isClosed && !isClosedNoDraw" data-testid="grid-board">
           <h3 class="sr-only">{{ t('Animation.Grid.BoardTitle') }}</h3>
           <RewardsGridBoard :grid="grid" />
+        </section>
+
+        <!-- Grille close sans tirage : ses lots, en lecture seule, et pourquoi il n'y a ni plateau ni page publique. -->
+        <section v-if="isClosedNoDraw" data-testid="grid-closed-nodraw">
+          <p class="!mt-0 text-sm text-slate-800 dark:text-slate-800" data-testid="grid-closed-nodraw-note">{{ grid.mode === 'anonymous' ? t('Animation.Grid.ClosedNoDrawNoLots') : t('Animation.Grid.ClosedNoDraw') }}</p>
+          <h3 v-if="hasLotNames" class="text-sm font-bold">
+            {{ t('Animation.Grid.LotsTitle') }}
+            <span class="ml-1 font-normal text-slate-600 dark:text-slate-600 text-xs">({{ lots.length }}&thinsp;/&thinsp;{{ totalCells }})</span>
+          </h3>
+          <div
+            v-if="hasLotNames"
+            class="max-h-[calc(100vh-38rem)] min-h-[8rem] overflow-y-auto pr-1"
+            role="region"
+            tabindex="0"
+            :aria-label="t('Animation.Grid.LotsListLabel')"
+            data-testid="grid-closed-nodraw-list"
+          >
+            <ul class="m-0 grid list-none grid-cols-2 gap-1.5 p-0 tablet:grid-cols-3">
+              <li
+                v-for="lot in lots"
+                :key="lot.id"
+                class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5"
+              >
+                <span class="block truncate text-xs font-medium text-slate-800 dark:text-slate-800">{{ lot.name }}</span>
+              </li>
+            </ul>
+          </div>
         </section>
 
         <!-- Lots (phases new / incomplete / filled) -->

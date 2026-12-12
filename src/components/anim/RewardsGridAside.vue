@@ -15,7 +15,8 @@
   })
   const { t } = useI18n()
 
-  const exportable = computed(() => ['drawed', 'confirmed', 'closed'].includes(props.grid.status))
+  // Une grille close SANS tirage n'a jamais de page publique : ses exports BBCode renverraient vers une page absente (lot 2, écart n° 1).
+  const exportable = computed(() => ['drawed', 'confirmed'].includes(props.grid.status) || (props.grid.status === 'closed' && !!props.grid.drawn_at))
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://officedescoffres.creacube.be'
 
   async function copy(text) {

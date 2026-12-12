@@ -82,7 +82,7 @@ describe('whatsNewAnnounce', () => {
       const payload = buildPayload(entries)
       expect(payload.content).toContain('📯')
       expect(payload.content).toContain('2026-08-05')
-      expect(payload.content).toContain('🌐 Public')
+      expect(payload.content).toContain('🌐 Sans compte')
       expect(payload.content).toContain('Un nouveau coffre.')
     })
 
@@ -108,9 +108,9 @@ describe('whatsNewAnnounce', () => {
       expect(payloads).toHaveLength(2)
       expect(payloads[0].thread_name).toBe('2026-08-05 — Un bug corrigé.')
       expect(payloads[0].content).toContain('🔨')
-      expect(payloads[0].content).toContain('🔒 Membres')
+      expect(payloads[0].content).toContain('🔒 Avec compte')
       expect(payloads[1].thread_name).toBe('2026-08-06 — Un autre bug corrigé.')
-      expect(payloads[1].content).toContain('🌐 Public')
+      expect(payloads[1].content).toContain('🌐 Sans compte')
     })
 
     it('tronque le thread_name à 100 caractères (limite Discord)', () => {

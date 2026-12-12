@@ -22,13 +22,18 @@
   const visibleRegistry = computed(() => newsOfType('fix', 'improvement'))
 
   // Le sens est porté par le TEXTE du badge ; la couleur ne fait que le redoubler (carte claire dans les deux thèmes : mêmes classes en dark:).
-  // La pastille de la ligne reprend la couleur de SON badge, en plus foncé : bleu pour une réparation, teal pour une amélioration ; violet pour
-  // une entrée réservée aux membres, comme avant (Greg, 11/11/2026).
-  const dotClass = (item) => item.scope === 'private' ? 'odc--violet' : item.type === 'improvement' ? 'odc--teal' : 'odc--blue'
+  // Les quatre badges ont la MÊME écriture : majuscules, semi-gras, interlettrage léger, 0,65 rem (comme la date à côté et le badge « Nouveau »
+  // de la Balance des stocks). C'est du CSS : le texte reste « Avec compte » pour les lecteurs d'écran et les tests.
+  // Badges à fond foncé et texte blanc (Greg, 12/12/2026) : les teintes sont celles dont la charte (§ 9) mesure le contraste du texte blanc
+  // (blue-600 5,17 ; violet-600 5,70 ; green-700 5,02 ; orange-700 5,18), jamais plus clair.
+  // La pastille de la ligne reprend la couleur du badge de SON TYPE, en plus foncé : bleu pour une réparation, violet pour une amélioration (plus contrasté avec le vert de « Avec compte »), que
+  // l'entrée demande un compte ou non. Les badges « Avec compte » / « Sans compte » ont la même couleur partout (vert / orange, comme dans les
+  // chroniques) : la couleur d'un badge dit toujours la même chose (Greg, 12/12/2026 ; avant : pastille violette pour une entrée « membres »).
+  const dotClass = (item) => item.type === 'improvement' ? 'odc--violet' : 'odc--blue'
 
   const TAG = {
-    fix: { key: 'Home.TagFix', cls: 'bg-blue-100 text-blue-900 dark:bg-blue-100 dark:text-blue-900' },
-    improvement: { key: 'Home.TagImprovement', cls: 'bg-teal-100 text-teal-900 dark:bg-teal-100 dark:text-teal-900' },
+    fix: { key: 'Home.TagFix', cls: 'bg-blue-600 text-white dark:bg-blue-600 dark:text-white' },
+    improvement: { key: 'Home.TagImprovement', cls: 'bg-violet-600 text-white dark:bg-violet-600 dark:text-white' },
   }
 
   function formatNewsDate(dateStr) {
@@ -80,9 +85,17 @@
                 <time class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-500">{{ formatNewsDate(item.date) }}</time>
                 <span
                   v-if="item.scope === 'private'"
-                  class="text-[0.65rem] uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-100 text-green-700 dark:bg-green-100 dark:text-green-700"
+                  class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-700 text-white dark:bg-green-700 dark:text-white"
+                  data-testid="news-badge-account"
                 >
                   {{ t('Home.NewsMembers') }}
+                </span>
+                <span
+                  v-else-if="item.scope === 'public'"
+                  class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-orange-700 text-white dark:bg-orange-700 dark:text-white"
+                  data-testid="news-badge-no-account"
+                >
+                  {{ t('Home.NewsWithoutAccount') }}
                 </span>
               </div>
               <p class="text-slate-800 dark:text-slate-800 text-sm mt-1">
@@ -110,7 +123,7 @@
               <div class="flex items-baseline gap-2 flex-wrap">
                 <time class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-500">{{ formatNewsDate(item.date) }}</time>
                 <span
-                  class="text-[0.65rem] font-semibold px-1.5 py-0.5 rounded"
+                  class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded"
                   :class="TAG[item.type].cls"
                   data-testid="registry-tag"
                 >
@@ -118,9 +131,17 @@
                 </span>
                 <span
                   v-if="item.scope === 'private'"
-                  class="text-[0.65rem] uppercase tracking-wide px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-100 dark:text-violet-700"
+                  class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-700 text-white dark:bg-green-700 dark:text-white"
+                  data-testid="registry-badge-account"
                 >
                   {{ t('Home.NewsMembers') }}
+                </span>
+                <span
+                  v-else-if="item.scope === 'public'"
+                  class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-orange-700 text-white dark:bg-orange-700 dark:text-white"
+                  data-testid="registry-badge-no-account"
+                >
+                  {{ t('Home.NewsWithoutAccount') }}
                 </span>
               </div>
               <p class="text-slate-800 dark:text-slate-800 text-sm mt-1">

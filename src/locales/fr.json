@@ -94,7 +94,7 @@
     },
     "DataExport": {
       "SectionTitle": "Mes données",
-      "Text": "Deux copies des données que l'Office conserve sur vous : votre compte et vos personnages. Vos préférences et vos saisies des modules publics restent dans votre navigateur et n'y figurent pas.",
+      "Text": "Deux copies des données que l'Office conserve sur vous : votre compte et vos personnages. Vos préférences et vos saisies des modules accessibles sans compte restent dans votre navigateur et n'y figurent pas.",
       "PdfHint": "Le résumé (PDF, en français et en anglais) donne votre compte et, pour chaque personnage, des compteurs : postes, demandes de douanier, activité de douane, inventaire enregistré ou non.",
       "JsonHint": "La copie complète (JSON) contient tout le détail : postes, douane, inventaire.",
       "Button": "Télécharger le résumé (PDF)",
@@ -237,7 +237,8 @@
     "WelcomeMessage": "L'{brand} vous souhaite la bienvenue !",
     "UnderConstruction": "L'Office est actuellement en construction...",
     "News": "Chroniques de l'Office",
-    "NewsMembers": "Membres",
+    "NewsMembers": "Avec compte",
+    "NewsWithoutAccount": "Sans compte",
     "RegistryTitle": "Registre des réparations et des améliorations",
     "TagFix": "Réparation",
     "TagImprovement": "Amélioration",
@@ -330,7 +331,7 @@
     "CheckEmailTitle": "Vérifiez votre boîte mail",
     "CheckEmailMessage": "Un email de confirmation vient de vous être envoyé.\nCliquez sur le lien qu'il contient pour activer votre compte.",
     "Modules": {
-      "Intro": "En créant un compte gratuit, vous pouvez gérer vos personnages, tenir vos propres registres et accéder à des outils privés supplémentaires. Aucun cookie publicitaire, aucun traçage, aucun partage avec des tiers — voir {privacyLink}."
+      "Intro": "En créant un compte gratuit, vous pouvez gérer vos personnages, tenir vos propres registres et accéder à des outils supplémentaires. Aucun cookie publicitaire, aucun traçage, aucun partage avec des tiers — voir {privacyLink}."
     },
     "HasAccount": "Vous avez déjà un compte ?",
     "LoginLink": "Connectez-vous"
@@ -1235,7 +1236,7 @@
     },
     "Start": {
       "Title": "Votre activité",
-      "NoCharacter": "Une activité privée est confiée à un personnage : présentez-en un à l'Office pour la tenir avec lui. Sans compte, vous pouvez aussi la tenir sans personnage.",
+      "NoCharacter": "Une activité créée avec un compte est confiée à un personnage : présentez-en un à l'Office pour la tenir avec lui. Sans compte, vous pouvez aussi la tenir sans personnage.",
       "AddCharacter": "Ajouter un personnage",
       "MineFound": "Vous organisez « {name} » avec {character}.",
       "ResumeMine": "Reprendre mon activité",
@@ -1285,7 +1286,7 @@
       "HowStep4": "Attribuez les cases réclamées, puis clôturez la grille.",
       "Start": {
         "Title": "Votre grille",
-        "NoCharacter": "Une grille privée est confiée à un personnage : présentez-en un à l'Office pour en créer une avec lui. Sans compte, vous pouvez aussi en organiser une sans personnage.",
+        "NoCharacter": "Une grille créée avec un compte est confiée à un personnage : présentez-en un à l'Office pour en créer une avec lui. Sans compte, vous pouvez aussi en organiser une sans personnage.",
         "MineFound": "Vous gérez la grille « {name} » avec {character}.",
         "ResumeMine": "Gérer ma grille",
         "SeeMine": "Voir mes grilles",
@@ -1351,13 +1352,16 @@
       "Recap": {
         "Dimensions": "Grille de {width} × {height} cases : {count} lots à inscrire avant le tirage.",
         "EmailYes": "Votre adresse email sera confirmée par un lien. Une fois confirmée, elle ne servira qu'à vous envoyer un lien si vous oubliez votre mot de passe et à vous prévenir à chaque changement de mot de passe. Elle est effacée à la clôture.",
-        "ClosingAnonymous": "La clôture est définitive : la grille ne pourra pas être rouverte. Le mot de passe, l'empreinte de connexion et l'email sont effacés ; le nom de la grille, le pseudo de l'organisateur, le lieu et les lots restent consultables.",
-        "ClosingPrivate": "Vous pourrez clore la grille, la rouvrir, puis la supprimer une fois close.",
+        "ClosingAnonymous": "La clôture est définitive : la grille ne pourra pas être rouverte. Le mot de passe, l'empreinte de connexion et l'email sont effacés ; le nom de la grille, le pseudo de l'organisateur et le lieu restent consultables, ainsi que tous les lots, attribués ou non, si le tirage a eu lieu.",
+        "ClosingPrivate": "Vous pourrez clore la grille, puis la supprimer une fois close. Une grille close après son tirage peut être rouverte tant que vous n'en avez pas créé une plus récente ; close avant son tirage, elle ne se rouvre pas. Close, sa page publique ne montre que les lots attribués : les autres restent cachés tant que la grille peut être rouverte.",
+        "Idle": "Sans action pendant 30 jours, la grille est close automatiquement ; si le tirage n'a pas eu lieu, elle ne pourra plus être rouverte.",
         "DeletionPrivate": "Elle est supprimée avec votre personnage ou votre compte, avec ses lots."
       },
       "Public": {
-        "NotFound": "Cette grille n'existe pas, ou n'a pas encore été tirée.",
-        "ClosedNotice": "Cette grille est close : plus aucune case n'est attribuée."
+        "NotFound": "Cette grille n'existe pas, ou son tirage n'a pas eu lieu.",
+        "ClosedNotice": "Cette grille est close : plus aucune case n'est attribuée.",
+        "UnclaimedTitle": "Lots non attribués",
+        "UnclaimedIntro": "La grille est close : voici ce que contenaient les cases que personne n'a choisies."
       },
       "Mine": {
         "Name": "Nom de la grille"
@@ -1386,6 +1390,8 @@
       "GridFilled": "Tous les lots ont été ajoutés. La grille est complète.",
       "Close": "Clore la grille",
       "CloseDefinitive": "Clore la grille définitivement",
+      "ClosedNoDraw": "Cette grille a été close avant son tirage : elle ne peut plus être rouverte et n'a pas de page publique. Voici les lots que vous aviez inscrits ; pour les réutiliser, créez une nouvelle grille et collez-les avec « Ajouter une liste ».",
+      "ClosedNoDrawNoLots": "Cette grille a été close avant son tirage : sa clôture est définitive, elle n'a pas de page publique et ses lots ne sont plus consultables.",
       "AssignSection": "Attribution des cases",
       "AssignHelp": "Cliquez sur une case libre dans la grille pour l'attribuer à un personnage.",
       "ConfirmedGuideTitle": "La grille est prête",
@@ -1406,7 +1412,7 @@
       "Assign": "Attribuer",
       "Cancel": "Annuler",
       "MineTitle": "Ma grille de lots",
-      "NoCharacter": "Une grille privée est confiée à un personnage : présentez-en un à l'Office pour la tenir avec lui.",
+      "NoCharacter": "Une grille créée avec un compte est confiée à un personnage : présentez-en un à l'Office pour la tenir avec lui.",
       "CreateTitle": "Créer une grille",
       "OneAtATime": "Une seule grille à la fois : clôturez la précédente avant d'en créer une autre.",
       "Name": "Nom de la grille",
@@ -1436,6 +1442,7 @@
       "LegendRevealed": "Case dévoilée",
       "LegendTitle": "Légende",
       "LegendFreeText": "Personne ne l'a encore réclamée : son lot reste caché.",
+      "LegendFreeTextClosed": "Personne ne l'a réclamée : son lot est donné dans la liste des lots non attribués.",
       "LegendRevealedText": "Un personnage l'a réclamée : son lot est révélé dans la liste.",
       "LotQuantity": "Quantité (nombre de lots identiques)",
       "AddGuideTitle": "Comment remplir la grille ?",

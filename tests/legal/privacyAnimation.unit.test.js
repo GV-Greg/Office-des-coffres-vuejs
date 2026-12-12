@@ -56,9 +56,14 @@ describe('Politique — Animation (Décode le code, Grille des lots)', () => {
     const { Section3, Section5, Section6 } = locale('fr').Privacy
     expect(Section5.Animation).toContain('tous les lots')
     expect(Section5.Animation).toContain('le nom des personnages qui ont choisi une case')
-    expect(Section5.Animation).toContain('Dans les deux modes, une activité sans action depuis 30 jours est automatiquement close')
+    expect(Section5.Animation).toContain('Avec ou sans compte, une activité sans action depuis 30 jours est automatiquement close')
+    // vocabulaire du 12/12/2026 : plus de « mode » dans ce chapitre
+    expect(Section5.Animation).not.toContain('Dans les deux modes')
     expect(Section6.AnimationHolders).toContain('dès le tirage')
-    expect(Section6.AnimationHolders).toContain('le contenu des cases non choisies reste caché jusqu\'à la clôture')
+    expect(Section6.AnimationHolders).toContain('le contenu des cases non choisies reste caché ;')
+    // sans compte : visible à la clôture définitive ; avec un compte (rouvrable) : jamais
+    expect(Section6.AnimationHolders).toContain('pour une grille créée sans compte, il devient visible à la clôture, qui est définitive et suit un tirage')
+    expect(Section6.AnimationHolders).toContain('pour une grille créée avec un compte, qui peut être rouverte, il ne le devient jamais')
     expect(Section3.AnimActivities.map(a => a.Label)).toEqual(['Décode le code', 'Grille des lots'])
     // La Grille n'envoie aucun compte rendu de fin : l'adresse n'y sert qu'à Décode le code.
     expect(Section3.AnimFields[2].Text).toContain('pour Décode le code, elle sert aussi à recevoir un compte rendu complet')
@@ -68,9 +73,14 @@ describe('Politique — Animation (Décode le code, Grille des lots)', () => {
     const { Section5, Section6 } = locale('en').Privacy
     expect(Section5.Animation).toContain('all the prizes')
     expect(Section5.Animation).toContain('the names of the characters who chose a cell')
-    expect(Section5.Animation).toContain('In both modes, an activity with no action for 30 days is automatically closed')
+    expect(Section5.Animation).toContain('With or without an account, an activity with no action for 30 days is automatically closed')
+    // vocabulary of 12/12/2026: no more « mode » in this chapter
+    expect(Section5.Animation).not.toContain('In both modes')
     expect(Section6.AnimationHolders).toContain('from the draw onwards')
-    expect(Section6.AnimationHolders).toContain('the contents of unchosen cells stay hidden until closing')
+    expect(Section6.AnimationHolders).toContain('the contents of unchosen cells stay hidden;')
+    // without an account: visible on the final closing; with an account (reopenable): never
+    expect(Section6.AnimationHolders).toContain('for a grid created without an account, they become visible on closing, which is final and follows a draw')
+    expect(Section6.AnimationHolders).toContain('for a grid created with an account, which can be reopened, they never do')
   })
 
   it.each(['fr', 'en'])('%s : la politique des cookies nomme les deux activités et « chaque type » d\'adresse mémorisée', (lang) => {
