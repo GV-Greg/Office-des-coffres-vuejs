@@ -24,11 +24,14 @@
   // (cookieStore.comfortData, écrite par authStore.login() après un login réussi). Vide/
   // décoché par défaut si rien n'a été mémorisé (pas de consentement Préférences, ou
   // consentement retiré depuis — voir cookieStore._syncComfortPersistence).
+  // L'adresse n'est reprise que si « Rester connecté » était coché (12/12/2026, Q15) : un reliquat d'avant cette règle,
+  // gardé sans la case, ne s'affiche pas (il s'efface à la prochaine connexion ou déconnexion).
+  const rememberedChoice = !!cookieStore.getComfortData('remember_me_preference', false)
   let user = reactive({
-    email: cookieStore.getComfortData('last_login_email', '') ?? '',
+    email: rememberedChoice ? (cookieStore.getComfortData('last_login_email', '') ?? '') : '',
     password: '',
   })
-  const rememberMe = ref(!!cookieStore.getComfortData('remember_me_preference', false))
+  const rememberMe = ref(rememberedChoice)
 
   const error_message = reactive({
     value: ''

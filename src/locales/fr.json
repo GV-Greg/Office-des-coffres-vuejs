@@ -2,8 +2,10 @@
   "Cookies": {
     "Banner": {
       "Title": "Gestion de vos cookies",
-      "Description": "Notre site utilise un seul cookie, optionnel, et aucun cookie publicitaire ou de traçage :",
-      "NoTracking": "Nous respectons votre vie privée : aucun cookie publicitaire ou de traçage n'est utilisé."
+      "Description": "Notre site utilise un seul cookie, optionnel, et aucun cookie publicitaire ou de traçage.",
+      "NoTracking": "Nous respectons votre vie privée : aucun cookie publicitaire ou de traçage n'est utilisé.",
+      "RenewalTitle": "Votre choix sur les cookies a plus de six mois",
+      "RenewalDescription": "Nous vous redemandons votre choix tous les six mois.\nLe cookie de confort (thème, langue, saisies mémorisées) reste optionnel, et le site fonctionne sans lui."
     },
     "Preferences": {
       "Comfort": {
@@ -19,7 +21,7 @@
     "Button": {
       "Preferences": "Gérer mes préférences",
       "Accept": "Accepter",
-      "Decline": "Refuser automatiquement",
+      "Decline": "Refuser",
       "Cancel": "Annuler",
       "Save": "Enregistrer mes choix"
     },

@@ -214,6 +214,61 @@ describe('Auth Store', () => {
       expect(afterReload.getComfortData('last_login_email', '')).toBe('buldo@test.com')
     })
 
+    // Q15 (Greg, 12/12/2026) : l'adresse n'est mémorisée dans le navigateur que si « Rester connecté » est coché.
+    it("ne mémorise PAS l'adresse sans « Rester connecté » (la préférence, elle, est mémorisée : décochée)", async () => {
+      const cookieStore = useCookieStore()
+      cookieStore.acceptPreferences()
+
+      http.post.mockResolvedValueOnce({
+        data: { success: true, access_token: 'tok456', refresh_token: 'refresh456', expires_in: 900, user: mockUser },
+      })
+      await store.login({ email: 'buldo@test.com', password: 'pass1234', remember_me: false })
+
+      const afterReload = readAfterReload()
+      expect(afterReload.getComfortData('remember_me_preference', true)).toBe(false)
+      expect(afterReload.getComfortData('last_login_email', '')).toBe('')
+    })
+
+    it("une adresse déjà mémorisée est effacée à la prochaine connexion faite sans « Rester connecté »", async () => {
+      const cookieStore = useCookieStore()
+      cookieStore.acceptPreferences()
+      cookieStore.setComfortData('last_login_email', 'ancienne@test.com')
+
+      http.post.mockResolvedValueOnce({
+        data: { success: true, access_token: 'tok456', refresh_token: 'refresh456', expires_in: 900, user: mockUser },
+      })
+      await store.login({ email: 'buldo@test.com', password: 'pass1234', remember_me: false })
+
+      expect(readAfterReload().getComfortData('last_login_email', '')).toBe('')
+    })
+
+    it("une adresse mémorisée sans « Rester connecté » (reliquat) est effacée à la déconnexion", async () => {
+      const cookieStore = useCookieStore()
+      cookieStore.acceptPreferences()
+      cookieStore.setComfortData('remember_me_preference', false)
+      cookieStore.setComfortData('last_login_email', 'reliquat@test.com')
+
+      http.post.mockResolvedValueOnce({ data: { success: true } })
+      await store.logout()
+
+      expect(readAfterReload().getComfortData('last_login_email', '')).toBe('')
+    })
+
+    it("avec « Rester connecté », l'adresse survit à la déconnexion et une seconde connexion la remplace", async () => {
+      const cookieStore = useCookieStore()
+      cookieStore.acceptPreferences()
+      http.post.mockResolvedValue({
+        data: { success: true, access_token: 'tok456', refresh_token: 'refresh456', expires_in: 900, user: mockUser },
+      })
+
+      await store.login({ email: 'premiere@test.com', password: 'pass1234', remember_me: true })
+      await store.logout()
+      expect(readAfterReload().getComfortData('last_login_email', '')).toBe('premiere@test.com')
+
+      await store.login({ email: 'seconde@test.com', password: 'pass1234', remember_me: true })
+      expect(readAfterReload().getComfortData('last_login_email', '')).toBe('seconde@test.com')
+    })
+
     it('le retrait du consentement Préférences efface la préférence mémorisée (via la modale cookies)', async () => {
       const cookieStore = useCookieStore()
       cookieStore.acceptPreferences()

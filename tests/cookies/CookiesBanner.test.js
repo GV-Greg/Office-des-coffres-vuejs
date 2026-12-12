@@ -6,6 +6,7 @@ import CookiesBanner from '../../src/components/CookiesBanner.vue'
 import CookiesModal from '../../src/components/CookiesModal.vue'
 import { useCookieStore } from '../../src/stores/cookieStore'
 import { withRealLocales } from '../helpers/withRealLocales.js'
+import { readLocale } from '../helpers/readLocale.js'
 
 vi.mock('notivue', () => ({ push: { error: vi.fn(), success: vi.fn() } }))
 
@@ -23,7 +24,9 @@ const i18n = createI18n({
       Cookies: {
         Banner: {
           Title: 'Préférences des cookies',
-          Description: 'Nous utilisons deux types de cookies pour vous offrir la meilleure expérience possible :'
+          Description: 'Nous utilisons deux types de cookies pour vous offrir la meilleure expérience possible :',
+          RenewalTitle: 'Votre choix a plus de six mois',
+          RenewalDescription: 'Nous vous redemandons votre choix tous les six mois :'
         },
         Button: {
           Preferences: 'Gérer mes préférences',
@@ -226,6 +229,67 @@ describe('CookiesBanner', () => {
   })
 })
 
+// Corrections du contrôleur, lot 4 : `needsRenewal()` n'était appelée nulle part, le choix n'était jamais redemandé.
+// Les actions du magasin de test sont des espions (createTestingPinia) : on fixe le retour de `needsRenewal`, la règle
+// des six mois elle-même est éprouvée dans cookieStore.test.js.
+describe('CookiesBanner — choix à renouveler après six mois (recommandation CNIL)', () => {
+  function mountRenewal({ needsRenewal, isPreferencesModalOpen = false }) {
+    const pinia = createTestingPinia({
+      createSpy: vi.fn,
+      initialState: { cookie: { consent: CHOICE_MADE, isPreferencesModalOpen } }
+    })
+    useCookieStore(pinia).needsRenewal.mockReturnValue(needsRenewal)
+    return mount(CookiesBanner, { global: { plugins: [pinia, i18n] } })
+  }
+
+  it("réaffiche la bannière quand le choix date de plus de six mois, avec le texte de rappel", async () => {
+    const wrapper = mountRenewal({ needsRenewal: true })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('.fixed.bottom-0').exists()).toBe(true)
+    expect(wrapper.find('h2').text()).toBe('Votre choix a plus de six mois')
+    expect(wrapper.find('p').text()).toContain('tous les six mois')
+  })
+
+  it("n'affiche rien quand le choix est récent", async () => {
+    const wrapper = mountRenewal({ needsRenewal: false })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('.fixed.bottom-0').exists()).toBe(false)
+  })
+
+  it('une première demande garde le texte habituel, pas celui du rappel', async () => {
+    const wrapper = await mountBanner()
+
+    expect(wrapper.find('h2').text()).toBe('Préférences des cookies')
+  })
+
+  it('répondre au rappel ferme la bannière', async () => {
+    const wrapper = mountRenewal({ needsRenewal: true })
+    await wrapper.vm.$nextTick()
+    const accept = wrapper.findAll('button').find((b) => b.text().includes('Accepter'))
+    await accept.trigger('click')
+
+    expect(useCookieStore().acceptPreferences).toHaveBeenCalled()
+    expect(wrapper.find('.fixed.bottom-0').exists()).toBe(false)
+  })
+
+  it('fermer la modale sans enregistrer ne fait pas disparaître le rappel', async () => {
+    const wrapper = mountRenewal({ needsRenewal: true, isPreferencesModalOpen: true })
+    await wrapper.vm.$nextTick()
+    await wrapper.findComponent(CookiesModal).find('[data-testid="modal-close"]').trigger('click')
+
+    expect(wrapper.find('.fixed.bottom-0').exists()).toBe(true)
+  })
+
+  it('le texte de rappel existe en français ET en anglais dans les vraies traductions', () => {
+    for (const locale of [readLocale('fr'), readLocale('en')]) {
+      expect(locale.Cookies.Banner.RenewalTitle).toBeTruthy()
+      expect(locale.Cookies.Banner.RenewalDescription).toBeTruthy()
+    }
+  })
+})
+
 describe('CookiesBanner — refus aussi visible que l’acceptation (CNIL, 27/09/2026)', () => {
   it('« Refuser » et « Accepter » ont exactement le même style', async () => {
     const wrapper = await mountBanner()
@@ -234,6 +298,25 @@ describe('CookiesBanner — refus aussi visible que l’acceptation (CNIL, 27/09
     const accept = buttons.find((b) => b.text() === 'Accepter')
     expect(decline.classes()).toEqual(accept.classes())
     expect(decline.classes()).not.toContain('odc--red')
+  })
+
+  it('les vrais libellés : le refus est aussi simple que l\'acceptation, dans les deux langues (12/12/2026)', () => {
+    // « Refuser automatiquement » / « Decline automatically » face à « Accepter » / « Accept » : un refus plus long et plus flou
+    // que l'acceptation (décision de Greg : « Refuser » / « Decline »).
+    expect(readLocale('fr').Cookies.Button.Decline).toBe('Refuser')
+    expect(readLocale('fr').Cookies.Button.Accept).toBe('Accepter')
+    expect(readLocale('en').Cookies.Button.Decline).toBe('Decline')
+    expect(readLocale('en').Cookies.Button.Accept).toBe('Accept')
+  })
+
+  it('les textes de la bannière ne finissent pas par un deux-points qui ne mène à rien (12/12/2026)', () => {
+    // Ils annonçaient autrefois une liste de cookies, plus affichée dans la bannière.
+    for (const lang of ['fr', 'en']) {
+      const { Description, RenewalDescription } = readLocale(lang).Cookies.Banner
+
+      expect(Description.trim().endsWith(':')).toBe(false)
+      expect(RenewalDescription.trim().endsWith(':')).toBe(false)
+    }
   })
 })
 
