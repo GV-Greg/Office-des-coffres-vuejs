@@ -346,6 +346,15 @@ describe('RewardsGridCard — grille tirée', () => {
     expect(w.find('[data-testid="board-cells"]').attributes('style')).toContain('calc((100vh - 24rem) / 10)')
   })
 
+  it('close après son tirage : même disposition, plateau au milieu et non modifiable, sans le guide', () => {
+    const w = mountCard(drawn({ status: 'closed', drawn_at: '2026-12-01T10:00:00+00:00' }))
+
+    expect(w.find('[data-testid="grid-board"]').classes()).toContain('laptop:order-2')
+    expect(w.find('[data-testid="grid-taken-section"]').element.parentElement.className).toContain('laptop:order-1')
+    expect(w.find('[data-testid="grid-confirmed-guide"]').exists()).toBe(false)
+    expect(w.findComponent({ name: 'RewardsGridBoard' }).props('editable')).toBe(false)
+  })
+
   it('le guide est ouvert tant qu\'aucune case n\'est attribuée, replié ensuite', () => {
     const none = mountCard(drawn({ lots: [lot(1, { place: 1 }), lot(2, { place: 2 })] }))
     const some = mountCard(drawn())
@@ -428,10 +437,16 @@ describe('RewardsGridCard — clôture', () => {
     await flushPromises()
     expect(gestures.reopen).toHaveBeenCalled()
 
+    // « Supprimer » ouvre la modale sans rien faire ; le fond la referme ; seul son bouton supprime.
     await byId(priv, 'grid-delete-4').trigger('click')
+    expect(byId(priv, 'grid-delete-modal').exists()).toBe(true)
+    await byId(priv, 'grid-delete-backdrop').trigger('click')
+    expect(byId(priv, 'grid-delete-modal').exists()).toBe(false)
     expect(gestures.remove).not.toHaveBeenCalled()
     await byId(priv, 'grid-delete-4').trigger('click')
+    await byId(priv, 'grid-delete-confirm').trigger('click')
     await flushPromises()
+    expect(byId(priv, 'grid-delete-modal').exists()).toBe(false)
     expect(gestures.remove).toHaveBeenCalled()
     expect(priv.emitted('removed')).toHaveLength(1)
 

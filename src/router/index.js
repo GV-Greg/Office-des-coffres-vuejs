@@ -8,18 +8,24 @@ import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
-import { loadLegalMessages } from '@/i18n/index'
+import i18n, { loadLegalMessages, localeReady } from '@/i18n/index'
 
 // Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
 // passer telle quelle l'erreur d'un chunk manquant : `chunkReload.js` la reconnaît et la traite comme celle de n'importe
 // quelle page chargée à la demande, au lieu d'afficher la page avec ses clés brutes.
 const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).then(([module]) => module)
 
+// Le refus attend la langue : sur une adresse tapée directement, l'anglais n'est pas encore chargé.
+const sayAccessDenied = async () => {
+  await localeReady()
+  push.error(i18n.global.t('Auth.Errors.AccessDenied'))
+}
+
 export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   const authStore = useAuthStore()
 
   if (!authStore.isLoggedIn) {
-    push.error("Accès non autorisé")
+    await sayAccessDenied()
     next({ name: "login" })
     return
   }
@@ -28,7 +34,7 @@ export const redirectToHomeIfNotLoggedIn = async (to, from, next) => {
   // expirée, compte supprimé) : on vérifie réellement avant de laisser passer.
   const stillValid = await authStore.checkAuth()
   if (!stillValid) {
-    push.error("Accès non autorisé")
+    await sayAccessDenied()
     next({ name: "login" })
   } else {
     next()
@@ -345,11 +351,23 @@ const router = createRouter({
           component: () => import('@/views/modules/animation/RewardsGridConfirmEmailView.vue'),
         },
         {
-          // « Ma grille » (joueur connecté, mode privé) : créer, ajouter des lots, tirer, attribuer, clore.
-          path: 'grille/ma-grille',
-          name: 'animation-rewards-mine',
-          component: () => import('@/views/modules/animation/MyRewardsGrids.vue'),
+          // Créer une grille avec un compte. La liste de ses grilles, elle, est sur l'entrée (`animation-rewards`).
+          path: 'grille/nouvelle',
+          name: 'animation-rewards-new',
+          component: () => import('@/views/modules/animation/RewardsGridNewPage.vue'),
           beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
+        {
+          // Gérer UNE grille avec un compte : lots, tirage, attribution, clôture.
+          path: 'grille/mes-grilles/:id(\\d+)',
+          name: 'animation-rewards-grid',
+          component: () => import('@/views/modules/animation/RewardsGridPage.vue'),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
+        {
+          // Ancienne page « Ma grille » : ses trois métiers sont répartis entre l'entrée et les deux pages ci-dessus.
+          path: 'grille/ma-grille',
+          redirect: { name: 'animation-rewards' },
         },
       ],
     },

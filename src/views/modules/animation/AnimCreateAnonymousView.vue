@@ -60,7 +60,7 @@
         <RouterLink :to="{ name: kind.routes.manage }" class="odc-btn odc-btn--soft odc-btn--rect flex-col !gap-1 !min-h-[5.5rem] min-w-[10rem] px-8 text-base odc--teal" data-testid="create-done-manage">
           <v-icon :name="kind.icons.manage" scale="2" aria-hidden="true" />{{ kt('Create.DoneManage') }}
         </RouterLink>
-        <RouterLink :to="{ name: kind.routes.public, params: { slug: created.item.slug } }" target="_blank" rel="noopener" class="odc-btn odc-btn--soft odc-btn--rect flex-col !gap-1 !min-h-[5.5rem] min-w-[10rem] px-8 text-base odc--slate" data-testid="create-done-public">
+        <RouterLink v-if="kind.publicAtCreation" :to="{ name: kind.routes.public, params: { slug: created.item.slug } }" target="_blank" rel="noopener" class="odc-btn odc-btn--soft odc-btn--rect flex-col !gap-1 !min-h-[5.5rem] min-w-[10rem] px-8 text-base odc--slate" data-testid="create-done-public">
           <v-icon name="fa-eye" scale="2" aria-hidden="true" />{{ kt('Mine.ViewPublic') }}
         </RouterLink>
       </div>

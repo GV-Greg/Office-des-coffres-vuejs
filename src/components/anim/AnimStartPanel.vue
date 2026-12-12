@@ -1,8 +1,9 @@
 <script setup>
-  import { ref, computed, watch } from 'vue'
+  import { ref, computed, watch, useSlots } from 'vue'
   import { RouterLink, useRouter } from 'vue-router'
   import { useAuthStore } from '@/stores/authStore'
   import { useCookieStore } from '@/stores/cookieStore'
+  import { apiMessage } from '@/stores/mandateStore'
   import useDecodeActivities from '@/use/useDecodeActivities'
   import useRewardsGrid from '@/use/useRewardsGrid'
   import useAnimKind from '@/use/useAnimKind'
@@ -23,28 +24,38 @@
     proposée à la reprise. ⚠️ Aucune règle ici : le serveur dit ce qui existe, l'écran ne fait que router.
   */
   const props = defineProps({ kind: { type: String, required: true } })
-  const { kind, kt, t } = useAnimKind(props.kind)
+  const { kind, kt, t, locale } = useAnimKind(props.kind)
   const api = props.kind === 'rewards' ? useRewardsGrid() : useDecodeActivities()
   const authStore = useAuthStore()
   const cookieStore = useCookieStore()
   const router = useRouter()
+  const slots = useSlots()
 
   const SLUG_KEY = kind.slugKey
 
   const loading = ref(false)
   const mine = ref(null)      // l'activité privée du personnage actif (en cours en priorité), ou null
+  const list = ref([])        // toutes les siennes, pour un type qui les liste ici (créneau `mine`)
+  const listError = ref('')
   const remembered = ref(null) // l'activité sans compte dont l'adresse est mémorisée, si elle existe encore et n'est pas close
 
   const character = computed(() => authStore.activeCharacter ?? null)
+  let turn = 0 // un changement de personnage relance la lecture : la réponse précédente est alors ignorée
 
-  async function loadMine() {
+  async function loadMine(current) {
     mine.value = null
+    list.value = []
+    listError.value = ''
     if (!authStore.isLoggedIn || !character.value) return
     try {
-      const list = await api.list(character.value.id)
-      mine.value = list.find(a => a.status !== 'closed') ?? list[0] ?? null
-    } catch {
-      mine.value = null // sans réponse, on propose de créer : « Ma salle » dira la vérité
+      const found = await api.list(character.value.id)
+      if (current !== turn) return
+      list.value = found
+      mine.value = found.find(a => a.status !== 'closed') ?? found[0] ?? null
+    } catch (e) {
+      if (current !== turn) return
+      // Sans réponse, Décode propose de créer (« Ma salle » dira la vérité) ; une liste, elle, dit la panne et propose de réessayer.
+      listError.value = apiMessage(e, locale.value, t('Auth.Errors.NetworkError'))
     }
   }
 
@@ -69,17 +80,22 @@
 
   // Arrivé de l'EXTÉRIEUR du module (menu, carte d'accueil, lien), on va droit à son activité ; revenu de l'intérieur (un lien « Décode le
   // code » depuis sa page), on n'y renvoie pas : il serait impossible de lire la page.
-  const cameFromModule = () => String(window.history.state?.back ?? '').startsWith('/app/anim')
+  // Un type qui liste ses activités ici compte aussi le « précédent » du navigateur (on revient d'une page du module, gardée en `forward`) :
+  // sans cela, la redirection renverrait aussitôt sur la grille quittée et la liste ne serait jamais atteinte.
+  const fromModule = path => String(path ?? '').startsWith('/app/anim')
+  const cameFromModule = () => fromModule(window.history.state?.back) || (!!slots.mine && fromModule(window.history.state?.forward))
 
   async function load() {
+    const current = ++turn
     loading.value = true
-    await Promise.all([loadMine(), loadRemembered()])
+    await Promise.all([loadMine(current), loadRemembered()])
+    if (current !== turn) return
     loading.value = false
     if (cameFromModule()) return
-    if (authStore.isLoggedIn && mine.value && mine.value.status !== 'closed') router.replace({ name: kind.routes.mine })
+    if (authStore.isLoggedIn && mine.value && mine.value.status !== 'closed') router.replace(kind.mineRoute(mine.value))
     else if (!authStore.isLoggedIn && remembered.value) router.replace({ name: kind.routes.manage })
   }
-  watch(() => [authStore.isLoggedIn, character.value?.id], load, { immediate: true })
+  watch([() => authStore.isLoggedIn, () => character.value?.id], load, { immediate: true }) // une source par valeur : relire le compte ne relit pas tout
 
   const scenario = computed(() => {
     if (authStore.isLoggedIn) {
@@ -102,7 +118,7 @@
     :data-scenario="scenario"
     :data-testid="`${kind.key}-start`"
   >
-    <h3 :id="`${kind.key}-start-title`" class="!mt-0 !mb-2 text-xl font-extrabold" :class="kind.titleClass">{{ kt('Start.Title') }}</h3>
+    <h3 :id="`${kind.key}-start-title`" class="!mt-0 !mb-2 text-xl font-extrabold" :class="kind.titleClass">{{ $slots.mine && authStore.isLoggedIn && character ? t('Animation.Grid.ListTitle') : kt('Start.Title') }}</h3>
 
     <!-- Le coffre du registre pendant la recherche (rien avant 150 ms : une réponse rapide n'en montre pas). -->
     <ChestLoader :loading="scenario.endsWith('loading')" accent="teal">
@@ -114,6 +130,11 @@
           <v-icon name="fa-plus" scale="2" aria-hidden="true" />{{ kt('Start.AddCharacter') }}
         </RouterLink>
       </div>
+    </template>
+
+    <!-- Connecté, avec un personnage : un type qui liste ses activités ici prend la place des deux cas suivants (Grille des lots). -->
+    <template v-else-if="$slots.mine && (scenario === 'user-resume' || scenario === 'user-create')">
+      <slot name="mine" :list="list" :character="character" :error="listError" :retry="load" />
     </template>
 
     <!-- Connecté, activité existante : la reprendre. -->

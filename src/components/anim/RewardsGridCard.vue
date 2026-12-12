@@ -7,6 +7,7 @@
   import RewardsGridBoard from '@/components/anim/RewardsGridBoard.vue'
   import RewardsGridAside from '@/components/anim/RewardsGridAside.vue'
   import RewardsGridClaimed from '@/components/anim/RewardsGridClaimed.vue'
+  import RewardsGridDeleteModal from '@/components/anim/RewardsGridDeleteModal.vue'
   import { parseLotList } from '@/modules/rewardsLotList.js'
 
   /*
@@ -132,8 +133,8 @@
   }
 
   const deleteConfirming = ref(false)
+  // La confirmation est une modale ; « Supprimer » ne fait que l'ouvrir.
   async function remove() {
-    if (!deleteConfirming.value) { deleteConfirming.value = true; return }
     deleteConfirming.value = false
     try {
       await props.gestures.remove(props.grid)
@@ -155,6 +156,8 @@
   const published = computed(() => ['drawed', 'confirmed'].includes(props.grid.status) || (isClosed.value && !!props.grid.drawn_at))
   // Close SANS tirage : aucune case n'a de numéro, le plateau serait vide. L'organisateur relit à la place ses lots, en lecture seule (le serveur les lui renvoie).
   const isClosedNoDraw = computed(() => isClosed.value && !props.grid.drawn_at)
+  // Un plateau à montrer, centré : grille tirée, ou close après son tirage.
+  const hasBoard = computed(() => isConfirmed.value || (isClosed.value && !isClosedNoDraw.value))
   // Sans compte, la clôture efface le mot de passe : le serveur ne renvoie plus les noms de lots d'une grille close sans tirage. Pas de liste de cases vides.
   const hasLotNames = computed(() => lots.value.some(l => l.name))
 </script>
@@ -202,19 +205,23 @@
         type="button"
         class="odc-btn odc-btn--soft odc-btn--sm odc--slate"
         :data-testid="`grid-delete-${grid.id}`"
-        @click="remove"
-      >{{ deleteConfirming ? t('Animation.Mine.DeleteConfirmButton') : t('Animation.Mine.Delete') }}</button>
+        @click="deleteConfirming = true"
+      >{{ t('Animation.Mine.Delete') }}</button>
+      <!-- Le « Retour » de la page, s'il y en a un, à gauche dans l'encadré. -->
+      <template v-if="$slots.back" #back><slot name="back" /></template>
     </RewardsGridHero>
 
-    <!-- Tirée : la liste des résultats à gauche, le plateau au milieu, l'explication et les exports à droite. Les cases se réduisent avec la hauteur de la grille
-         pour qu'elle tienne à l'écran. -->
+    <RewardsGridDeleteModal :show="deleteConfirming" :name="grid.name" @close="deleteConfirming = false" @confirm="remove" />
+
+    <!-- Tirée, ou close après son tirage : la liste des résultats à gauche, le plateau au milieu, les outils à droite. Les cases se réduisent avec la
+         hauteur de la grille pour qu'elle tienne à l'écran. -->
     <div
-      v-if="isConfirmed"
+      v-if="hasBoard"
       class="mt-5 grid grid-cols-1 gap-5 items-start text-slate-800 dark:text-slate-800 laptop:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
     >
       <section class="min-w-0 laptop:order-2" data-testid="grid-board">
         <h2 class="sr-only">{{ t('Animation.Grid.BoardTitle') }}</h2>
-        <RewardsGridBoard :grid="grid" editable @assign="assign" />
+        <RewardsGridBoard :grid="grid" :editable="isConfirmed" @assign="assign" />
       </section>
 
       <div class="laptop:order-1">
@@ -223,7 +230,7 @@
 
       <div class="space-y-4 laptop:order-3">
         <!-- Le guide : ouvert tant qu'aucune case n'est attribuée, replié ensuite (il a servi). -->
-        <details :open="!hasAssigned" class="rounded-xl border border-teal-700 bg-teal-50 px-4 py-3" data-testid="grid-confirmed-guide">
+        <details v-if="isConfirmed" :open="!hasAssigned" class="rounded-xl border border-teal-700 bg-teal-50 px-4 py-3" data-testid="grid-confirmed-guide">
           <summary class="cursor-pointer text-sm font-bold text-teal-900 dark:text-teal-900">{{ t('Animation.Grid.ConfirmedGuideTitle') }}</summary>
           <ol class="mt-3 mb-0 list-none space-y-2 p-0">
             <li v-for="n in 3" :key="n" class="flex items-start gap-3">
@@ -237,18 +244,12 @@
       </div>
     </div>
 
-    <!-- Remplissage ou grille close : deux colonnes dès laptop -->
-    <!-- Remplissage : le formulaire et l'explicatif, moitié-moitié ; grille close : le plateau (2/3) et la barre latérale (1/3). -->
+    <!-- Remplissage, ou close sans tirage (aucun plateau) : deux colonnes dès laptop -->
+    <!-- Remplissage : le formulaire et l'explicatif, moitié-moitié ; close sans tirage : les lots (2/3) et la barre latérale (1/3). -->
     <div v-else class="mt-5 grid items-start text-slate-800 dark:text-slate-800" :class="canEditLots ? 'gap-x-5 gap-y-1 laptop:grid-cols-2' : 'gap-5 laptop:grid-cols-3'">
 
       <!-- Colonne principale (2/3) -->
       <div class="space-y-5" :class="canEditLots ? '' : 'laptop:col-span-2'">
-
-        <!-- Plateau (grille close : tous les lots révélés) -->
-        <section v-if="isClosed && !isClosedNoDraw" data-testid="grid-board">
-          <h3 class="sr-only">{{ t('Animation.Grid.BoardTitle') }}</h3>
-          <RewardsGridBoard :grid="grid" />
-        </section>
 
         <!-- Grille close sans tirage : ses lots, en lecture seule, et pourquoi il n'y a ni plateau ni page publique. -->
         <section v-if="isClosedNoDraw" data-testid="grid-closed-nodraw">
@@ -366,9 +367,11 @@
           <template v-if="isFilled">
             <h3 class="!mt-0 mb-2 text-sm font-bold text-teal-900 dark:text-teal-900" data-testid="grid-ready-title">{{ t('Animation.Grid.AddGuideReadyTitle') }}</h3>
             <p class="!mt-0 mb-3 text-sm text-slate-800 dark:text-slate-800">{{ t('Animation.Grid.AddGuideReady') }}</p>
-            <button v-if="canDraw" type="button" class="odc-btn odc-btn--soft odc-btn--rect odc--teal w-full" data-testid="grid-draw-btn" @click="draw">
-              <v-icon name="gi-rolling-dice-cup" aria-hidden="true" />{{ t('Animation.Grid.Draw') }}
-            </button>
+            <div v-if="canDraw" class="flex justify-center">
+              <button type="button" class="odc-btn odc-btn--soft odc-btn--rect odc--teal px-8" data-testid="grid-draw-btn" @click="draw">
+                <v-icon name="gi-rolling-dice-cup" aria-hidden="true" />{{ t('Animation.Grid.Draw') }}
+              </button>
+            </div>
           </template>
           <template v-else>
             <h3 class="!mt-0 mb-3 text-sm font-bold text-teal-900 dark:text-teal-900">{{ t('Animation.Grid.AddGuideTitle') }}</h3>

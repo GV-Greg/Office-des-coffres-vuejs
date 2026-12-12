@@ -8,6 +8,24 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-12] — Grille des lots : ses grilles sur l'accueil, une page pour gérer, une page pour créer
+
+### Changed
+- **Avec un compte, l'accueil de la Grille des lots liste les grilles du personnage** (décision de Greg, 12/12/2026) : nom, dimensions, état, date du tirage ou de la clôture, bouton « Gérer » ; la grille ouverte vient en tête. « Créer une grille » n'y paraît que s'il n'y a pas de grille ouverte.
+- **« Gérer une grille » et « Créer une grille » ont chacune leur page**, avec « Retour » vers l'accueil. La page « Ma grille », qui créait, listait et gérait à la fois, n'existe plus : son adresse renvoie à l'accueil. Le formulaire de création ne s'affiche plus au-dessus d'une grille close.
+- **Une grille close après son tirage se présente comme une grille tirée** : plateau centré, liste des lots à gauche, exports à droite.
+- **Formulaire de création** : une étoile sur la largeur et sur la hauteur, et « Dimensions de la grille » en titre de groupe. Hors de 3 à 20, la phrase
+  d'alerte s'affiche dès la saisie sous le champ fautif (« Continuer » grisé), et plus seulement après la confirmation.
+- **Supprimer une grille close** demande confirmation dans une modale, et « Tirer au sort » n'occupe plus toute la largeur de l'encadré.
+
+### Fixed
+- **Après une création sans compte, plus de lien « Voir la page publique »** : une grille n'en a une qu'après son tirage.
+- **« Accès non autorisé » suit la langue** (FR et EN), au lieu d'être écrit en français dans le code.
+- **Relire le compte ne recharge plus la page en cours** : l'accueil d'une activité et la page d'une grille ne se relisent que si le personnage ou la grille change.
+
+### Production
+- Frontend seul : rien à lancer en SSH.
+
 ## [2026-12-12] — Cookies : le choix est redemandé après six mois ; l'adresse de connexion n'est gardée qu'avec « Rester connecté »
 
 ### Fixed

@@ -131,7 +131,17 @@ export async function loadLegalMessages(locale = targetLocale) {
   personne n'attrape. Renvoie la locale effectivement active — l'appelant sait ainsi si la
   bascule a eu lieu (SelectorLanguage ne mémorise la préférence qu'en cas de succès).
 */
-export async function setLocale(locale) {
+export function setLocale(locale) {
+  pending = applyLocale(locale)
+  return pending
+}
+
+// Pour qui parle avant que la langue demandée ne soit là (la première navigation, hors composant) : un message déjà émis ne se
+// retraduit pas. Résolue aussitôt quand aucune bascule n'est en cours ; ne rejette jamais, comme `setLocale`.
+let pending = Promise.resolve()
+export const localeReady = () => pending
+
+async function applyLocale(locale) {
   const target = SUPPORTED_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE
   targetLocale = target
   try {

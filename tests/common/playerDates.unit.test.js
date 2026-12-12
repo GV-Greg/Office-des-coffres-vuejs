@@ -14,6 +14,7 @@ describe('playerDates — un calendrier par champ', () => {
       livestock_birth_day: 'game', livestock_price_from: 'game', livestock_mandate_from: 'game', livestock_mandate_until: 'game', // Livre des naissances
       mine_mandate_from: 'game', mine_mandate_until: 'game', customs_report_day: 'game', customs_list_added_on: 'game', // Registre de douane : jour d'un bilan, jour d'ajout d'une entrée de liste
       customs_requested_at: 'real', customs_in_office_from: 'real', customs_last_report_at: 'real', customs_lapses_at: 'real', // douaniers : actes de l'Office
+      grid_drawn_at: 'real', grid_closed_at: 'real', // Grille des lots : gestes faits sur le site
       processed_at: 'real', revoked_at: 'real',
     })
   })

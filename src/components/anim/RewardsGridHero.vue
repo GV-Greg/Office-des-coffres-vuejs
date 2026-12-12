@@ -26,8 +26,10 @@
 
 <template>
   <header class="relative overflow-hidden rounded-2xl border border-teal-700 px-5 py-6 tablet:px-8 tablet:py-8 text-white dark:text-white bg-slate-900 shadow-lg" :style="{ backgroundImage: 'radial-gradient(ellipse at 15% 50%, rgba(13,148,136,.5), transparent 60%)' }">
-    <!-- Avec des actions à droite (desktop), le titre se centre dans la place qui reste : il ne passe plus sous les boutons. -->
-    <div class="flex flex-col items-center text-center" :class="$slots.default ? 'laptop:pr-[22rem]' : ''">
+    <!-- Avec des actions à droite ou un « Retour » à gauche (desktop), le titre se centre dans la place qui reste : il ne passe pas sous les boutons. -->
+    <div class="flex flex-col items-center text-center" :class="[$slots.back ? 'laptop:pl-32' : '', $slots.default ? 'laptop:pr-[22rem]' : ($slots.back ? 'laptop:pr-32' : '')]">
+      <!-- À gauche de l'encadré, avant le titre ; au-dessus de lui sur un écran étroit (charte §6.7). -->
+      <div v-if="$slots.back" class="mb-4 self-start laptop:mb-0 laptop:absolute laptop:left-8 laptop:top-1/2 laptop:-translate-y-1/2"><slot name="back" /></div>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <RewardsGridVisual size="title" :data-testid="cellsTestid || visualTestid" aria-hidden="true" />
         <h2 class="!m-0 text-2xl tablet:text-3xl font-extrabold text-white dark:text-white" :data-testid="titleTestid">{{ title }}</h2>

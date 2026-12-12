@@ -31,7 +31,7 @@ vue-i18n 9 + notivue (toasts) + oh-vue-icons. Parle au backend Laravel via `src/
 | `/app/eco/naissances` | `economy-births` | — (public, « Le Livre des naissances », groupe Finances) |
 | `/app/secu` (enfants `/guet`, `/douane` — `?city=&day=` en props `initialCity`/`initialDay` —, `/customs-table`) | `security`, `security-guet`, `security-customs`, `security-customs-table` | `douane` et `customs-table` : `redirectToHomeIfNotLoggedIn` ; `customs-table` **chargée à la demande**, le serveur dit si on la voit (au moins deux villes lisibles) |
 | `/app/company` | `company` | — |
-| `/app/anim` | — | enfants : `` (`animation`), `decode` → `animation-decode`, `decode/creer|gerer|reinitialiser|confirmer-email` (publics, sans compte), `decode/ma-salle` → `animation-mine` (`redirectToHomeIfNotLoggedIn`), `grille[/creer|gerer|reinitialiser|confirmer-email|ma-grille]` (même schéma) |
+| `/app/anim` | — | enfants : `` (`animation`), `decode` → `animation-decode`, `decode/creer|gerer|reinitialiser|confirmer-email` (publics, sans compte), `decode/ma-salle` → `animation-mine` (`redirectToHomeIfNotLoggedIn`), `grille[/creer|gerer|reinitialiser|confirmer-email]` (même schéma) ; avec un compte : `grille/nouvelle` → `animation-rewards-new`, `grille/mes-grilles/:id` → `animation-rewards-grid` (`redirectToHomeIfNotLoggedIn`), la liste est sur `grille` ; `grille/ma-grille` renvoie vers `grille` |
 | `/public/activite/decode/:slug` | `animation-public` | — (`meta.public`, `meta.noFooter`) — page publique, convention `/public/` = pages à partager |
 | `/public/activite/grille/:slug` | `rewards-public` | — (idem) |
 | `/app/profil` | `profil` | `redirectToHomeIfNotLoggedIn` |
@@ -96,11 +96,11 @@ Les deux guards sont **exportés** nommément (testables dans `tests/auth/`). `r
   - Pages publiques : `DecodePublicView.vue` / `AnimPublicShell.vue` (menu, logo, pas de footer).
   - Organisateur : `DecodeActivityCard.vue` / `RewardsGridCard.vue` (**même composant** pour les deux modes via `gestures`).
   - Création : `AnimCreateForm.vue` (formulaire + récapitulatif, slot `extra` pour champs propres), `DecodeCreateForm` et `RewardsCreateForm` = enveloppes.
-  - Entrée : `AnimStartPanel.vue` (six scénarios), `DecodeStartPanel`/`RewardsStartPanel` = enveloppes.
+  - Entrée : `AnimStartPanel.vue` (six scénarios), `DecodeStartPanel`/`RewardsStartPanel` = enveloppes. La Grille des lots remplit le créneau `mine` avec `RewardsGridList.vue` (avec un compte : toutes ses grilles, « Gérer » → `RewardsGridPage.vue`, « Créer » → `RewardsGridNewPage.vue`). La page de gestion d'un type vient de `mineRoute` (`animKinds.js`).
   - Écrans sans compte : `Anim{CreateAnonymous,Manage,Reset,ConfirmEmail}View.vue` partagés, les `Decode*View`/`RewardsGrid*View` = enveloppes d'une ligne.
   - `use/animApi.js` (socle API partagé), `use/useAnimKind.js` (`kt('Section.Clé')` lit le namespace du type puis le fallback commun).
   - **`animKinds.js`** (`ANIM_KINDS`) : déclarer un type = une entrée. Voir `admin/strategies/animation.md`.
-- **Grille des lots** (`rewards`) : `RewardsGridBoard.vue` (plateau : cases numérotées, ✕ réclamée, rétrécit au-delà de 8/12 colonnes), `RewardsGridAside.vue` (lots attribués, exports BBCode). 🔴 **Le tirage passe directement à `confirmed`** (pas de `drawed`). Pas de page publique avant tirage (404). Bornes de dimensions au serveur. Email sous la clé `email`.
+- **Grille des lots** (`rewards`) : `RewardsGridBoard.vue` (plateau : cases numérotées, ✕ réclamée, rétrécit au-delà de 8/12 colonnes), `RewardsGridAside.vue` (lots attribués, exports BBCode). 🔴 **Le tirage passe directement à `confirmed`** (pas de `drawed`). Pas de page publique avant tirage (404). Bornes de dimensions jugées par le serveur et **copiées** dans `RewardsCreateForm.vue` pour l'alerte à la saisie : les changer des deux côtés. Email sous la clé `email`.
 - **`MainCompany.vue`** — squelette vide, placeholder i18n.
 
 ## Composants (`src/components/`)
