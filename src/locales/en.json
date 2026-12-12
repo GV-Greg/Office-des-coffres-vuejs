@@ -2,8 +2,10 @@
   "Cookies": {
     "Banner": {
       "Title": "Cookie Management",
-      "Description": "Our site uses a single cookie, optional, and no advertising or tracking cookies:",
-      "NoTracking": "We respect your privacy: no advertising or tracking cookies are used."
+      "Description": "Our site uses a single cookie, optional, and no advertising or tracking cookies.",
+      "NoTracking": "We respect your privacy: no advertising or tracking cookies are used.",
+      "RenewalTitle": "Your cookie choice is more than six months old",
+      "RenewalDescription": "We ask for your choice again every six months.\nThe comfort cookie (theme, language, remembered entries) stays optional, and the site works without it."
     },
     "Preferences": {
       "Comfort": {
@@ -19,7 +21,7 @@
     "Button": {
       "Preferences": "Manage preferences",
       "Accept": "Accept",
-      "Decline": "Decline automatically",
+      "Decline": "Decline",
       "Cancel": "Cancel",
       "Save": "Save my choices"
     },

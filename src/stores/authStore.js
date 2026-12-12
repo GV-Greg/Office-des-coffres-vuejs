@@ -170,13 +170,18 @@ export const useAuthStore = defineStore('auth', () => {
     })
     setSession({ ...response.data, remember_me: rememberMeChoice })
     setUser(response.data.user)
-    // Mémorise la préférence "Rester connecté" + l'email pour pré-remplir LoginView à la
-    // prochaine visite (comfort data générique : persistance conditionnée au consentement
-    // Préférences, dégradation gracieuse sinon — voir cookieStore.setComfortData). Ne
-    // s'efface jamais à la déconnexion (logout() ne touche pas comfortData), uniquement au
-    // retrait du consentement (_syncComfortPersistence).
+    // Mémorise la préférence "Rester connecté" ; l'email, lui, SEULEMENT si la case est cochée, pour pré-remplir
+    // LoginView à la prochaine visite (décision de Greg, 12/12/2026, Q15 : sans la case, l'adresse n'est pas gardée,
+    // et une adresse déjà mémorisée sans elle est effacée ici). Comfort data générique : persistance conditionnée au
+    // consentement Préférences, dégradation gracieuse sinon — voir cookieStore.setComfortData. Avec la case cochée,
+    // l'adresse survit à la déconnexion (logout() n'y touche pas) ; elle s'efface au retrait du consentement
+    // (_syncComfortPersistence).
     cookieStore.setComfortData('remember_me_preference', rememberMeChoice)
-    cookieStore.setComfortData('last_login_email', credentials.email)
+    if (rememberMeChoice) {
+      cookieStore.setComfortData('last_login_email', credentials.email)
+    } else {
+      cookieStore.removeComfortData('last_login_email')
+    }
     // À chaque connexion, le personnage actif repart du choix par défaut défini en Profil.
     activeCharacterId.value = defaultCharacterId.value
     return response.data
@@ -201,6 +206,10 @@ export const useAuthStore = defineStore('auth', () => {
       setUser(null)
       setRefreshToken(null, false)
       activeCharacterId.value = defaultCharacterId.value
+      // Une adresse mémorisée sans « Rester connecté » (reliquat d'avant le 12/12/2026) s'efface ici ; avec la case, elle reste.
+      if (!cookieStore.getComfortData('remember_me_preference', false)) {
+        cookieStore.removeComfortData('last_login_email')
+      }
     }
   }
 

@@ -147,6 +147,25 @@ describe('LoginView — pré-remplissage "Rester connecté" (Refinement Option B
     expect(wrapper.find('input[name="remember_me"]').element.checked).toBe(true)
   })
 
+  it("n'affiche pas une adresse mémorisée sans « Rester connecté » (reliquat d'avant la règle du 12/12/2026)", () => {
+    const pinia = createTestingPinia({ createSpy: vi.fn })
+    const cookieStore = useCookieStore(pinia)
+    cookieStore.getComfortData.mockImplementation((key, fallback) => ({
+      remember_me_preference: false,
+      last_login_email: 'reliquat@test.com',
+    })[key] ?? fallback)
+
+    const wrapper = mount(LoginView, {
+      global: {
+        plugins: [pinia, i18n, createTestRouter('/login')],
+        stubs: { RouterLink: true, SelectorMenu: true }
+      }
+    })
+
+    expect(wrapper.find('input[name="email"]').element.value).toBe('')
+    expect(wrapper.find('input[name="remember_me"]').element.checked).toBe(false)
+  })
+
   it("case décochée et email vide par défaut (rien mémorisé — pas de consentement, ou consentement retiré)", () => {
     const wrapper = mountLogin()
 

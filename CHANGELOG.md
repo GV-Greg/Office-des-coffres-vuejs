@@ -8,6 +8,20 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-12] — Cookies : le choix est redemandé après six mois ; l'adresse de connexion n'est gardée qu'avec « Rester connecté »
+
+### Fixed
+- **Le consentement aux cookies est redemandé au bout de six mois** (recommandation CNIL, comme le prévoit la stratégie du site) : `needsRenewal()` existait mais n'était appelée nulle part, donc un choix ne s'éteignait jamais. La bannière revient maintenant à l'échéance, **avec un texte de rappel** (FR et EN : « Votre choix sur les cookies a plus de six mois »), au chargement et quand on ferme la fenêtre des préférences sans enregistrer. Le choix ancien reste en vigueur tant qu'on n'a pas répondu ; « Refuser » et « Accepter » gardent le même style. Un onglet resté ouvert ne se réévalue qu'au prochain chargement.
+
+### Changed
+- **L'adresse e-mail n'est mémorisée dans le navigateur que si « Rester connecté » est coché** (décision de Greg, 12/12/2026). Avant, elle l'était dans tous les cas, avec le consentement « Préférences ». Une connexion faite sans la case **efface** l'adresse déjà mémorisée ; une déconnexion efface un reliquat gardé sans la case ; la page de connexion ne préremplit plus rien dans ce cas. Avec la case cochée, rien ne change : l'adresse est préremplie à la visite suivante et survit à la déconnexion.
+
+- **Politique des cookies (`/legal/cookies`, § 3 « Préférences »), deux phrases** (validées par Greg, non substantielles : elles décrivent ce que le site fait déjà, sans nouvelle donnée ni finalité) : « Nous vous redemandons votre choix tous les six mois » (durée de conservation) et l'adresse e-mail gardée « seulement si vous cochez « Rester connecté » à la connexion, pour la préremplir à votre prochaine visite » (données). Français et anglais ; la date « Dernière modification » de la page ne change pas (elle ne suit que les modifications substantielles). Un test garde les deux phrases, la durée de six mois et le libellé réel de la case.
+- **Bannière des cookies : libellé et mise en page** (décisions de Greg, 12/12/2026). Le bouton « Refuser automatiquement » (« Decline automatically ») devient **« Refuser » (« Decline »)**, symétrique de « Accepter » ; le mot « automatiquement » datait du premier commit et n'est repris nulle part ailleurs. Les deux textes de la bannière (première visite et rappel) ne finissent plus par un deux-points qui ne mène à rien. **Mise en page reprise** : texte aligné à gauche, qui s'étend jusqu'aux boutons (demande de Greg), boutons regroupés à droite et centrés en hauteur à partir de 1024 px, zone de contenu élargie à 1280 px ; sur téléphone, le texte, puis « Refuser » et « Accepter » côte à côte de même largeur, puis « Gérer mes préférences » sur toute la largeur. Les mêmes boutons au même niveau et au même style, une seule mise en page pour la première visite et le rappel.
+
+### Production
+- Frontend seul : rien à lancer en SSH. Aucun `policy:notify` : texte non substantiel.
+
 ## [2026-12-12] — Grille des lots : pas de lien public sans tirage, lots non attribués, texte légal et vocabulaire « avec un compte »
 
 ### Changed
