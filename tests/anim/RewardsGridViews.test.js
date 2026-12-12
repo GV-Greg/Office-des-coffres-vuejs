@@ -179,9 +179,10 @@ describe('RewardsCreateForm', () => {
     const recap = byId(w, 'recap').text()
     expect(byId(w, 'recap-dimensions').text()).toContain('5 × 5')
     expect(byId(w, 'recap-address').text()).toContain('/public/activite/grille/foire')
-    expect(byId(w, 'recap-idle').exists()).toBe(false)
+    expect(byId(w, 'recap-idle').text()).toBe(fr.Animation.Rewards.Recap.Idle)
+    expect(byId(w, 'recap-idle').text()).toContain('ne pourra plus être rouverte')
     expect(recap).not.toMatch(/coffre|proposition/i)
-    expect(byId(w, 'recap-closing').text()).toContain('lots restent consultables')
+    expect(byId(w, 'recap-closing').text()).toContain('si le tirage a eu lieu')
   })
 })
 
@@ -444,6 +445,63 @@ describe('RewardsGridPublicView', () => {
     expect(byId(w, 'public-grid-closed').text()).toBe(fr.Animation.Rewards.Public.ClosedNotice)
   })
 
+  // Lot 2, écart n° 2 : seule une clôture DÉFINITIVE (sans compte, après tirage) montre les lots que personne n'a choisis.
+  describe('les lots non attribués', () => {
+    const lots = [
+      { id: 1, place: 5, name: 'Épée', player: 'Aldric', is_taken: false },
+      { id: 2, place: 3, name: 'Pain', player: null, is_taken: false },
+      { id: 3, place: 1, name: 'Sel', player: null, is_taken: false },
+    ]
+    const closed = (over = {}) => published({ status: 'closed', drawn_at: '2026-12-01T10:00:00+00:00', lots, ...over })
+
+    it('sans compte, close après son tirage : la liste donne tous les lots non attribués, par case, avec son introduction', async () => {
+      http.get.mockResolvedValue({ data: { success: true, grid: closed() } })
+      const w = mountPublic()
+      await flushPromises()
+
+      // la case et le lot sont deux <span> : l'espace vient de la mise en page (`gap-x-2`), pas du texte
+      const items = byId(w, 'unclaimed-list').findAll('li').map(li => li.findAll('span').map(s => s.text()))
+      expect(items).toEqual([['Case 1', 'Sel'], ['Case 3', 'Pain']])
+      expect(byId(w, 'unclaimed-count').text()).toBe('2')
+      expect(byId(w, 'grid-unclaimed-section').text()).toContain(fr.Animation.Rewards.Public.UnclaimedTitle)
+      expect(byId(w, 'grid-unclaimed-section').text()).toContain(fr.Animation.Rewards.Public.UnclaimedIntro)
+      expect(byId(w, 'grid-unclaimed-section').classes()).not.toContain('bg-white') // sans cadre, comme la liste des lots attribués
+      expect(byId(w, 'board-legend').text()).toContain(fr.Animation.Grid.LegendFreeTextClosed) // la légende renvoie à cette liste
+    })
+
+    it('en anglais : titre, introduction et légende', async () => {
+      http.get.mockResolvedValue({ data: { success: true, grid: closed() } })
+      const w = mountPublic('en')
+      await flushPromises()
+
+      expect(byId(w, 'grid-unclaimed-section').text()).toContain(en.Animation.Rewards.Public.UnclaimedTitle)
+      expect(byId(w, 'grid-unclaimed-section').text()).toContain(en.Animation.Rewards.Public.UnclaimedIntro)
+      expect(byId(w, 'board-legend').text()).toContain(en.Animation.Grid.LegendFreeTextClosed)
+    })
+
+    it.each([
+      ['avec un compte, close après tirage (rouvrable)', { mode: 'private' }],
+      ['sans compte, pas encore close', { status: 'confirmed' }],
+      ['sans compte, close sans tirage', { drawn_at: null }],
+    ])('%s : aucune liste, la légende garde son texte d\'avant', async (_nom, over) => {
+      http.get.mockResolvedValue({ data: { success: true, grid: closed(over) } })
+      const w = mountPublic()
+      await flushPromises()
+
+      expect(byId(w, 'grid-unclaimed-section').exists()).toBe(false)
+      expect(byId(w, 'board-legend').text()).toContain(fr.Animation.Grid.LegendFreeText)
+      expect(byId(w, 'board-legend').text()).not.toContain(fr.Animation.Grid.LegendFreeTextClosed)
+    })
+
+    it('close après tirage, sans compte, mais tous les lots sont attribués : pas de liste vide', async () => {
+      http.get.mockResolvedValue({ data: { success: true, grid: closed({ lots: [lots[0]] }) } })
+      const w = mountPublic()
+      await flushPromises()
+
+      expect(byId(w, 'grid-unclaimed-section').exists()).toBe(false)
+    })
+  })
+
   it('inconnue ou pas encore tirée (404) : un constat, rien à réessayer', async () => {
     http.get.mockRejectedValue({ response: { status: 404, data: {} } })
     const w = mountPublic()
@@ -512,12 +570,70 @@ describe('MyRewardsGrids', () => {
     const w = mountView(MyRewardsGrids, { stubs })
     await flushPromises()
 
+    serverWith([grid({ mode: 'private' })]) // la relecture qui suit la création rend la liste à jour
     await byId(w, 'stub-confirm').trigger('click')
     await flushPromises()
 
     expect(http.post).toHaveBeenCalledWith('characters/7/rewards-grids', { slug: 'foire', name: 'Foire', width: 3, height: 3 }, { headers: { Authorization: 'Bearer jeton' } })
     expect(byId(w, 'card-stub').text()).toBe('Foire')
     expect(push.success).toHaveBeenCalledWith(fr.Animation.Grid.Created)
+  })
+
+  // Lot 2, écart n° 3 : « Rouvrir » suit `can_reopen`, que seul le serveur sait ; il change quand on crée ou supprime une grille.
+  describe('la liste suit `can_reopen` sans rechargement', () => {
+    const FlagCard = {
+      props: ['grid', 'gestures'],
+      emits: ['removed'],
+      template: '<div data-testid="flag-card" :data-reopen="String(grid.can_reopen)"><button data-testid="flag-remove" @click="$emit(\'removed\', grid)">x</button></div>',
+    }
+    const flagStubs = { RewardsCreateForm: Form, RewardsGridCard: FlagCard }
+
+    it('après une création : la grille précédente n\'est plus rouvrable, sans que la page se recharge', async () => {
+      login()
+      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
+      http.post.mockResolvedValue({ data: { success: true, grid: grid({ id: 2, mode: 'private' }) } })
+      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
+      await flushPromises()
+      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['true'])
+
+      serverWith([grid({ id: 2, mode: 'private' }), grid({ id: 1, mode: 'private', status: 'closed', can_reopen: false })])
+      await byId(w, 'stub-confirm').trigger('click')
+      await flushPromises()
+
+      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['false', 'false'])
+      expect(byId(w, 'mine-error').exists()).toBe(false) // le coffre ne s'est pas refermé
+    })
+
+    it('après une suppression : la grille précédente redevient rouvrable', async () => {
+      login()
+      serverWith([
+        grid({ id: 2, mode: 'private', status: 'closed', can_reopen: true }),
+        grid({ id: 1, mode: 'private', status: 'closed', can_reopen: false }),
+      ])
+      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
+      await flushPromises()
+
+      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
+      await w.findAll('[data-testid="flag-remove"]')[0].trigger('click')
+      await flushPromises()
+
+      expect(w.findAll('[data-testid="flag-card"]').map(c => c.attributes('data-reopen'))).toEqual(['true'])
+    })
+
+    it('une relecture qui échoue garde la liste déjà affichée, sans message d\'erreur', async () => {
+      login()
+      serverWith([grid({ id: 1, mode: 'private', status: 'closed', can_reopen: true })])
+      http.post.mockResolvedValue({ data: { success: true, grid: grid({ id: 2, mode: 'private' }) } })
+      const w = mountView(MyRewardsGrids, { stubs: flagStubs })
+      await flushPromises()
+
+      http.get.mockRejectedValue(refusal(500, { fr: 'Panne.', en: 'Outage.' }))
+      await byId(w, 'stub-confirm').trigger('click')
+      await flushPromises()
+
+      expect(w.findAll('[data-testid="flag-card"]').length).toBe(2) // la nouvelle grille et l'ancienne
+      expect(byId(w, 'mine-error').exists()).toBe(false)
+    })
   })
 
   it('une panne de lecture : le message du serveur, dans la langue', async () => {

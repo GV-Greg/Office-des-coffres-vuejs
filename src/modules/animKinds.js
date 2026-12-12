@@ -33,7 +33,7 @@ export const ANIM_KINDS = {
     typeName: 'Animation.Types.rewards.Name',
     routes: { create: 'animation-rewards-create', manage: 'animation-rewards-manage', mine: 'animation-rewards-mine', public: 'animation-rewards-public' },
     publicPath: slug => `/public/activite/grille/${slug}`,
-    autoClose: false, // ⚠️ anim:close-inactive ne couvre pas encore les grilles : ne rien promettre à l'écran (voir le rapport du 10/11)
+    autoClose: true, // 30 jours sans action : anim:close-inactive couvre aussi les grilles (`AnimKinds`) ; le texte propre à la grille dit que, non tirée, elle ne se rouvre plus
     titleClass: 'text-transparent bg-clip-text bg-gradient-to-br from-teal-700 to-green-600',
     icons: { manage: 'gi-entry-door', create: 'gi-open-gate' },
   },

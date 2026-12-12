@@ -94,7 +94,7 @@
     },
     "DataExport": {
       "SectionTitle": "My data",
-      "Text": "Two copies of the data the Office keeps about you: your account and your characters. Your preferences and what you enter in the public modules stay in your browser and are not included.",
+      "Text": "Two copies of the data the Office keeps about you: your account and your characters. Your preferences and what you enter in the modules available without an account stay in your browser and are not included.",
       "PdfHint": "The summary (PDF, in French and English) gives your account and, for each character, counts: offices, customs officer requests, customs activity, and whether an inventory is saved.",
       "JsonHint": "The complete copy (JSON) contains every detail: offices, customs, inventory.",
       "Button": "Download the summary (PDF)",
@@ -237,7 +237,8 @@
     "WelcomeMessage": "The {brand} welcomes you!",
     "UnderConstruction": "The Office is currently under construction...",
     "News": "Office chronicles",
-    "NewsMembers": "Members",
+    "NewsMembers": "With account",
+    "NewsWithoutAccount": "Without account",
     "RegistryTitle": "Repairs and improvements registry",
     "TagFix": "Fix",
     "TagImprovement": "Improvement",
@@ -330,7 +331,7 @@
     "CheckEmailTitle": "Check your inbox",
     "CheckEmailMessage": "A confirmation email was just sent to you.\nClick the link inside it to activate your account.",
     "Modules": {
-      "Intro": "By creating a free account, you can manage your characters, keep your own registries, and access additional private tools. No advertising cookies, no tracking, no third-party sharing — see {privacyLink}."
+      "Intro": "By creating a free account, you can manage your characters, keep your own registries, and access additional tools. No advertising cookies, no tracking, no third-party sharing — see {privacyLink}."
     },
     "HasAccount": "Already have an account?",
     "LoginLink": "Log in"
@@ -1235,7 +1236,7 @@
     },
     "Start": {
       "Title": "Your activity",
-      "NoCharacter": "A private activity is entrusted to a character: introduce one to the Office to keep it with them. Without an account, you can also keep one without a character.",
+      "NoCharacter": "An activity created with an account is entrusted to a character: introduce one to the Office to keep it with them. Without an account, you can also keep one without a character.",
       "AddCharacter": "Add a character",
       "MineFound": "You are running “{name}” with {character}.",
       "ResumeMine": "Resume my activity",
@@ -1285,7 +1286,7 @@
       "HowStep4": "Assign claimed cells, then close the grid.",
       "Start": {
         "Title": "Your grid",
-        "NoCharacter": "A private grid is linked to a character: introduce one to the Office first. Without an account, you can also run one anonymously.",
+        "NoCharacter": "A grid created with an account is linked to a character: introduce one to the Office first. Without an account, you can also run one without a character.",
         "MineFound": "You are managing grid « {name} » with {character}.",
         "ResumeMine": "Manage my grid",
         "SeeMine": "See my grids",
@@ -1351,13 +1352,16 @@
       "Recap": {
         "Dimensions": "A grid of {width} × {height} cells: {count} prizes to enter before the draw.",
         "EmailYes": "Your email address will be confirmed by a link. Once confirmed, it will only be used to send you a link if you forget your password and to warn you each time the password changes. It is erased when the grid is closed.",
-        "ClosingAnonymous": "Closing is final: the grid cannot be reopened. The password, the connection fingerprint and the email are erased; the grid name, the organizer's name, the place and the prizes stay visible.",
-        "ClosingPrivate": "You will be able to close the grid, reopen it, then delete it once it is closed.",
+        "ClosingAnonymous": "Closing is final: the grid cannot be reopened. The password, the connection fingerprint and the email are erased; the grid name, the organizer's name and the place stay visible, along with all the prizes, assigned or not, if the draw has taken place.",
+        "ClosingPrivate": "You will be able to close the grid, then delete it once it is closed. A grid closed after its draw can be reopened as long as you have not created a more recent one; closed before its draw, it cannot be reopened. Once closed, its public page only shows the assigned prizes: the others stay hidden for as long as the grid can be reopened.",
+        "Idle": "With no action for 30 days, the grid is closed automatically; if the draw has not taken place, it can no longer be reopened.",
         "DeletionPrivate": "It is deleted with your character or your account, along with its prizes."
       },
       "Public": {
-        "NotFound": "This grid does not exist, or has not been drawn yet.",
-        "ClosedNotice": "This grid is closed: no more cells are being assigned."
+        "NotFound": "This grid does not exist, or its draw has not taken place.",
+        "ClosedNotice": "This grid is closed: no more cells are being assigned.",
+        "UnclaimedTitle": "Unassigned prizes",
+        "UnclaimedIntro": "The grid is closed: here is what the cells nobody chose contained."
       },
       "Mine": {
         "Name": "Grid name"
@@ -1386,6 +1390,8 @@
       "GridFilled": "All prizes have been added. The grid is complete.",
       "Close": "Close the grid",
       "CloseDefinitive": "Close the grid permanently",
+      "ClosedNoDraw": "This grid was closed before its draw: it can no longer be reopened and has no public page. Here are the prizes you had entered; to reuse them, create a new grid and paste them with “Add a list”.",
+      "ClosedNoDrawNoLots": "This grid was closed before its draw: closing is final, it has no public page and its prizes can no longer be viewed.",
       "AssignSection": "Cell assignment",
       "AssignHelp": "Click on a free cell in the grid to assign it to a character.",
       "ConfirmedGuideTitle": "The grid is ready",
@@ -1406,7 +1412,7 @@
       "Assign": "Assign",
       "Cancel": "Cancel",
       "MineTitle": "My rewards grid",
-      "NoCharacter": "A private grid is entrusted to a character: introduce one to the Office to manage it with them.",
+      "NoCharacter": "A grid created with an account is entrusted to a character: introduce one to the Office to manage it with them.",
       "CreateTitle": "Create a grid",
       "OneAtATime": "One grid at a time: close the previous one before creating another.",
       "Name": "Grid name",
@@ -1436,6 +1442,7 @@
       "LegendRevealed": "Revealed cell",
       "LegendTitle": "Legend",
       "LegendFreeText": "Nobody has claimed it yet: its prize stays hidden.",
+      "LegendFreeTextClosed": "Nobody claimed it: its prize is given in the list of unassigned prizes.",
       "LegendRevealedText": "A character claimed it: its prize is shown in the list.",
       "LotQuantity": "Quantity (number of identical prizes)",
       "AddGuideTitle": "How to fill the grid?",

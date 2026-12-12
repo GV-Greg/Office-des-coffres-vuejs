@@ -44,7 +44,7 @@ export function splitByType(entries) {
 }
 
 const EMOJI_BY_TYPE = { feature: '📯', fix: '🔨', improvement: '✨' }
-const SCOPE_LABEL = { public: '🌐 Public', private: '🔒 Membres' }
+const SCOPE_LABEL = { public: '🌐 Sans compte', private: '🔒 Avec compte' }
 
 // Texte d'une entrée, réutilisé par buildPayload (salon Texte, message
 // groupé) et buildForumPayloads (salon Forum, un message par post). `locales`
@@ -65,7 +65,7 @@ function threadNameFor(entry) {
 
 // Salon Texte (ex. "chronique-de-loffice") : un seul message groupé, public
 // et privé postés ensemble mais l'indication de scope reste dans le texte
-// (comme le badge "Membres" du site).
+// (comme les badges « Avec compte » / « Sans compte » du site).
 export function buildPayload(entries, { locales = ['fr'] } = {}) {
   if (entries.length === 0) return null
 

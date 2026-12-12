@@ -11,12 +11,14 @@
   import RewardsGridBoard from '@/components/anim/RewardsGridBoard.vue'
   import RewardsGridClaimed from '@/components/anim/RewardsGridClaimed.vue'
   import RewardsGridLegend from '@/components/anim/RewardsGridLegend.vue'
+  import RewardsGridUnclaimed from '@/components/anim/RewardsGridUnclaimed.vue'
 
   /*
     Grille des lots — page PUBLIQUE à partager (convention `/public/activite/grille/<slug>`), en lecture seule. Visible à partir du tirage :
     avant, le serveur répond « introuvable », comme pour une adresse inconnue. La coquille (menu, thème, langue, mention « site non officiel »)
-    est celle de toutes les pages publiques d'Animation (AnimPublicShell). ⚠️ Aucune règle ici : le serveur n'envoie jamais le contenu d'une case
-    non réclamée tant que la grille n'est pas close.
+    est celle de toutes les pages publiques d'Animation (AnimPublicShell). ⚠️ Aucune règle ici : le serveur n'envoie le contenu d'une case non
+    réclamée que si la clôture est définitive (grille SANS COMPTE close après son tirage) ; une grille avec compte, rouvrable, ne le dévoile jamais.
+    La liste des lots non attribués ne s'affiche donc que dans ce cas.
   */
   const { t, locale } = useI18n()
   const { kt } = useAnimKind('rewards')
@@ -50,6 +52,9 @@
     if (place.kind === 'province') return t('Animation.Public.PlaceProvince', { name: place.name })
     return t('Animation.Public.PlaceCity', { name: place.name })
   }
+
+  // Clôture définitive après un tirage : le serveur a envoyé le nom de tous les lots, la page les liste.
+  const showUnclaimed = computed(() => !!grid.value && grid.value.mode === 'anonymous' && grid.value.status === 'closed' && !!grid.value.drawn_at)
 
   const heroTitle = computed(() => (grid.value ? `${t('Animation.Types.rewards.Name')} « ${grid.value.name} »` : ''))
 
@@ -97,10 +102,11 @@
 
           <div class="laptop:order-1" data-testid="public-grid-claimed">
             <RewardsGridClaimed :grid="grid" readonly bare columns />
+            <RewardsGridUnclaimed v-if="showUnclaimed" :grid="grid" bare />
           </div>
 
           <div class="space-y-4 laptop:order-3">
-            <RewardsGridLegend bare />
+            <RewardsGridLegend bare :unclaimed-shown="showUnclaimed" />
             <p v-if="grid.status === 'closed'" class="!mb-0 text-sm italic text-slate-700 dark:text-slate-700" data-testid="public-grid-closed">{{ kt('Public.ClosedNotice') }}</p>
           </div>
         </div>

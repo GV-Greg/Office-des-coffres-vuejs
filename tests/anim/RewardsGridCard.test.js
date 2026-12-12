@@ -362,9 +362,31 @@ describe('RewardsGridCard — grille tirée', () => {
     expect(byId(w, 'grid-export-results').exists()).toBe(false)
   })
 
+  // Lot 2, écart n° 1 : les exports renvoient vers la page publique ; une grille close sans tirage n'en a pas.
+  it('pas d\'export BBCode pour une grille close SANS tirage ; close après le tirage, les deux exports restent', () => {
+    const noDraw = mountCard(grid({ status: 'closed', drawn_at: null }))
+    expect(byId(noDraw, 'grid-export-buttons').exists()).toBe(false)
+    expect(byId(noDraw, 'grid-export-rules').exists()).toBe(false)
+    expect(byId(noDraw, 'grid-export-results').exists()).toBe(false)
+
+    const afterDraw = mountCard(drawn({ status: 'closed', drawn_at: '2026-12-11T10:00:00+00:00' }))
+    expect(byId(afterDraw, 'grid-export-rules').exists()).toBe(true)
+    expect(byId(afterDraw, 'grid-export-results').exists()).toBe(true)
+  })
+
   it('un lien vers la page publique, seulement une fois la grille tirée', () => {
     expect(byId(mountCard(grid()), 'grid-view-public').exists()).toBe(false)
     expect(byId(mountCard(drawn()), 'grid-view-public').attributes('href')).toBe('/public/activite/grille/foire')
+  })
+
+  it('une grille close SANS tirage n\'a pas de lien public (la page n\'existe pas) ; close après le tirage, elle en a un', () => {
+    expect(byId(mountCard(grid({ status: 'closed', drawn_at: null })), 'grid-view-public').exists()).toBe(false)
+    expect(byId(mountCard(drawn({ status: 'closed', drawn_at: '2026-12-11T10:00:00+00:00' })), 'grid-view-public').attributes('href')).toBe('/public/activite/grille/foire')
+  })
+
+  it('le bouton « rouvrir » suit `can_reopen` du serveur : absent d\'une grille close sans tirage', () => {
+    expect(byId(mountCard(grid({ status: 'closed', drawn_at: null, can_reopen: false })), 'grid-reopen').exists()).toBe(false)
+    expect(byId(mountCard(drawn({ status: 'closed', drawn_at: '2026-12-11T10:00:00+00:00', can_reopen: true })), 'grid-reopen').exists()).toBe(true)
   })
 })
 
@@ -418,8 +440,38 @@ describe('RewardsGridCard — clôture', () => {
     expect(byId(anon, 'grid-delete-4').exists()).toBe(false)
   })
 
-  it('une grille close montre le plateau', () => {
-    expect(byId(mountCard(grid({ status: 'closed', lots: [lot(1, { place: 1 })] })), 'grid-board').exists()).toBe(true)
+  it('une grille close APRÈS le tirage montre le plateau, pas la liste de lecture seule', () => {
+    const w = mountCard(grid({ status: 'closed', drawn_at: '2026-12-11T10:00:00+00:00', lots: [lot(1, { place: 1 })] }))
+    expect(byId(w, 'grid-board').exists()).toBe(true)
+    expect(byId(w, 'grid-closed-nodraw').exists()).toBe(false)
+  })
+
+  it('une grille close SANS tirage : pas de plateau vide, mais ses lots en lecture seule et la raison, dans les deux langues', () => {
+    const lots = [lot(1, { name: 'Épée' }), lot(2, { name: 'Bouclier' })]
+    const w = mountCard(grid({ status: 'closed', drawn_at: null, lots }))
+
+    expect(byId(w, 'grid-board').exists()).toBe(false)
+    expect(byId(w, 'grid-closed-nodraw-note').text()).toBe(fr.Animation.Grid.ClosedNoDraw)
+    const list = byId(w, 'grid-closed-nodraw-list')
+    expect(list.findAll('li').map(li => li.text())).toEqual(['Épée', 'Bouclier'])
+    expect(list.find('button').exists()).toBe(false) // lecture seule : rien à retirer
+    expect(w.text()).toMatch(/\(2\s*\/\s*4\)/) // l'en-tête compte les lots (espaces fines comprises)
+
+    const wEn = mountCard(grid({ status: 'closed', drawn_at: null, lots }), makeGestures(), 'en')
+    expect(byId(wEn, 'grid-closed-nodraw-note').text()).toBe(en.Animation.Grid.ClosedNoDraw)
+  })
+
+  it('une grille close sans tirage et sans lot : la raison seule, pas de liste vide', () => {
+    const w = mountCard(grid({ status: 'closed', drawn_at: null, lots: [] }))
+    expect(byId(w, 'grid-closed-nodraw-note').exists()).toBe(true)
+    expect(byId(w, 'grid-closed-nodraw-list').exists()).toBe(false)
+  })
+
+  it('sans compte, close sans tirage : le serveur n\'envoie plus les noms (mot de passe effacé) ; la raison le dit, aucune liste de cases vides', () => {
+    const w = mountCard(grid({ mode: 'anonymous', status: 'closed', drawn_at: null, lots: [lot(1, { name: null }), lot(2, { name: null })] }))
+    expect(byId(w, 'grid-board').exists()).toBe(false)
+    expect(byId(w, 'grid-closed-nodraw-note').text()).toBe(fr.Animation.Grid.ClosedNoDrawNoLots)
+    expect(byId(w, 'grid-closed-nodraw-list').exists()).toBe(false)
   })
 
   it('un refus du serveur est un message en toast, dans la langue', async () => {

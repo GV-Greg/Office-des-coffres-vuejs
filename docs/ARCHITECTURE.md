@@ -132,6 +132,8 @@ Couverture complète. **Une seule instance i18n** (`src/i18n/index.js`), utilis�
 
 Namespaces : `Cookies`, `Common`, `Profil`, `Validation`, `Welcome`, `Home`, `NotFound`, `Auth`, `Login`, `Register`, `NavBar`, `NavMenu`, `Security`, `SecurityCustoms`, `SecurityCustomsTable`, `PasswordReset`, `Economy`, `EconomyBalance`, `EconomyMenu`, `EconomyInventoryRegistry`, `EconomyMines`, `Animation`, `Announcement`, `Company`, `Legal`, `Maintenance` + clés plates `username`/`password`/`email`/`confirmation`.
 
+🔴 **Vocabulaire des textes lus par un joueur** (Greg, 12/12/2026) : « avec un compte » / « sans compte » (EN : « with an account » / « without an account »), **jamais « mode privé » ni « mode public »** ni leurs variantes (« activité privée », « grille privée », « activités publiques »), dans `fr.json`, `en.json`, `legal.*.json` et tout texte en dur. **Phrase** : « avec un compte » / « sans compte » ; **badge ou libellé court** : « Avec compte » / « Sans compte » (EN : « With account » / « Without account »), jamais « Membres », « Privé », « Public » au sens « sans compte ». Garde-fou : `tests/enforcement/account-vocabulary.unit.test.js` (une exception s'y écrit avec sa raison). Les noms techniques (`private`, `anonymous`, clés `…Private`), les commentaires et cette documentation peuvent garder « mode privé ». « Page publique » garde son nom.
+
 ⚠️ **Pièges** : `@` littéral dans JSON casse la compilation ; `tm()` sans `rt()` = AST à l'écran.
 
 ## Modules transverses (`src/modules/`) et autres

@@ -44,6 +44,19 @@
   }
   watch(() => character.value?.id, load, { immediate: true })
 
+  // Relecture silencieuse (sans rouvrir le coffre) : créer ou supprimer une grille change `can_reopen` des autres, que seul le serveur sait
+  // (lot 2, écart n° 3). En cas d'échec, la liste déjà affichée est gardée ; si le personnage a changé entre-temps, la réponse est ignorée.
+  async function refresh() {
+    const id = character.value?.id
+    if (!id) return
+    try {
+      const fresh = await api.list(id)
+      if (character.value?.id === id) grids.value = fresh
+    } catch {
+      // la liste affichée reste celle qu'on connaît
+    }
+  }
+
   // ── Création ──────────────────────────────────────────────────────────────────────────────────
   const fieldErrors = ref({})
   const creating = ref(false)
@@ -57,6 +70,7 @@
         grids.value = [created, ...grids.value]
         formKey.value++
         push.success(t('Animation.Grid.Created'))
+        refresh()
       })
       .catch((e) => {
         fieldErrors.value = apiFieldErrors(e, locale.value)
@@ -70,7 +84,10 @@
   const showCreate = computed(() => !hasOpen.value)
 
   const replace = updated => { grids.value = grids.value.map(g => (g.id === updated.id ? updated : g)) }
-  const removed = gone => { grids.value = grids.value.filter(g => g.id !== gone.id) }
+  const removed = gone => {
+    grids.value = grids.value.filter(g => g.id !== gone.id)
+    refresh()
+  }
 </script>
 
 <template>
