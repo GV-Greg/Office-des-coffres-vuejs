@@ -1,8 +1,9 @@
+import { appendFileSync } from 'node:fs'
 import { brotliCompressSync } from 'node:zlib'
-import { evaluateJsBudgets, evaluateCssBudget } from './checkBundleBudget.mjs'
+import { evaluateJsBudgets, evaluateCssBudget, budgetMargins, formatMarginsMarkdown, formatKo } from './checkBundleBudget.mjs'
 
-// Performance #8 : échoue le build si un chunk JS suivi dépasse son
-// budget, avertit (sans bloquer) sur le poids brut du CSS. Lit directement le contenu en mémoire
+// Performance #8 : échoue le build si un chunk JS suivi dépasse son budget brotli, ou si le bundle principal dépasse son
+// budget brut ; avertit (sans bloquer) sur le poids brut des autres fichiers et du CSS. Lit directement le contenu en mémoire
 // depuis `bundle` (writeBundle) plutôt que de relire dist/ sur disque — pas de course possible
 // avec l'écriture des fichiers.
 export function bundleBudgetPlugin() {
@@ -35,6 +36,16 @@ export function bundleBudgetPlugin() {
         rawSize: cssRawSize,
         brotliSize: cssBrotliSize,
       })
+
+      // Marge restante : toujours affichée, et écrite dans le résumé de la CI quand GitHub en fournit un (avant un refus
+      // éventuel, pour que le résumé dise de combien on dépasse).
+      const margins = budgetMargins(jsFiles)
+      for (const m of margins) {
+        console.log(`Budget bundle — ${m.label} : marge ${formatKo(m.rawMargin)} brut, ${formatKo(m.brotliMargin)} brotli`)
+      }
+      if (process.env.GITHUB_STEP_SUMMARY && margins.length > 0) {
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${formatMarginsMarkdown(margins)}\n`)
+      }
 
       for (const warning of [...jsWarnings, ...cssWarnings]) {
         console.warn(`⚠️  Budget bundle (avertissement) : ${warning}`)

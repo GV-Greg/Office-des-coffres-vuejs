@@ -6,6 +6,7 @@
   import { useRoute, useRouter, RouterLink } from 'vue-router'
   import { useI18n } from 'vue-i18n'
   import InputEmail from '@/components/forms/InputEmail.vue'
+  import SelectorMenu from '@/components/SelectorMenu.vue'
   import logoHorizontal from '@/assets/logo/logo-horizontal.svg'
   import { useAuthStore } from '@/stores/authStore'
   import useNavigationLoading from '@/use/useNavigationLoading'
@@ -60,7 +61,12 @@
 </script>
 
 <template>
-  <div class="page-container">
+  <div class="page-container relative">
+    <!-- Thème et langue, comme sur les autres pages d'authentification (13/12/2026). -->
+    <div class="absolute top-4 right-4">
+      <SelectorMenu />
+    </div>
+
     <!-- Même structure que la connexion (27/09/2026) : logo horizontal, carte claire dans les deux
          thèmes. Le texte « Vérification en cours… » était blanc sur la page claire (1,23:1). -->
     <div class="w-full max-w-md mx-auto px-4 pt-20 tablet:pt-8 pb-8 flex flex-col items-center gap-6">

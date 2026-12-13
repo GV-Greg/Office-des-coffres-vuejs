@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import RewardsGridBoard from '../../src/components/anim/RewardsGridBoard.vue'
 import RewardsGridVisual from '../../src/components/anim/RewardsGridVisual.vue'
 import RewardsGridLegend from '../../src/components/anim/RewardsGridLegend.vue'
@@ -11,9 +9,8 @@ import RewardsGridLegend from '../../src/components/anim/RewardsGridLegend.vue'
 // Le plateau : une mosaïque de cases carrées numérotées. Libre = sceau ardoise et numéro ; attribuée = coffre ouvert doré (le joueur dans l'infobulle). Seul l'organisateur d'une grille TIRÉE (`confirmed`)
 // peut cliquer une case libre. Un plateau large défile dans son cadre au lieu de déborder de la page, et ses cases se réduisent pour que toutes les lignes tiennent à l'écran.
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(fs.readFileSync(path.join(localesDir, 'fr.json'), 'utf8'))
-const en = JSON.parse(fs.readFileSync(path.join(localesDir, 'en.json'), 'utf8'))
+const fr = readLocale('fr')
+const en = readLocale('en')
 
 const lots = (n, claimed = {}) => Array.from({ length: n }, (_, i) => ({
   id: i + 1, place: i + 1, name: `Lot ${i + 1}`, player: claimed[i + 1] ?? null, is_taken: false,

@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import SlugField from '../../src/components/anim/SlugField.vue'
 import { http } from '../../src/api.js'
 
@@ -13,8 +11,6 @@ import { http } from '../../src/api.js'
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn() } }))
 vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => ({ getToken: 'jeton' }) }))
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const readLocale = lang => JSON.parse(fs.readFileSync(path.join(localesDir, `${lang}.json`), 'utf8'))
 const messages = { fr: readLocale('fr'), en: readLocale('en') }
 
 const answer = (over = {}) => ({ data: { success: true, proposal: 'les-trois-coffres', slug: 'les-trois-coffres', valid: true, taken: false, min: 3, max: 20, ...over } })

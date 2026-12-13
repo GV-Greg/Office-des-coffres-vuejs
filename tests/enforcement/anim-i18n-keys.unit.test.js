@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 
 // Toute clé de texte écrite LITTÉRALEMENT dans le module Animation existe, en français ET en anglais. La parité fr/en est déjà gardée ailleurs
 // (une clé d'un côté et pas de l'autre) ; ce garde-fou voit l'autre défaut, qu'aucun test de rendu ne voit : une clé que PERSONNE n'a écrite
@@ -10,8 +11,8 @@ import { fileURLToPath } from 'node:url'
 // `Animation.Section.Clé` (use/useAnimKind.js) : l'une des deux doit exister.
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const read = lang => JSON.parse(fs.readFileSync(path.join(root, 'src/locales', `${lang}.json`), 'utf8'))
-const LOCALES = { fr: read('fr'), en: read('en') }
+// La langue ASSEMBLÉE : les textes d'Animation vivent dans `animation.<langue>.json` depuis le 13/12/2026 (voir helpers/readLocale.js).
+const LOCALES = { fr: readLocale('fr'), en: readLocale('en') }
 const at = (obj, dotted) => dotted.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj)
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))

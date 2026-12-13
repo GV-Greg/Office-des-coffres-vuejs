@@ -1,15 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import PasswordField from '../../src/components/anim/PasswordField.vue'
 
 // Mot de passe d'un organisateur sans compte (D10, D28) : saisie, ressaisie, « afficher », barre de force INDICATIVE.
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const readLocale = lang => JSON.parse(fs.readFileSync(path.join(localesDir, `${lang}.json`), 'utf8'))
 const messages = { fr: readLocale('fr'), en: readLocale('en') }
 
 const mountField = (props = {}, locale = 'fr') => mount(PasswordField, {

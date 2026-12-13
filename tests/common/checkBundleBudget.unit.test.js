@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Logique pure (aucun accès disque/zlib ici) — voir README, section Tests.
 import { describe, it, expect } from 'vitest'
-import { evaluateJsBudgets, evaluateCssBudget, BUNDLE_BUDGETS, CSS_BUDGET } from '../../scripts/checkBundleBudget.mjs'
+import { evaluateJsBudgets, evaluateCssBudget, budgetMargins, formatMarginsMarkdown, BUNDLE_BUDGETS, CSS_BUDGET } from '../../scripts/checkBundleBudget.mjs'
 
 describe('evaluateJsBudgets', () => {
   it('ne remonte rien pour des fichiers sous les deux budgets', () => {
@@ -14,13 +14,32 @@ describe('evaluateJsBudgets', () => {
     expect(warnings).toEqual([])
   })
 
-  it('avertit (sans échouer) si le poids brut dépasse le budget mais le brotli reste sous budget', () => {
+  it('bundle principal : REFUSE un poids brut au-dessus de 300 Ko, même si le brotli reste sous budget', () => {
+    // L'état d'avant le 13/12/2026 : 330,7 Ko brut, 88,6 Ko brotli, qui ne faisait qu'avertir.
     const { failures, warnings } = evaluateJsBudgets([
-      { fileName: 'assets/index-abc123.js', rawSize: 350 * 1024, brotliSize: 90 * 1024 },
+      { fileName: 'assets/index-abc123.js', rawSize: Math.round(330.7 * 1024), brotliSize: Math.round(88.6 * 1024) },
+    ])
+    expect(failures).toHaveLength(1)
+    expect(failures[0]).toContain('bundle principal')
+    expect(failures[0]).toContain('330.7 Ko brut')
+    expect(warnings).toEqual([])
+  })
+
+  it('bundle principal : le seuil brut est 300 Ko, bloquant, et la borne elle-même passe', () => {
+    const main = BUNDLE_BUDGETS.find((b) => b.id === 'main')
+    expect(main.rawMaxBytes).toBe(300 * 1024)
+    expect(main.rawBlocks).toBe(true)
+    expect(evaluateJsBudgets([{ fileName: 'assets/index-a.js', rawSize: 300 * 1024, brotliSize: 1 }]).failures).toEqual([])
+    expect(evaluateJsBudgets([{ fileName: 'assets/index-a.js', rawSize: 300 * 1024 + 1, brotliSize: 1 }]).failures).toHaveLength(1)
+  })
+
+  it('les autres fichiers suivis : un poids brut au-dessus du budget avertit sans échouer', () => {
+    const { failures, warnings } = evaluateJsBudgets([
+      { fileName: 'assets/vue-vendor-abc123.js', rawSize: 160 * 1024, brotliSize: 45 * 1024 },
     ])
     expect(failures).toEqual([])
     expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toContain('bundle principal')
+    expect(warnings[0]).toContain('vue-vendor')
   })
 
   it('remonte un échec si le poids brotli dépasse le budget, même si le brut passe', () => {
@@ -49,6 +68,34 @@ describe('evaluateJsBudgets', () => {
 
   it('les budgets couvrent bien main, vue-vendor et i18n-vendor', () => {
     expect(BUNDLE_BUDGETS.map((b) => b.id)).toEqual(['main', 'vue-vendor', 'i18n-vendor'])
+  })
+})
+
+describe('budgetMargins (marge affichée au build et dans le résumé de la CI)', () => {
+  const files = [
+    { fileName: 'assets/index-abc123.js', rawSize: 250 * 1024, brotliSize: 60 * 1024 },
+    { fileName: 'assets/vue-vendor-abc123.js', rawSize: 110 * 1024, brotliSize: 40 * 1024 },
+    { fileName: 'assets/EconomyMines-abc123.js', rawSize: 999 * 1024, brotliSize: 999 * 1024 },
+  ]
+
+  it('donne la marge brute et brotli de chaque fichier suivi présent, et rien pour les autres', () => {
+    const margins = budgetMargins(files)
+    expect(margins.map((m) => m.id)).toEqual(['main', 'vue-vendor'])
+    expect(margins[0]).toMatchObject({ rawMargin: 50 * 1024, brotliMargin: 40 * 1024, rawBlocks: true })
+    expect(margins[1]).toMatchObject({ rawMargin: 40 * 1024, brotliMargin: 10 * 1024, rawBlocks: false })
+  })
+
+  it('une marge négative reste lisible (le résumé dit de combien on dépasse)', () => {
+    const [main] = budgetMargins([{ fileName: 'assets/index-a.js', rawSize: 310 * 1024, brotliSize: 60 * 1024 }])
+    expect(main.rawMargin).toBe(-10 * 1024)
+    expect(formatMarginsMarkdown([main])).toContain('**-10.0 Ko** (bloque)')
+  })
+
+  it('le tableau du résumé nomme le fichier, sa marge, et ce que fait un dépassement du brut', () => {
+    const markdown = formatMarginsMarkdown(budgetMargins(files))
+    expect(markdown).toContain('### Budget du bundle')
+    expect(markdown).toContain('| bundle principal | 250.0 Ko / 300.0 Ko | **50.0 Ko** (bloque) | 60.0 Ko / 100.0 Ko | **40.0 Ko** (bloque) |')
+    expect(markdown).toContain('| vue-vendor | 110.0 Ko / 150.0 Ko | **40.0 Ko** (avertit)')
   })
 })
 
