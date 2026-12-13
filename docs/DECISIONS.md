@@ -4,6 +4,47 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Icônes en deux listes et textes d'Animation à la demande (13/12/2026)
+
+**Contexte** — Le bundle d'entrée pesait 330,7 Ko brut pour un seuil d'alerte de 300 Ko. Deux blocs y pesaient sans servir
+au premier affichage : les 79 icônes, toutes enregistrées par `main.js` (55 Ko), et les textes du module Animation (32 Ko).
+
+**Décision** (liste validée par Greg) — Les icônes sont en deux listes (`src/icons/shell.js`, `src/icons/app.js`) : le
+bundle d'entrée ne garde que celles qu'un de ses fichiers emploie, les autres arrivent avec la première page chargée à la
+demande, que le routeur n'affiche qu'une fois les icônes là. Les textes d'Animation suivent le chemin des textes légaux
+(un fichier par langue, chargé par la route). Les deux pages de lien d'e-mail sont chargées à la demande.
+
+**Le suffixe `?shell`** — Le paquet d'icônes range une famille entière dans un seul fichier, et un fichier ne part que
+dans un seul morceau du site : importées normalement, les dix icônes d'entrée ramenaient toute leur famille dans le bundle
+d'entrée. `shell.js` importe donc chaque famille avec `?shell`, ce qui en fait pour Vite un module à part. Écarté :
+recopier les dessins des dix icônes dans le dépôt (code d'un paquet dupliqué, à tenir à jour à la main).
+
+**Conséquences** — 243,2 Ko brut, 64,3 Ko brotli. Le découpage repose sur un comportement de Vite (un suffixe inconnu
+garde un module distinct). Ce qui le garde : un test (`icons-registered.unit.test.js`) exige le suffixe dans `shell.js`.
+Ce qui ne le garde pas : si Vite cessait d'en tenir compte, les icônes reviendraient dans le bundle d'entrée sans rien
+casser à l'écran, **et le budget ne le verrait pas** (≈ 48 Ko de plus, soit ≈ 291 Ko, sous le seuil de 300 Ko) ; à
+revérifier à la mesure lors d'une montée de version de Vite. Un échec de chargement du fichier d'icônes fait échouer la navigation vers toute
+page à la demande jusqu'au rechargement, comme un échec de chargement de la page elle-même (`chunkReload.js`). Les deux
+pages « mot de passe oublié », où l'on passe sans écran de chargement, n'attendent pas ce fichier : elles n'emploient que
+des icônes d'entrée. Toute nouvelle icône va dans `app.js` ; tout nouveau texte d'Animation dans `animation.<langue>.json`.
+
+## Bundle d'entrée : 300 Ko brut bloquant, et un fichier de textes par nouveau module (13/12/2026)
+
+**Contexte** — Le poids brut du bundle d'entrée ne faisait qu'avertir au-dessus de 300 Ko ; seul le brotli (100 Ko)
+bloquait. Les textes se compressent si bien que le brotli ne les voit pas venir : le brut est monté à 330,7 Ko, PR après
+PR, sans que rien ne s'arrête. La cause principale est le français embarqué, où chaque module ajoutait ses textes.
+
+**Décision** (Greg) — Le dépassement de 300 Ko brut **bloque** le build ; le seuil ne monte pas. La marge restante
+s'affiche à chaque build et dans le résumé de la CI. Et **tout nouveau module naît avec son propre fichier de textes**
+(`<module>.fr.json` / `<module>.en.json`, chargé avec ses pages) : rien de neuf n'entre dans `fr.json` / `en.json` hors
+textes du démarrage. Un test fige la liste des blocs de premier niveau des deux fichiers
+(`tests/enforcement/locale-startup-blocks.unit.test.js`) : une règle seulement écrite ne retient pas un ajout.
+
+**Conséquences** — Une PR qui fait passer le seuil ne peut plus être fusionnée ni déployée (le build est dans la CI des
+tests et dans le déploiement) : il faut sortir un bloc avant. Les modules existants gardent leurs textes dans le fichier
+principal jusqu'à leur découpage, prévu quand la marge se réduit. Écarté : relever le seuil ; laisser le brut en simple
+avertissement avec la marge affichée (c'est ce régime qui a laissé passer la dérive).
+
 ## Barre du haut en menu sur petit écran, titres et exceptions à la charte (12/12/2026)
 
 **Contexte** — Au téléphone, les trois colonnes de la barre du haut se chevauchaient, « Gérer mes préférences » était

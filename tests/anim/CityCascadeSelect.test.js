@@ -1,9 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import CityCascadeSelect from '../../src/components/forms/CityCascadeSelect.vue'
 
 // La résidence du personnage préremplit la cascade, quel que soit le niveau où elle s'arrête : la ville, elle, reste à choisir.
@@ -16,9 +14,8 @@ vi.mock('../../src/api.js', () => ({
 }))
 vi.mock('notivue', () => ({ push: { error: vi.fn() } }))
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(fs.readFileSync(path.join(dir, 'fr.json'), 'utf8'))
-const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'))
+const fr = readLocale('fr')
+const en = readLocale('en')
 
 async function mountCascade(props) {
   const w = mount(CityCascadeSelect, { props, global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages: { fr, en } })] } })

@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 /*
   Les VRAIS textes d'une langue, tels que l'application les assemble : le fichier principal (`fr.json`, `en.json`) PLUS les
-  textes des pages légales (`legal.fr.json`, `legal.en.json`), chargés à la demande dans l'application (voir
-  src/i18n/index.js) mais toujours réunis ici — un test lit une langue, pas un fichier.
+  textes des pages légales (`legal.fr.json`, `legal.en.json`) et ceux du module Animation (`animation.fr.json`,
+  `animation.en.json`), chargés à la demande dans l'application (voir src/i18n/index.js) mais toujours réunis ici — un test lit une
+  langue, pas un fichier.
 
   Lecture par fs : un import de src/locales/*.json est précompilé par le plugin vue-i18n et rend des messages inutilisables en test.
 */
@@ -24,4 +25,5 @@ function deepMerge(base, extra) {
 
 export const readMainLocale = lang => readJson(`${lang}.json`)
 export const readLegalLocale = lang => readJson(`legal.${lang}.json`)
-export const readLocale = lang => deepMerge(readMainLocale(lang), readLegalLocale(lang))
+export const readAnimationLocale = lang => readJson(`animation.${lang}.json`)
+export const readLocale = lang => deepMerge(deepMerge(readMainLocale(lang), readLegalLocale(lang)), readAnimationLocale(lang))

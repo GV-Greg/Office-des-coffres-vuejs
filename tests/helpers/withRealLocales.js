@@ -7,7 +7,7 @@ import { readLocale } from './readLocale.js'
   changent pas) ; tout le reste vient des locales réelles. Une clé qui n'existe NI dans le test NI dans les locales réelles reste signalée : c'est
   alors une vraie clé manquante.
 
-  Les textes des pages légales (fichiers à part, chargés à la demande dans l'application) y sont réunis : voir readLocale.js.
+  Les textes des pages légales et du module Animation (fichiers à part, chargés à la demande dans l'application) y sont réunis : voir readLocale.js.
 */
 const read = readLocale
 

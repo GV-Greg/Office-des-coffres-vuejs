@@ -1,9 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import { push } from 'notivue'
 import RewardsGridCard from '../../src/components/anim/RewardsGridCard.vue'
 
@@ -12,9 +10,8 @@ import RewardsGridCard from '../../src/components/anim/RewardsGridCard.vue'
 
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(fs.readFileSync(path.join(localesDir, 'fr.json'), 'utf8'))
-const en = JSON.parse(fs.readFileSync(path.join(localesDir, 'en.json'), 'utf8'))
+const fr = readLocale('fr')
+const en = readLocale('en')
 
 const lot = (id, over = {}) => ({ id, place: null, name: `Lot ${id}`, player: null, is_taken: false, ...over })
 const grid = (over = {}) => ({

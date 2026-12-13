@@ -2,9 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { reactive } from 'vue'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import { push } from 'notivue'
 import MyDecodeActivities from '../../src/views/modules/animation/MyDecodeActivities.vue'
 import { http } from '../../src/api.js'
@@ -22,8 +20,6 @@ vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), post: vi.fn(), delete
 const auth = reactive({ isLoggedIn: true, activeCharacter: { id: 7, pseudo: 'Artifice' }, getToken: 'jeton' })
 vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => auth }))
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const readLocale = lang => JSON.parse(fs.readFileSync(path.join(localesDir, `${lang}.json`), 'utf8'))
 const fr = readLocale('fr')
 const en = readLocale('en')
 

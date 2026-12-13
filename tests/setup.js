@@ -1,5 +1,5 @@
 import { config } from '@vue/test-utils'
-import { afterAll, afterEach } from 'vitest'
+import { afterAll, afterEach, vi } from 'vitest'
 import { timing } from '../src/modules/chestTiming'
 import { createWarningGuard } from './helpers/warningGuard'
 
@@ -21,6 +21,11 @@ timing.instant = true
 //
 // On stubbe plutôt que d'enregistrer le vrai composant : aucun test ne vérifie
 // quelle icône est affichée, seulement le texte et le comportement.
+// Pour la même raison, les icônes de l'application ne sont pas chargées en test : le vrai routeur les attend avant d'afficher une
+// page chargée à la demande (src/icons/loadAppIcons.js), et lire les familles d'icônes du paquet à chaque fichier de test coûterait
+// des secondes pour rien. Le chargement lui-même a son test (tests/common/appIconsLoading.test.js), qui lève ce bouchon.
+vi.mock('../src/icons/loadAppIcons.js', () => ({ loadAppIcons: () => Promise.resolve() }))
+
 config.global.stubs = {
   ...(config.global.stubs || {}),
   'v-icon': true,

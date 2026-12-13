@@ -13,6 +13,7 @@ import fr from '../locales/fr.json'
 
   Le français est embarqué dans le bundle d'entrée, l'anglais est chargé à la demande. Les TEXTES DES PAGES LÉGALES
   (le bloc `Legal`, un tiers des locales) sont chargés à la demande dans les deux langues : voir plus bas, « Pages légales ».
+  Ceux du module ANIMATION aussi (13/12/2026) : voir plus bas, « Animation ».
   Charger aussi le français à la demande gagnait ~40 Ko de plus, mais au prix d'un mode de
   défaillance que le site n'avait pas : si la requête de la locale échoue (réseau coupé,
   chunk absent après un déploiement, cache empoisonné), l'interface affiche ses clés brutes
@@ -37,6 +38,12 @@ const legalLoaders = new Map([
   ['en', () => import('../locales/legal.en.json')],
 ])
 
+// Textes du module Animation (le bloc `Animation` entier), un fichier par langue, sur le même modèle : voir plus bas, « Animation ».
+const animationLoaders = new Map([
+  ['fr', () => import('../locales/animation.fr.json')],
+  ['en', () => import('../locales/animation.en.json')],
+])
+
 const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
@@ -51,9 +58,12 @@ const i18n = createI18n({
 
 const loaded = new Set([DEFAULT_LOCALE])
 const legalLoaded = new Set()
+const animationLoaded = new Set()
 // Langue VISÉE par la bascule en cours (renseignée dès l'appel de `setLocale`, avant la fin du chargement) : au démarrage, la
 // première navigation part avant que l'anglais ne soit prêt ; sans elle, un visiteur anglais téléchargerait d'abord les textes légaux français.
 let targetLocale = DEFAULT_LOCALE
+// La bascule en cours (ou la dernière). Ne rejette jamais, comme `setLocale`.
+let pending = Promise.resolve()
 
 /*
   ⚠️ EXCEPTION ASSUMÉE à la règle du projet « tout texte d'interface vit dans fr.json ET
@@ -116,13 +126,44 @@ export async function loadLocaleMessages(locale) {
   s'affichent partout, la page légale pas. Tout nouveau texte légal va dans `legal.<langue>.json` ; tout texte lu ailleurs que
   dans les quatre pages reste dans le fichier principal (gardé par `tests/enforcement/i18n-parity.unit.test.js`).
 */
-export async function loadLegalMessages(locale = targetLocale) {
-  if (legalLoaded.has(locale)) return
-  const load = legalLoaders.get(locale)
-  if (!load) throw new Error(`Textes légaux : langue inconnue « ${locale} »`)
+export function loadLegalMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes légaux', legalLoaders, legalLoaded, language), locale)
+}
+
+/*
+  Animation — textes chargés à la demande (13/12/2026).
+
+  Le bloc `Animation` pesait un quart du français embarqué (≈ 32 Ko du bundle d'entrée, alors au-dessus de son seuil d'alerte de
+  300 Ko brut), et seules les pages d'Animation le lisent. Il suit le chemin des pages légales : la route le charge AVANT
+  d'afficher la page (`animationPage` dans `router/index.js`), un échec est celui d'une page chargée à la demande, et changer de
+  langue sur une page d'Animation charge d'abord les textes de la nouvelle langue.
+
+  ⚠️ Un texte `Animation.*` ne se lit que dans les pages et composants d'Animation (gardé par
+  `tests/enforcement/i18n-parity.unit.test.js`) : lu ailleurs, il s'afficherait en clé brute tant qu'aucune page d'Animation n'a
+  été ouverte. Tout nouveau texte d'Animation va dans `animation.<langue>.json`.
+*/
+export function loadAnimationMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes d\'Animation', animationLoaders, animationLoaded, language), locale)
+}
+
+// Sans langue précisée, c'est une PAGE qui demande ses textes (la route) : elle ne s'affiche qu'une fois la bascule en cours
+// terminée, sinon elle montrerait ses clés brutes entre deux langues. Le bloc part tout de suite, en parallèle de la langue ;
+// le second appel ne télécharge rien, sauf si la bascule a échoué (retour à la langue précédente) ou qu'une autre a commencé.
+// Avec une langue précisée (la bascule elle-même), pas d'attente : elle s'attendrait sans fin.
+async function loadForPage(load, locale) {
+  if (locale) return load(locale)
+  await load(targetLocale)
+  await pending
+  await load(targetLocale)
+}
+
+async function loadBlock(label, blockLoaders, blockLoaded, locale) {
+  if (blockLoaded.has(locale)) return
+  const load = blockLoaders.get(locale)
+  if (!load) throw new Error(`${label} : langue inconnue « ${locale} »`)
   const messages = await load()
   i18n.global.mergeLocaleMessage(locale, messages.default ?? messages)
-  legalLoaded.add(locale)
+  blockLoaded.add(locale)
 }
 
 /*
@@ -138,7 +179,6 @@ export function setLocale(locale) {
 
 // Pour qui parle avant que la langue demandée ne soit là (la première navigation, hors composant) : un message déjà émis ne se
 // retraduit pas. Résolue aussitôt quand aucune bascule n'est en cours ; ne rejette jamais, comme `setLocale`.
-let pending = Promise.resolve()
 export const localeReady = () => pending
 
 async function applyLocale(locale) {
@@ -149,6 +189,8 @@ async function applyLocale(locale) {
     // Une page légale a déjà été ouverte : elle est peut-être affichée en ce moment, ses textes doivent suivre la langue.
     // Un échec ici laisse la langue courante, comme celui de la langue elle-même.
     if (legalLoaded.size > 0) await loadLegalMessages(target)
+    // Même règle pour une page d'Animation déjà ouverte.
+    if (animationLoaded.size > 0) await loadAnimationMessages(target)
   } catch (error) {
     console.warn(`[i18n] Impossible de charger la langue « ${target} », l'interface reste en « ${i18n.global.locale.value} ».`, error)
     targetLocale = i18n.global.locale.value

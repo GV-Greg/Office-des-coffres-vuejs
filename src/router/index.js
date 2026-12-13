@@ -3,17 +3,21 @@ import { useAuthStore } from "@/stores/authStore"
 import WelcomeView from '@/views/WelcomeView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import RegisterView from '@/views/auth/RegisterView.vue'
-import VerifyEmailView from '@/views/auth/VerifyEmailView.vue'
-import VerifyEmailChangeView from '@/views/auth/VerifyEmailChangeView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
-import i18n, { loadLegalMessages, localeReady } from '@/i18n/index'
+import i18n, { loadLegalMessages, loadAnimationMessages, localeReady } from '@/i18n/index'
+import { loadAppIcons } from '@/icons/loadAppIcons'
 
 // Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
 // passer telle quelle l'erreur d'un chunk manquant : `chunkReload.js` la reconnaît et la traite comme celle de n'importe
 // quelle page chargée à la demande, au lieu d'afficher la page avec ses clés brutes.
 const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).then(([module]) => module)
+
+// Page d'Animation : même principe, avec les textes du module (`animation.<langue>.json`). Posé sur le cadre du module
+// (`MainAnimation`, parent de toutes les pages `/app/anim/*`) et sur les deux pages publiques : aucune page d'Animation ne
+// s'affiche sans ses textes.
+const animationPage = (view) => () => Promise.all([view(), loadAnimationMessages()]).then(([module]) => module)
 
 // Le refus attend la langue : sur une adresse tapée directement, l'anglais n'est pas encore chargé.
 const sayAccessDenied = async () => {
@@ -104,15 +108,16 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      // Les deux pages qu'on n'atteint que par un lien reçu par e-mail : chargées à la demande, hors du bundle initial.
       path: '/verify-email',
       name: 'verify-email',
-      component: VerifyEmailView,
+      component: () => import('@/views/auth/VerifyEmailView.vue'),
       meta: { public: true },
     },
     {
       path: '/verify-email-change',
       name: 'verify-email-change',
-      component: VerifyEmailChangeView,
+      component: () => import('@/views/auth/VerifyEmailChangeView.vue'),
       meta: { public: true },
     },
     {
@@ -272,7 +277,7 @@ const router = createRouter({
       // Pas de nom ici : le nom `animation` est celui de l'ACCUEIL (enfant au chemin vide), pour que `{ name: 'animation' }` rende la page.
       components: {
         Nav,
-        default: () => import('@/views/modules/animation/MainAnimation.vue'),
+        default: animationPage(() => import('@/views/modules/animation/MainAnimation.vue')),
       },
       children: [
         {
@@ -376,7 +381,7 @@ const router = createRouter({
       // de l'application. Aucun mot réservé (D14) : le slug est le dernier segment. Pas de NavBar, comme les pages légales.
       path: '/public/activite/decode/:slug',
       name: 'animation-public',
-      component: () => import('@/views/modules/animation/DecodePublicView.vue'),
+      component: animationPage(() => import('@/views/modules/animation/DecodePublicView.vue')),
       // Page à partager : ni NavBar ni footer commun (le menu de la page porte logo, thème et langue).
       meta: { public: true, noFooter: true },
     },
@@ -384,7 +389,7 @@ const router = createRouter({
       // Page publique de la Grille des lots (visible depuis le statut `drawed`).
       path: '/public/activite/grille/:slug',
       name: 'animation-rewards-public',
-      component: () => import('@/views/modules/animation/RewardsGridPublicView.vue'),
+      component: animationPage(() => import('@/views/modules/animation/RewardsGridPublicView.vue')),
       meta: { public: true, noFooter: true },
     },
     {
@@ -451,7 +456,23 @@ const MODULE_ACCENT_BY_ROUTE = {
 // chargées à la demande : au premier passage, le chargement dépasse le délai d'affichage de l'overlay et il apparaissait.
 const AUTH_PAGE_ROUTE_NAMES = new Set(['login', 'register', 'forgot-password', 'reset-password'])
 
+// Les trois pages embarquées dans le bundle d'entrée : elles n'emploient que les icônes de `icons/shell.js`. Toute autre page
+// est chargée à la demande et peut employer une icône de l'application (`icons/app.js`).
+export const SHELL_ROUTE_NAMES = new Set(['welcome', 'login', 'register'])
+
+// Les pages qui n'attendent PAS les icônes de l'application : les trois pages embarquées, plus les deux pages « mot de passe
+// oublié ». Celles-ci sont chargées à la demande mais n'emploient que des icônes de `icons/shell.js`, et on y passe depuis la
+// connexion SANS écran de chargement (voir AUTH_PAGE_ROUTE_NAMES) : leur faire attendre un fichier dont elles n'ont pas besoin
+// allongerait un passage que rien ne couvre. Gardé par tests/enforcement/icons-registered.unit.test.js.
+export const NO_APP_ICON_ROUTE_NAMES = new Set([...SHELL_ROUTE_NAMES, 'forgot-password', 'reset-password'])
+
 const { startNavigationLoading, stopNavigationLoading } = useNavigationLoading()
+
+// Icônes de l'application : le téléchargement part ICI, en même temps que celui de la page (aucune attente ajoutée en série) ;
+// `beforeResolve`, plus bas, attend qu'il soit fini avant que la page ne s'affiche. L'échec est traité là-bas, pas ici.
+router.beforeEach((to) => {
+  if (!NO_APP_ICON_ROUTE_NAMES.has(to.name)) loadAppIcons().catch(() => {})
+})
 
 router.beforeEach((to, from, next) => {
   if (AUTH_PAGE_ROUTE_NAMES.has(to.name) && AUTH_PAGE_ROUTE_NAMES.has(from.name)) {
@@ -465,6 +486,12 @@ router.beforeEach((to, from, next) => {
   const context = entering ? 'entry' : (CHEST_MODULE_ROUTE_NAMES.has(to.name) ? 'chest' : 'office')
   startNavigationLoading(context, { accent: MODULE_ACCENT_BY_ROUTE[to.name] ?? 'office' })
   next()
+})
+
+// Une page chargée à la demande ne s'affiche qu'avec ses icônes. Si leur fichier ne se charge pas, la navigation échoue avec
+// l'erreur d'origine : `router.onError` la confie à `chunkReload.js`, comme pour une page qui ne se charge pas.
+router.beforeResolve(async (to) => {
+  if (!NO_APP_ICON_ROUTE_NAMES.has(to.name)) await loadAppIcons()
 })
 
 router.afterEach((to, from, failure) => {

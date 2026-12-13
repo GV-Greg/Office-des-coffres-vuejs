@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readLocale, readMainLocale, readLegalLocale } from '../helpers/readLocale.js'
+import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale } from '../helpers/readLocale.js'
+import { entryFiles } from '../helpers/entryGraph.js'
 
 /*
   Garde-fou — parité des clés FR / EN.
@@ -19,6 +20,9 @@ import { readLocale, readMainLocale, readLegalLocale } from '../helpers/readLoca
   Les textes des pages légales vivent dans `legal.fr.json` / `legal.en.json`, chargés à la demande (src/i18n/index.js) : la parité
   porte sur la langue ASSEMBLÉE (fichier principal + fichier légal), comme l'application la voit. Un second groupe de tests garde le
   découpage lui-même (06/12/2026) : le bundle d'entrée n'embarque que trois libellés légaux.
+
+  Même chose pour les textes du module Animation (`animation.fr.json` / `animation.en.json`, 13/12/2026) : ils entrent dans la langue
+  assemblée, et un troisième groupe garde leur découpage.
 */
 
 const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
@@ -51,6 +55,7 @@ describe('Parité des locales FR / EN', () => {
     for (const [nom, fichier] of [
       ['fr.json', readMainLocale('fr')], ['en.json', readMainLocale('en')],
       ['legal.fr.json', readLegalLocale('fr')], ['legal.en.json', readLegalLocale('en')],
+      ['animation.fr.json', readAnimationLocale('fr')], ['animation.en.json', readAnimationLocale('en')],
     ]) {
       const parcourir = (obj, prefix = '') => {
         for (const [key, value] of Object.entries(obj)) {
@@ -90,6 +95,54 @@ describe('Textes légaux chargés à la demande — le découpage tient', () => 
       const source = readFileSync(resolve(localesDir, '..', file), 'utf-8')
       const cles = [...source.matchAll(/['"`](Legal\.[A-Za-z0-9_.]+)['"`]/g)].map((m) => m[1])
       for (const cle of cles) expect(EMBARQUES, `${file} lit ${cle}, qui n'est pas embarquée`).toContain(cle)
+    }
+  })
+})
+
+describe('Textes d\'Animation chargés à la demande — le découpage tient', () => {
+  const src = resolve(localesDir, '..')
+  const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return fichiers(join(dossier, e.name))
+    return /\.(vue|js)$/.test(e.name) ? [join(dossier, e.name)] : []
+  })
+  const relatif = (fichier) => fichier.slice(src.length + 1)
+
+  // Le module Animation : ses pages, ses composants et ce qui ne sert qu'à eux. Ces fichiers ne s'exécutent que derrière une route
+  // d'Animation, qui charge les textes avant d'afficher la page (`animationPage`, src/router/index.js).
+  const ZONE = [/^views\/modules\/animation\//, /^components\/anim\//, /^use\/(useAnimKind|animApi|useDecodeActivities|useRewardsGrid)\.js$/, /^modules\/animKinds\.js$/]
+  const dansLaZone = (nom) => ZONE.some((motif) => motif.test(nom))
+  const LIT_ANIMATION = /['"`]Animation\.[A-Za-z0-9_.]*['"`$]|ns: ?['"]Animation/
+  const IMPORTE_LA_ZONE = /['"][^'"]*(?:views\/modules\/animation\/|components\/anim\/|\/useAnimKind|\/animApi|\/useDecodeActivities|\/useRewardsGrid|\/animKinds)[^'"]*['"]/
+
+  it.each(['fr', 'en'])('%s : le fichier principal n\'a plus de bloc Animation, le fichier d\'Animation ne contient que lui', (lang) => {
+    expect(Object.keys(readMainLocale(lang))).not.toContain('Animation')
+    expect(Object.keys(readAnimationLocale(lang))).toEqual(['Animation'])
+    expect(flatten(readAnimationLocale(lang)).length).toBeGreaterThan(100)
+  })
+
+  it('aucun texte Animation.* n\'est lu hors du module Animation', () => {
+    // Lu ailleurs, il s'afficherait en clé brute tant qu'aucune page d'Animation n'a été ouverte.
+    const lecteurs = fichiers(src).map(relatif).filter((nom) => LIT_ANIMATION.test(readFileSync(join(src, nom), 'utf-8')))
+    expect(lecteurs.some(dansLaZone), 'le motif ne trouve plus aucun lecteur : test à revoir').toBe(true)
+    expect(lecteurs.filter((nom) => !dansLaZone(nom))).toEqual([])
+  })
+
+  it('aucun fichier hors du module Animation n\'importe un fichier du module, sauf le routeur', () => {
+    // Un composant d'Animation monté sur une autre page lirait ses textes avant qu'ils ne soient chargés.
+    const importeurs = fichiers(src).map(relatif)
+      .filter((nom) => !dansLaZone(nom) && nom !== 'router/index.js')
+      .filter((nom) => IMPORTE_LA_ZONE.test(readFileSync(join(src, nom), 'utf-8')))
+    expect(importeurs).toEqual([])
+  })
+
+  it('aucun fichier du bundle d\'entrée ne fait partie du module Animation', () => {
+    expect(entryFiles().map(relatif).filter(dansLaZone)).toEqual([])
+  })
+
+  it('le routeur enveloppe le cadre du module et les deux pages publiques', () => {
+    const routeur = readFileSync(join(src, 'router/index.js'), 'utf-8')
+    for (const vue of ['MainAnimation', 'DecodePublicView', 'RewardsGridPublicView']) {
+      expect(routeur).toContain(`animationPage(() => import('@/views/modules/animation/${vue}.vue'))`)
     }
   })
 })

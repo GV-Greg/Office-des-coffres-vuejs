@@ -8,6 +8,24 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-13] — Premier chargement allégé : icônes et textes d'Animation à la demande
+
+### Changed
+- **Le fichier principal du site repasse sous son seuil d'alerte** : 330,7 Ko → 243,2 Ko brut (seuil 300 Ko), 88,6 Ko → 64,3 Ko brotli (seuil 100 Ko). Aucune fonction ni aucun texte ne change ; le rendu ne change que sur les deux pages de lien d'e-mail (voir plus bas).
+- **Icônes en deux listes** (`src/icons/`) : le bundle d'entrée ne garde que les dix icônes du portail, de la connexion, de l'inscription et des éléments toujours montés ; les 69 autres arrivent avec la première page chargée à la demande, que le routeur n'affiche qu'une fois les icônes là.
+- **Textes du module Animation chargés avec ses pages** (`animation.fr.json`, `animation.en.json`), sur le modèle des textes légaux ; le fichier anglais s'allège d'autant.
+- **Les deux pages atteintes par un lien d'e-mail** (`/verify-email`, `/verify-email-change`) sont chargées à la demande.
+- **Ces deux pages reçoivent les boutons de thème et de langue**, comme les autres pages d'authentification (demande de Greg à l'examen ; c'est le seul changement de rendu du lot).
+- **Le seuil de 300 Ko brut du fichier principal devient bloquant** (décision de Greg) : le build échoue au-dessus, comme pour les 100 Ko brotli, et le seuil ne se relève pas. La marge restante s'affiche à chaque build et dans le résumé de la CI.
+- **Règle écrite** (`docs/ARCHITECTURE.md`, `docs/DECISIONS.md`) : tout nouveau module naît avec son propre fichier de textes, chargé avec ses pages ; rien de neuf n'entre dans `fr.json` / `en.json` hors textes du démarrage.
+- **Changement de langue et textes chargés à part** (Animation, pages légales) : une page ouverte pendant la bascule attend la nouvelle langue avant de s'afficher, et s'affiche en français si l'anglais ne se charge pas ; jamais de clés brutes.
+
+### Tests
+- Page d'Animation ou légale ouverte pendant un changement de langue, et échec de la langue à ce moment ; boutons de thème et de langue présents sur les deux pages de lien d'e-mail.
+- Garde-fou de la règle des textes : la liste des blocs de premier niveau de `fr.json` et `en.json` est figée ; un bloc ajouté échoue, avec la marche à suivre dans le message.
+- Budget : refus d'un fichier principal au-dessus de 300 Ko brut (l'état d'avant, 330,7 Ko, est refusé), borne comprise, marge affichée.
+- Garde-fous : une icône employée par le bundle d'entrée doit être dans la liste d'entrée ; un texte d'Animation ne se lit que dans le module Animation ; les pages embarquées sont exactement le portail, la connexion et l'inscription. Chargement des icônes et des textes d'Animation, échec compris.
+
 ## [2026-12-12] — Menu sur petit écran, et titres de page harmonisés
 
 ### Changed

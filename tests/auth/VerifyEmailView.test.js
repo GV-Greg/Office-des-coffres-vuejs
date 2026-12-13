@@ -4,6 +4,7 @@ import { createTestingPinia } from '@pinia/testing'
 import { createI18n } from 'vue-i18n'
 import { createTestRouter } from '../helpers/testRouter'
 import VerifyEmailView from '../../src/views/auth/VerifyEmailView.vue'
+import SelectorMenu from '../../src/components/SelectorMenu.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 
 vi.mock('notivue', () => ({ push: { error: vi.fn() } }))
@@ -102,6 +103,11 @@ describe('VerifyEmailView', () => {
     expect(authStore.setToken).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('Lien invalide.')
     expect(wrapper.find('input[name="email"]').exists()).toBe(true)
+  })
+
+  it("propose le thème et la langue, comme les autres pages d'authentification", async () => {
+    const { wrapper } = await mountView({ error: 'invalid' })
+    expect(wrapper.findComponent(SelectorMenu).exists()).toBe(true)
   })
 
   it("un lien incomplet n'appelle pas l'API", async () => {

@@ -1,9 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { readLocale } from '../helpers/readLocale.js'
 import DecodePublicView from '../../src/views/modules/animation/DecodePublicView.vue'
 
 // L'enveloppe de la page publique : menu propre (logo centré, « Organiser ma propre activité » vers l'accueil, thème et langue) et une ligne
@@ -15,9 +13,8 @@ vi.mock('vue-router', () => ({
   RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' },
 }))
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(fs.readFileSync(path.join(dir, 'fr.json'), 'utf8'))
-const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'))
+const fr = readLocale('fr')
+const en = readLocale('en')
 
 const mountPage = (locale = 'fr') => mount(DecodePublicView, {
   global: {

@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { useAuthStore } from '../../src/stores/authStore'
 import VerifyEmailChangeView from '../../src/views/auth/VerifyEmailChangeView.vue'
+import SelectorMenu from '../../src/components/SelectorMenu.vue'
 import ChangeEmailModal from '../../src/components/ChangeEmailModal.vue'
 import ChangePasswordModal from '../../src/components/ChangePasswordModal.vue'
 import { withRealLocales } from '../helpers/withRealLocales.js'
@@ -120,6 +121,11 @@ describe('VerifyEmailChangeView', () => {
     const { wrapper } = await mountVerifyEmailChange({})
     await flushPromises()
     expect(wrapper.find('[role="alert"]').text()).toContain('invalide')
+  })
+
+  it('propose le thème et la langue, comme les autres pages d\'authentification', async () => {
+    const { wrapper } = await mountVerifyEmailChange({})
+    expect(wrapper.findComponent(SelectorMenu).exists()).toBe(true)
   })
 
   it('affiche l\'erreur si confirmEmailChange rejette', async () => {
