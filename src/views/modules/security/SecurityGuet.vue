@@ -73,7 +73,8 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   const visions = ref('')
   const armiesGroups = ref('')
   const prefilledYesterday = ref(false)
-  // Un collage retrouvé d'une visite précédente n'est JAMAIS inscrit au Registre tant qu'on ne l'a pas modifié.
+  // Des armées et groupes retrouvés d'un autre jour sont signalés à l'écran et s'inscrivent tels quels (Greg, 23/11/2026) ; tant qu'on ne les a pas modifiés, ils ne
+  // sont pas réenregistrés dans le navigateur sous le jour d'aujourd'hui. Les visions d'un autre jour, elles, ne reviennent pas (voir `onMounted`).
   const restored = reactive({ visions: false, armiesGroups: false })
 
   onMounted(() => {

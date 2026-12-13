@@ -8,6 +8,11 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-13] — Documentation du module Sécurité
+
+### Changed
+- **Relevé de guet** (`docs/ARCHITECTURE.md`) : la documentation dit que les collages reconnus sont joints en entier à l'export, repliés, que les visions d'un autre jour ne reviennent pas, et décrit le retrait des visions ou des armées et groupes d'un bilan. Un commentaire de `SecurityGuet.vue` est aligné. Aucun changement à l'écran.
+
 ## [2026-12-12] — Menu sur petit écran, et titres de page harmonisés
 
 ### Changed
