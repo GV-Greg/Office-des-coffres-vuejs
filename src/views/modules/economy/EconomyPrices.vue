@@ -97,12 +97,15 @@
 
 <template>
   <div class="w-full max-w-5xl mx-auto text-slate-800 dark:text-slate-800">
-    <p v-if="!character" class="text-slate-700 dark:text-slate-700">{{ t('EconomyMines.RegistryPage.NoCharacter') }}</p>
+    <!-- Sans personnage ou refusé : le titre sans la province, qu'on ne connaît pas ici. -->
+    <h1 v-if="!character || denied" class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitleShort') }}</h1>
+    <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700">{{ t('EconomyMines.RegistryPage.NoCharacter') }}</p>
     <AccessDenied v-else-if="denied" :message="denied" testid="prices-error" />
     <ChestLoader v-else :loading="loading" :error="error" accent="gold" error-testid="prices-error" @retry="load">
+    <template #title><h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitleShort') }}</h1></template>
     <template v-if="province">
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitle', { province: province.name }) }}</h1>
+        <h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Prices.PageTitle', { province: province.name }) }}</h1>
       </div>
       <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-300 pb-2">
         <!-- Retour à gauche, en bouton avec icône (Greg, 15/10/2026), l'ajout à droite ; le titre est au-dessus. -->

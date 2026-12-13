@@ -4,6 +4,37 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Barre du haut en menu sur petit écran, titres et exceptions à la charte (12/12/2026)
+
+**Contexte** — Au téléphone, les trois colonnes de la barre du haut se chevauchaient, « Gérer mes préférences » était
+illisible et la page débordait en largeur. Une revue du site relevait aussi des écarts à la charte graphique.
+
+**Décision** (Greg) — Sous le point de rupture `desktop` (1280 px), un **menu** : logo, « Accueil » en icône seule,
+sélecteur de personnage, bouton menu ; le reste dans un panneau. Deux structures choisies par `matchMedia`, et non
+masquées en CSS : le sélecteur de personnage ne doit exister qu'une fois (identifiants de la liste). Le titre principal
+des pages de module est un `h1` de taille unique dans la teinte foncée du module (blanc sur les bandeaux sombres) ; les
+titres de section gardent la couleur de leur sujet.
+
+**Exceptions assumées à la charte** — « Ajouter un personnage » reste orange, « Modifier la résidence » et
+« S'enregistrer » restent bleus. « Découvrir » et « Confier au scribe » gardent leur icône détaillée de l'univers du jeu.
+Le titre de bienvenue de l'accueil garde sa taille et sa graisse ; son bleu devient l'ardoise du fond sombre. Les
+intertitres de l'accueil restent en petites capitales.
+
+**Couleurs** (Greg, 13/12/2026) — L'Accueil prend l'orange, signature du site (menu rond et barre) ; le bleu devient la
+couleur de « Compagnie ». Comme un seul orange doit ressortir dans la barre, le bouton du personnage passe au violet de
+« Mon bureau ». Au menu rond, l'Économie emploie les teintes jaunes et non ambre, pour se détacher de l'orange voisin ; les titres, les
+sous-titres de la Salle des comptes, le filet des cartes, la porte d'ouverture et les boutons or prennent le jaune de son
+menu. Écartées : une teinte propre à « Compagnie » (prune, olive, cyan, brun), toutes trop proches d'une couleur déjà prise.
+
+**Écarts de contraste acceptés** (Greg, 13/12/2026, chiffres annoncés avant l'accord ; WCAG 1.4.3 non tenu) — titres de
+l'Économie en `yellow-600` : 2,81 (clair) et 2,37 (sombre) pour 3 ; sous-titres de la Salle des comptes, mêmes valeurs
+pour 4,5 ; texte blanc des boutons or : 2,94 en haut de la face pour 4,5 ; intertitre « Chroniques » de l'accueil en
+`orange-700` sur la carte sombre : 4,18 pour 4,5. Écartés : `yellow-700` pour les titres (conforme, jugé trop brun) et un
+texte brun foncé sur les boutons (conforme).
+
+**Conséquences** — Sous 1280 px, thème, langue et préférences demandent un geste de plus. Une nouvelle action de la barre
+est à ajouter dans les deux structures de `NavBar.vue`. Les autres boutons bleus (connexion, compte) restent bleus.
+
 ## Pas de cartes des sources dans le site livré (03/12/2026)
 
 **Contexte** — La construction de production générait 99 cartes (`.map`), environ 17 Mo sur 19 Mo construits, envoyées et

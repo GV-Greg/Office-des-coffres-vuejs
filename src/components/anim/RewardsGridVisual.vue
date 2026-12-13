@@ -1,7 +1,7 @@
 <script setup>
   /*
-    Visuel décoratif de la Grille des lots : une mini-grille 2×2, quelques cases réclamées (coffre ouvert),
-    les autres scellées (cadenas). Purement décoratif (aria-hidden), réutilisable sur la carte de l'accueil
+    Visuel décoratif de la Grille des lots : une mini-grille 2×2, quelques cases prises (pleines, comme sur la
+    miniature des grilles), les autres scellées (cadenas). Purement décoratif (aria-hidden), réutilisable sur la carte de l'accueil
     du module Animation et sur la page de l'activité.
     Sizes : `small` (accueil), `title` (en-tête sombre), `medium`, `large`.
   */
@@ -9,7 +9,7 @@
     size: { type: String, default: 'small', validator: v => ['small', 'title', 'medium', 'large'].includes(v) },
   })
 
-  // 2×2 : positions 1–4. Diagonale : coffre en haut-gauche + bas-droite, cadenas en haut-droite + bas-gauche.
+  // 2×2 : positions 1–4. Diagonale : case prise en haut-gauche + bas-droite, cadenas en haut-droite + bas-gauche.
   const CLAIMED = new Set([1, 4])
   const cells = Array.from({ length: 4 }, (_, i) => ({ pos: i + 1, claimed: CLAIMED.has(i + 1) }))
 
@@ -30,11 +30,10 @@
     <div
       v-for="cell in cells"
       :key="cell.pos"
-      class="grid place-items-center border font-mono font-bold leading-none shadow-inner bg-slate-800 border-teal-600 text-teal-300"
-      :class="SIZES[size].cell"
+      class="grid place-items-center border shadow-inner text-teal-300"
+      :class="[SIZES[size].cell, cell.claimed ? 'border-slate-800 bg-teal-300' :'border-teal-600 bg-slate-800']"
     >
       <v-icon v-if="!cell.claimed" name="gi-padlock" :scale="SIZES[size].icon" />
-      <span v-else aria-hidden="true" class="font-bold leading-none select-none" :style="{ fontSize: `${SIZES[size].icon * 1.6}rem` }">✕</span>
     </div>
   </div>
 </template>

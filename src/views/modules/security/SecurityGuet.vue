@@ -251,7 +251,7 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
 <template>
   <div class="w-full space-y-4" data-testid="guet-page">
     <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-      <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl text-rose-600" data-testid="guet-title">{{ t('Security.PageTitle') }}</h1>
+      <h1 class="page-title title-secu" data-testid="guet-title">{{ t('Security.PageTitle') }}</h1>
       <p v-if="customsMode" class="mt-1 flex items-center gap-2 rounded-full border border-rose-300 bg-rose-50 px-4 py-1 text-sm font-semibold text-rose-800 dark:text-rose-800" data-testid="guet-customs-mode">
         <v-icon name="fa-user-shield" class="!block" aria-hidden="true" />{{ t('Security.CustomsMode') }}
       </p>

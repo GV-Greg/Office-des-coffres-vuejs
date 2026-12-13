@@ -51,7 +51,7 @@ import { fileURLToPath } from 'node:url'
 
 const BASELINE = fileURLToPath(new URL('./textContrast.baseline.json', import.meta.url))
 
-export const PUBLIC_PAGES = ['/', '/login', '/register', '/legal/cookies', '/legal/privacy', '/legal/mentions', '/page-inexistante']
+export const PUBLIC_PAGES = ['/', '/app/', '/login', '/register', '/legal/cookies', '/legal/privacy', '/legal/mentions', '/page-inexistante']
 export const THEMES = ['light', 'dark']
 
 // Exécutée DANS la page : aucune dépendance, tout ce qu'elle utilise est défini ici.

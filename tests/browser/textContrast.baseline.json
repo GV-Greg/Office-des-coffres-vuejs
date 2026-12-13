@@ -1,13 +1,17 @@
 {
   "note": "Référence figée — voir l'en-tête de textContrast.mjs. Mise à jour dans le MÊME COMMIT que la correction qui la motive ; c'est le diff de ce fichier qui se relit. Jamais de régénération en bloc pour faire passer.",
-  "belowThreshold": [],
+  "belowThreshold": [
+    "dark /app/ h3#home-news-title.flex.items-center.gap-2.text-orange-700 « Chroniques de l'Office » — 4.18:1 < 4.5:1 (rgb(194,65,12) sur rgb(229,231,235))"
+  ],
   "unmeasurable": [
+    "dark /app/ span.font-bold.text-transparent.bg-clip-text.bg-gradient-to-br « Office des coffres » — texte en dégradé (background-clip: text)",
     "dark /legal/cookies h1 « Politique cookies et stockage local » — texte en dégradé (background-clip: text)",
     "dark /legal/cookies h4.text-lg « Stockage local (localStorage) — Jetons d'authentification » — texte en dégradé (background-clip: text)",
     "dark /legal/cookies h4.text-lg « Stockage local (localStorage) — Préférences » — texte en dégradé (background-clip: text)",
     "dark /legal/mentions h1 « Mentions légales » — texte en dégradé (background-clip: text)",
     "dark /legal/privacy h1 « Politique de confidentialité » — texte en dégradé (background-clip: text)",
     "dark /page-inexistante h1 « Page introuvable » — texte en dégradé (background-clip: text)",
+    "light /app/ span.font-bold.text-transparent.bg-clip-text.bg-gradient-to-br « Office des coffres » — texte en dégradé (background-clip: text)",
     "light /legal/cookies h1 « Politique cookies et stockage local » — texte en dégradé (background-clip: text)",
     "light /legal/cookies h4.text-lg « Stockage local (localStorage) — Jetons d'authentification » — texte en dégradé (background-clip: text)",
     "light /legal/cookies h4.text-lg « Stockage local (localStorage) — Préférences » — texte en dégradé (background-clip: text)",

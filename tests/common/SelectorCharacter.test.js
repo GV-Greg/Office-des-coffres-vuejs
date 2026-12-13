@@ -50,7 +50,9 @@ describe('SelectorCharacter', () => {
     await wrapper.find('[data-testid="character-selector"]').trigger('click')
     const [active, other] = wrapper.findAll('[role="option"]')
 
-    expect(active.classes()).toContain('border-orange-700')
+    expect(active.classes()).toContain('border-violet-700')
+    // violet de « Mon bureau » : l'orange est celui de l'Accueil (Greg, 13/12/2026)
+    expect(wrapper.find('[data-testid="character-selector"]').classes()).toContain('odc--violet')
     expect(other.classes()).toContain('border-transparent')
   })
 

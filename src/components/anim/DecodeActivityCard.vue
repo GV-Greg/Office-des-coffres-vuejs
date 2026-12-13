@@ -26,6 +26,7 @@
   const props = defineProps({
     activity: { type: Object, required: true },
     gestures: { type: Object, required: true },
+    titleTag: { type: String, default: 'h1' },
   })
   const emit = defineEmits(['update', 'removed'])
 
@@ -111,7 +112,7 @@
 <template>
   <article class="mt-4 text-slate-800 dark:text-slate-800" :data-testid="`activity-${activity.id}`">
     <!-- Le titre sur toute la largeur de la page. -->
-    <DecodeHero :title="t('Animation.Mine.RoomTitle', { name: activity.name })" :status="activity.status" :divider="false" :status-testid="`status-${activity.id}`">
+    <DecodeHero :title="t('Animation.Mine.RoomTitle', { name: activity.name })" :title-tag="titleTag" :status="activity.status" :divider="false" :status-testid="`status-${activity.id}`">
       <RouterLink :to="{ name: 'animation-public', params: { slug: activity.slug } }" target="_blank" rel="noopener" class="odc-btn odc-btn--soft odc-btn--sm odc--teal" :data-testid="`public-${activity.id}`">
         <v-icon name="fa-eye" aria-hidden="true" />{{ t('Animation.Mine.ViewPublic') }}
       </RouterLink>

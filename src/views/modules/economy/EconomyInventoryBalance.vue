@@ -222,7 +222,7 @@ function clearAll() {
 <template>
   <div>
     <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-      <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyBalance.PageTitle') }}</h1>
+      <h1 class="page-title title-eco">{{ t('EconomyBalance.PageTitle') }}</h1>
     </div>
     <p class="text-center text-sm italic text-slate-600 dark:text-slate-600 mb-3">{{ t('EconomyBalance.Intro') }}</p>
 

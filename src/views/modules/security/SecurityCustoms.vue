@@ -100,11 +100,13 @@
 <template>
   <div class="w-full" data-testid="customs-page">
     <ChestLoader :loading="!ready" accent="rose" error-testid="customs-chest-error">
+      <template #title><h1 class="page-title title-secu">{{ t('SecurityCustoms.Title') }}</h1></template>
+      <h1 v-if="!access" class="page-title title-secu">{{ t('SecurityCustoms.Title') }}</h1>
       <AccessDenied v-if="!access" :message="t('SecurityCustoms.NoAccess')" testid="customs-denied" />
 
       <div v-else class="space-y-4">
         <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl text-rose-600" data-testid="customs-title">{{ t('SecurityCustoms.Title') }}</h1>
+          <h1 class="page-title title-secu" data-testid="customs-title">{{ t('SecurityCustoms.Title') }}</h1>
           <!-- Aucun trio connu : c'est l'état courant d'une province, dit en infobulle plutôt qu'en encart. -->
           <InfoTip v-if="!access.has_security_trio" :label="t('SecurityCustoms.NoTrioLabel')" :text="t('SecurityCustoms.NoTrio')" testid="no-trio" />
         </div>

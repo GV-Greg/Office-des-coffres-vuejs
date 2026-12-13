@@ -92,6 +92,7 @@ describe('Registre de douane — accès', () => {
     const w = await mountPage({ access: null })
 
     expect(find(w, 'customs-denied').text()).toContain('Les portes du registre restent closes')
+    expect(w.find('h1').text()).toBe('Registre de douane')
     expect(reportCalls()).toHaveLength(0)
     expect(find(w, 'customs-form').exists()).toBe(false)
   })

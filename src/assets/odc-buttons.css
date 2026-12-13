@@ -55,7 +55,9 @@
 .odc--green  { --c1: #86efac; --c2: #16a34a; --c3: #14532d; --b1: #15803d; --b2: #14532d; }
 .odc--red    { --c1: #fca5a5; --c2: #dc2626; --c3: #7f1d1d; --b1: #dc2626; --b2: #7f1d1d; }
 .odc--blue   { --c1: #93c5fd; --c2: #2563eb; --c3: #1e3a8a; --b1: #2563eb; --b2: #1e3a8a; }
-.odc--gold   { --c1: #fde68a; --c2: #d97706; --c3: #78350f; --b1: #a16207; --b2: #713f12; }
+/* Or : face au jaune du menu de l'Économie. Exception acceptée par Greg (13/12/2026) : le texte blanc n'y est qu'à
+   2,94:1 en haut de la face (4,92 en bas), sous les 4,5 exigés. Ne pas éclaircir davantage. */
+.odc--gold   { --c1: #fde68a; --c2: #d97706; --c3: #78350f; --b1: #ca8a04; --b2: #a16207; }
 .odc--teal   { --c1: #99f6e4; --c2: #0d9488; --c3: #134e4a; --b1: #0f766e; --b2: #134e4a; }
 .odc--rose   { --c1: #fda4af; --c2: #e11d48; --c3: #881337; --b1: #e11d48; --b2: #881337; }
 .odc--slate  { --c1: #cbd5e1; --c2: #475569; --c3: #1e293b; --b1: #64748b; --b2: #1e293b; }

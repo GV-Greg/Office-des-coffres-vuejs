@@ -109,11 +109,13 @@
 <template>
   <div class="w-full" data-testid="table-page">
     <ChestLoader :loading="!ready || (loading && !overview)" accent="rose" error-testid="table-chest-error">
+      <template #title><h1 class="page-title title-secu">{{ t('SecurityCustomsTable.Title') }}</h1></template>
+      <h1 v-if="!allowed" class="page-title title-secu">{{ t('SecurityCustomsTable.Title') }}</h1>
       <AccessDenied v-if="!allowed" :message="t('SecurityCustomsTable.NoAccess')" testid="table-denied" />
 
       <div v-else class="space-y-4" :aria-busy="loading">
         <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl text-rose-600" data-testid="table-title">{{ t('SecurityCustomsTable.Title') }}</h1>
+          <h1 class="page-title title-secu" data-testid="table-title">{{ t('SecurityCustomsTable.Title') }}</h1>
         </div>
 
         <p v-if="error" role="alert" class="font-bold text-red-800 dark:text-red-800" data-testid="table-error">{{ error }}</p>

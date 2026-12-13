@@ -8,6 +8,23 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-12] — Menu sur petit écran, et titres de page harmonisés
+
+### Changed
+- **Sous 1280 px de large, la barre du haut passe en menu** (décision de Greg, 12/12/2026) : logo, « Accueil » (icône seule), sélecteur de personnage et bouton menu ; thème, langue, « Gérer mes préférences », administration, déconnexion ou connexion s'ouvrent dans un panneau. Au-delà, la barre est inchangée. Les éléments de la barre ne se chevauchent plus au téléphone.
+- **Le titre principal des pages de module devient un `h1`**, d'une seule taille et dans la teinte foncée de son module y compris sur les écrans de refus, « sans personnage », « introuvable », de chargement et de panne ; sur les bandeaux sombres de la Grille et de Décode, il reste blanc. Le titre de bienvenue de l'accueil devient le `h1` sans changer d'allure.
+- **Couleurs de boutons** : « Changer le mot de passe » en vert ; dans la Grille des lots, « Ajouter », « Ajouter une liste » et « Ajouter tous » en vert avec un « plus », « Clore la grille » en rouge avec un cadenas.
+- **Accueil** : « Chroniques » en orange et « Registre » en ardoise, agrandis, dates en gras, moins d'espace autour et listes plus hautes.
+- **L'Accueil passe à l'orange**, au menu rond et dans la barre du haut ; le bleu reste à « Compagnie ». L'Économie tire plus vers le jaune pour s'en détacher : menu rond, titres, sous-titres, filet des cartes, porte d'ouverture et boutons or (contraste sous le seuil, accepté : voir `docs/DECISIONS.md`). Le bouton du personnage passe au violet de « Mon bureau ». Les visuels des deux activités partagent la même sarcelle : « ? » de Décode, cadenas et cases prises (pleines, à la place des croix) de la Grille des lots. Le bleu du titre de bienvenue devient un bleu ardoise.
+- **Écrans de refus, « sans personnage » et activité introuvable** : message centré sous le titre (avec le cadenas pour un refus), comme la grille introuvable.
+
+### Fixed
+- L'icône des boutons « Paramétrer dans Mon bureau » (Registre des mines, Livre des naissances) s'affiche.
+
+### Tests
+- Le contrôle du navigateur vérifie à 375 px que la page ne déborde pas en largeur, et mesure le contraste de `/app/`.
+- Témoin : un consentement enregistré sans date ne vaut pas un accord.
+
 ## [2026-12-12] — Grille des lots : ses grilles sur l'accueil, une page pour gérer, une page pour créer
 
 ### Changed

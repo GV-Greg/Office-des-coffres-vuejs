@@ -191,11 +191,13 @@ const ecusView = computed(() => {
   <div class="w-full text-slate-800 dark:text-slate-800" data-testid="inventory-registry">
     <!-- Le coffre s'ouvre pendant que le serveur dit les niveaux ouverts ; sans poste de lecture : le cadenas fermé et le message, pas une panne. -->
     <ChestLoader :loading="!ready" accent="gold" error-testid="registry-chest-error">
+    <template #title><h1 class="page-title title-eco">{{ t('Economy.RegistryStocksLink') }}</h1></template>
+    <h1 v-if="!levels.length" class="page-title title-eco">{{ t('Economy.RegistryStocksLink') }}</h1>
     <AccessDenied v-if="!levels.length" :message="t('EconomyInventoryRegistry.NoAccess')" testid="registry-no-access" />
 
     <template v-else>
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyInventoryRegistry.PageTitle', { name: placeName }) }}</h1>
+        <h1 class="page-title title-eco">{{ t('EconomyInventoryRegistry.PageTitle', { name: placeName }) }}</h1>
       </div>
       <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-slate-300 pb-2">
         <!-- Niveau : deux boutons si le personnage a un poste pour chacun (ville ET province), sinon le lieu seul. -->

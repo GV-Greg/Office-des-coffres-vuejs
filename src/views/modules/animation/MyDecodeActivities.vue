@@ -78,11 +78,17 @@
   <div class="w-full text-slate-800 dark:text-slate-800" :class="activities.length ? '' : 'max-w-4xl'">
     <!-- Toute la page attend ses données : changer de personnage rouvre la porte de la salle, formulaire et titre compris. -->
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="mine-error" @retry="load">
+      <template #title>
+        <div class="flex items-center justify-center gap-3">
+          <DecodeCodeVisual size="title" />
+          <h1 class="!m-0 page-title title-anim">{{ t('Animation.Mine.Title') }}</h1>
+        </div>
+      </template>
       <!-- Sans salle, l'en-tête de l'entrée des salles (cases, titre, filet) ; dès qu'une salle existe, c'est SON encadré (« Ma salle … ») qui fait le titre. -->
       <template v-if="!activities.length">
         <div class="flex items-center justify-center gap-3">
           <DecodeCodeVisual size="title" />
-          <h2 class="!m-0 text-2xl font-bold text-slate-800 dark:text-slate-800">{{ t('Animation.Mine.Title') }}</h2>
+          <h1 class="!m-0 page-title title-anim">{{ t('Animation.Mine.Title') }}</h1>
         </div>
         <div class="mx-auto my-3 flex w-full max-w-md items-center gap-3" aria-hidden="true">
           <span class="h-px flex-1 bg-slate-400"></span>
@@ -91,7 +97,7 @@
         </div>
       </template>
 
-      <p v-if="!character" class="text-slate-700 dark:text-slate-700" data-testid="mine-no-character">{{ t('Animation.Mine.NoCharacter') }}</p>
+      <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700" data-testid="mine-no-character">{{ t('Animation.Mine.NoCharacter') }}</p>
       <template v-else>
         <section v-if="showCreate" class="rounded-xl border border-slate-300 p-5 bg-white" data-testid="mine-create">
           <h3 class="!mt-0 text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-red-700 to-orange-600">{{ t('Animation.Mine.CreateTitle') }}</h3>
@@ -100,7 +106,8 @@
         </section>
 
         <p v-if="!activities.length" class="mt-4 text-center text-sm italic text-slate-700 dark:text-slate-700" data-testid="mine-empty">{{ t('Animation.Mine.Empty') }}</p>
-        <DecodeActivityCard v-for="a in activities" :key="a.id" :activity="a" :gestures="gestures" @update="replace" @removed="removed" />
+        <!-- Un seul h1 par page : la première salle le porte, les suivantes (closes) un h2 de même allure. -->
+        <DecodeActivityCard v-for="(a, index) in activities" :key="a.id" :activity="a" :title-tag="index === 0 ? 'h1' : 'h2'" :gestures="gestures" @update="replace" @removed="removed" />
       </template>
     </ChestLoader>
   </div>

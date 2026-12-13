@@ -6,7 +6,6 @@
   import { translateKingdomName } from '@/modules/kingdomTranslations'
   import useDecodeActivities from '@/use/useDecodeActivities'
   import ChestLoader from '@/components/loading/ChestLoader.vue'
-  import AccessDenied from '@/components/loading/AccessDenied.vue'
   import DecodeStartPanel from '@/components/anim/DecodeStartPanel.vue'
   import DecodeHero from '@/components/anim/DecodeHero.vue'
   import DecodeAttemptsTable from '@/components/anim/DecodeAttemptsTable.vue'
@@ -79,8 +78,14 @@
       </div>
     </template>
 
-    <AccessDenied v-if="notFound" :message="notFound" testid="decode-not-found" />
+    <DecodeHero v-if="notFound" :title="t('Animation.Types.decode.Name')" :divider="false" title-testid="decode-notfound-title" cells-testid="decode-visual" class="mb-5" />
+    <!-- Même mise en page que la grille introuvable (RewardsGridPublicView). -->
+    <div v-if="notFound" class="text-center py-10" role="alert" data-testid="decode-not-found">
+      <v-icon name="gi-padlock" scale="2" class="text-slate-500" aria-hidden="true" />
+      <p class="mt-2 text-slate-700 dark:text-slate-700">{{ notFound }}</p>
+    </div>
     <ChestLoader v-else-if="name" :loading="loading" :error="error" accent="teal" error-testid="decode-error" @retry="load">
+      <template #title><DecodeHero :title="t('Animation.Types.decode.Name')" :divider="false" title-testid="decode-waiting-title" cells-testid="decode-visual" class="mb-5" /></template>
       <article v-if="activity" data-testid="decode-activity">
         <!-- Pleine largeur : les trois quarts à gauche (l'encadré, puis les tentatives et les coffres ouverts côte à côte), un quart à droite (règles, classement). -->
         <div class="grid gap-5 laptop:grid-cols-4 items-start">

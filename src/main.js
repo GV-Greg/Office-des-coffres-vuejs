@@ -95,7 +95,9 @@ FaPlay,
   FaChevronUp,
   FaCoins,
   GiOpenTreasureChest,
-  FaExternalLinkAlt
+  FaExternalLinkAlt,
+  FaBars,
+  FaCog
 } from 'oh-vue-icons/icons'
 
 addIcons(
@@ -175,7 +177,9 @@ FaPlay,
   FaChevronUp,
   FaCoins,
   GiOpenTreasureChest,
-  FaExternalLinkAlt
+  FaExternalLinkAlt,
+  FaBars,
+  FaCog
 )
 
 // Configuration de Notivue

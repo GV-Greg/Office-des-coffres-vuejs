@@ -95,6 +95,7 @@ describe('page de l\'historique des prix', () => {
   it('un personnage sans accès aux prix voit un refus, pas une page vide', async () => {
     const w = await mountPage({ access: accessOf({ prices: { write: null, read: null } }) })
     expect(w.find('[data-testid="prices-error"]').exists()).toBe(true)
+    expect(w.find('h1').text()).toBe(fr.EconomyMines.RegistryPage.Prices.PageTitleShort)
   })
 
   it('alerte discrète quand des semaines du mandat n\'ont aucun prix', async () => {

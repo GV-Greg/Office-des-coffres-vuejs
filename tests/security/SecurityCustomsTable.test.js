@@ -88,6 +88,7 @@ describe('Table des douanes — qui la voit', () => {
   it('avec UNE seule ville lisible (ou aucun rôle) : le cadenas, et aucun appel à la table', async () => {
     const one = await mountPage({ access: ACCESS({ readable_cities: [CITIES[0]] }) })
     expect(find(one, 'table-denied').text()).toContain('aucun rôle qui lise les bilans de plusieurs villes')
+    expect(one.find('h1').text()).toBe('Table des douanes')
     expect(provinceCalls()).toHaveLength(0)
 
     expect(find(await mountPage({ access: null }), 'table-denied').exists()).toBe(true)

@@ -42,6 +42,13 @@ describe('Cookie Store', () => {
   })
 
   describe('État initial', () => {
+    it('un accord enregistré sans date ne vaut pas un accord', () => {
+      localStorageMock.setItem('cookie-consent', JSON.stringify({ preferences: true }))
+      store.initializeCookies()
+
+      expect(store.hasAcceptedPreferences).toBe(false)
+    })
+
     it("part d'un consentement vierge", () => {
       expect(store.consent).toEqual({ preferences: false, choiceMadeAt: null })
     })

@@ -252,12 +252,15 @@
        est mon mandat (colonne gauche) — puis la mémoire (colonne droite). Pas de cartes : des sections
        séparées par un filet. Couleurs de texte posées sur CHAQUE élément (règle globale `.dark p`). -->
   <div class="w-full text-slate-800 dark:text-slate-800">
-    <p v-if="!character" class="text-slate-700 dark:text-slate-700">{{ t('EconomyMines.RegistryPage.NoCharacter') }}</p>
+    <!-- Sans personnage ou refusé : la page garde son titre. -->
+    <h1 v-if="!character || denied" class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
+    <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700">{{ t('EconomyMines.RegistryPage.NoCharacter') }}</p>
     <AccessDenied v-else-if="denied" :message="denied" testid="registry-denied" />
     <ChestLoader v-else :loading="loading" :error="error || ''" accent="gold" error-testid="registry-error" block-class="laptop:mt-14 laptop:w-[calc((100%-2rem)*3/5)]" @retry="load">
+    <template #title><h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1></template>
     <template v-if="registry">
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        <h1 class="!mt-0 bg-none text-3xl laptop:text-4xl title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
+        <h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
       </div>
       <header v-if="!readOnly" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-slate-300 pb-2">
         <div class="flex flex-wrap items-center gap-3">

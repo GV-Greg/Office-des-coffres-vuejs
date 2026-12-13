@@ -87,7 +87,7 @@ const groups = computed(() => {
 <template>
   <div class="w-full max-w-6xl mx-auto">
     <header class="text-center mb-6">
-      <h2 class="!mt-0 !mb-1 text-4xl tablet:text-5xl font-extrabold tracking-tight text-yellow-800 dark:text-yellow-800">{{ t('Economy.Home.Title') }}</h2>
+      <h1 class="page-title title-eco !mb-1">{{ t('Economy.Home.Title') }}</h1>
       <div class="flex items-center justify-center gap-3 text-yellow-700 dark:text-yellow-700" aria-hidden="true">
         <span class="h-px w-16 bg-yellow-700/40"></span>
         <v-icon name="gi-crown-coin" scale="1.4" />
@@ -110,7 +110,7 @@ const groups = computed(() => {
         >
           <h3
             :id="`economy-group-${group.key}`"
-            class="!mt-0 !mb-3 border-b border-yellow-700/40 pb-1 text-sm font-bold uppercase tracking-wider text-yellow-800 dark:text-yellow-800"
+            class="!mt-0 !mb-3 border-b border-yellow-700/40 pb-1 text-sm font-bold uppercase tracking-wider text-yellow-600 dark:text-yellow-600"
           >{{ group.title }}</h3>
           <ModuleHomeCards :items="group.items" accent="gold" :layout="columnsOf(group) === 1 ? 'single' : 'duo'" :testid="`economy-home-cards-${group.key}`" />
         </section>

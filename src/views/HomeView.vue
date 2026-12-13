@@ -50,7 +50,9 @@
     <div class="overflow-y-auto flex flex-col flex-grow">
       <!-- Annonce du site (maintenance à venir) : défile de droite à gauche, sert par l'API, absente sans annonce. -->
       <AnnouncementBanner />
-      <i18n-t keypath="Home.WelcomeMessage" tag="h2" scope="global">
+      <!-- Le titre de bienvenue est le h1 de la page et garde son allure d'avant (Greg, 12/12/2026 : « tel quel ») ;
+           seul son bleu est devenu l'ardoise du fond sombre (Greg, 13/12/2026). -->
+      <i18n-t keypath="Home.WelcomeMessage" tag="h1" scope="global" class="!mt-2 !mb-3 bg-none bg-clip-border text-3xl laptop:text-3xl text-slate-800">
         <template #brand>
           <span class="font-bold text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-red-600">{{ t('Common.SiteName') }}</span>
         </template>
@@ -63,16 +65,16 @@
       </div>
       <div
         v-if="visibleNews.length || visibleFixes.length"
-        class="mt-12 max-w-6xl mx-auto w-full px-4 grid grid-cols-1 tablet:grid-cols-2 gap-x-16 gap-y-12"
+        class="mt-5 max-w-6xl mx-auto w-full px-4 grid grid-cols-1 tablet:grid-cols-2 gap-x-16 gap-y-12"
       >
         <section v-if="visibleNews.length" class="news">
-          <h3 id="home-news-title" class="flex items-center gap-2 text-orange-500 dark:text-orange-500 uppercase tracking-widest text-xs font-bold mb-5">
+          <h3 id="home-news-title" class="flex items-center gap-2 text-orange-700 dark:text-orange-700 uppercase tracking-widest text-sm font-bold mb-5">
             <v-icon name="gi-scroll-unfurled" scale="1.1" />
             {{ t('Home.News') }}
           </h3>
           <!-- Hauteur plafonnée : la chronique défile dans son cadre au lieu d'allonger la page (et de repousser
                le footer) à chaque entrée. Marge gauche compensée : les pastilles dépassent de la ligne. -->
-          <div class="chronicle-scroll max-h-[max(14rem,calc(100vh-31rem))] overflow-y-auto pl-4 -ml-4 pr-3 pb-8" tabindex="0" role="region" aria-labelledby="home-news-title">
+          <div class="chronicle-scroll max-h-[max(14rem,calc(100vh-28rem))] overflow-y-auto pl-4 -ml-4 pr-3 pb-8" tabindex="0" role="region" aria-labelledby="home-news-title">
           <ol class="relative border-l-2 border-slate-300 dark:border-slate-300 space-y-6">
             <li v-for="item in visibleNews" :key="item.id" class="relative pl-6">
               <span
@@ -82,7 +84,7 @@
                 <v-icon name="gi-bugle-call" />
               </span>
               <div class="flex items-baseline gap-2 flex-wrap">
-                <time class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-500">{{ formatNewsDate(item.date) }}</time>
+                <time class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-600">{{ formatNewsDate(item.date) }}</time>
                 <span
                   v-if="item.scope === 'private'"
                   class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-green-700 text-white dark:bg-green-700 dark:text-white"
@@ -106,11 +108,11 @@
           </div>
         </section>
         <section v-if="visibleRegistry.length" class="fixes">
-          <h3 id="home-fixes-title" class="flex items-center gap-2 text-slate-500 dark:text-slate-400 uppercase tracking-widest text-xs font-bold mb-5">
+          <h3 id="home-fixes-title" class="flex items-center gap-2 text-slate-600 dark:text-slate-600 uppercase tracking-widest text-sm font-bold mb-5">
             <v-icon name="gi-hammer-nails" scale="1.1" />
             {{ t('Home.RegistryTitle') }}
           </h3>
-          <div class="chronicle-scroll max-h-[max(14rem,calc(100vh-31rem))] overflow-y-auto pl-4 -ml-4 pr-3 pb-8" tabindex="0" role="region" aria-labelledby="home-fixes-title">
+          <div class="chronicle-scroll max-h-[max(14rem,calc(100vh-28rem))] overflow-y-auto pl-4 -ml-4 pr-3 pb-8" tabindex="0" role="region" aria-labelledby="home-fixes-title">
           <ol class="relative border-l-2 border-slate-300 dark:border-slate-300 space-y-6">
             <li v-for="item in visibleRegistry" :key="item.id" class="relative pl-6" :data-testid="`registry-${item.type}`">
               <span
@@ -121,7 +123,7 @@
                 <v-icon name="gi-bugle-call" />
               </span>
               <div class="flex items-baseline gap-2 flex-wrap">
-                <time class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-500">{{ formatNewsDate(item.date) }}</time>
+                <time class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-600">{{ formatNewsDate(item.date) }}</time>
                 <span
                   class="text-[0.65rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded"
                   :class="TAG[item.type].cls"
@@ -158,7 +160,7 @@
 </template>
 
 <style scoped>
-  h2 {
+  h1 {
     @apply font-normal
   }
 

@@ -69,7 +69,7 @@ describe('ModuleHomeCards', () => {
   it('la couleur du module habille le liseré et la plaque, et le bouton prend la classe du module', () => {
     const w = mountCards({ accent: 'gold' })
 
-    expect(w.find('[data-testid="card-bar-a"]').attributes('style')).toMatch(/#a16207|rgb\(161, 98, 7\)/)
+    expect(w.find('[data-testid="card-bar-a"]').attributes('style')).toMatch(/#ca8a04|rgb\(202, 138, 4\)/)
     expect(w.find('[data-testid="card-link-a"]').classes()).toContain('odc--gold')
   })
 

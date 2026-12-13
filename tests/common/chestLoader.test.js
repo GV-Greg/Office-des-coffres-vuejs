@@ -27,6 +27,26 @@ beforeEach(() => { timing.instant = false; vi.useFakeTimers() })
 afterEach(() => { timing.instant = true; vi.useRealTimers() })
 
 describe('ChestLoader', () => {
+  it("garde le titre de la page tant que le contenu n'est pas là, panne comprise, puis le laisse au contenu", async () => {
+    const w = mount(ChestLoader, {
+      props: { loading: true },
+      slots: { title: '<h1>Titre</h1>', default: '<p data-testid="content">le tableau</p>' },
+      global: { plugins: [i18n], stubs: { 'v-icon': true, Transition: false } },
+    })
+    expect(w.find('h1').exists()).toBe(true) // avant même que le coffre paraisse
+    await tick(w, 150)
+    expect(w.find('h1').exists()).toBe(true)
+
+    await w.setProps({ loading: false })
+    await tick(w, 1750)
+    await tick(w, 1000)
+    expect(content(w).exists()).toBe(true)
+    expect(w.find('h1').exists()).toBe(false)
+
+    await w.setProps({ error: 'Le coffre résiste.' })
+    expect(w.find('h1').exists()).toBe(true)
+  })
+
   it("n'affiche aucun coffre quand le chargement finit avant le délai anti-flash", async () => {
     const w = mountLoader()
     await tick(w, 100)

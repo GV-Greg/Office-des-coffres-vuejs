@@ -33,7 +33,7 @@
       class="grid place-items-center border font-mono font-extrabold leading-none tabular-nums shadow-inner"
       :class="[SIZES[size], revealed
         ? 'border-yellow-600 bg-yellow-200 text-slate-900'
-        : tone === 'light' ? 'border-teal-600 bg-teal-100 text-teal-900' : 'border-teal-600 bg-slate-800 text-yellow-200']"
+        : tone === 'light' ? 'border-teal-600 bg-teal-100 text-teal-900' : 'border-teal-600 bg-slate-800 text-teal-300']"
     >{{ cell }}</span>
   </div>
 </template>

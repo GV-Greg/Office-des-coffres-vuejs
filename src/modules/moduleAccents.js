@@ -1,7 +1,7 @@
 /*
   Couleur de chaque module pour les illustrations de chargement (coffre, porte) : teinte claire (--c1 des boutons
   odc-*), lueur (même teinte en RGB) et face (--b1, le plancher de contraste). Mêmes couleurs que le menu circulaire
-  (charte §3.3) : Économie or, Sécurité rose, Animation sarcelle, Ma province violet, Accueil bleu. `office` = neutre.
+  (charte §3.3) : Économie or, Sécurité rose, Animation sarcelle, Ma province violet, Accueil orange. `office` = neutre.
 */
 export const MODULE_ACCENTS = {
   office: { tint: '#fde68a', rgb: '253, 230, 138', face: '#fbbf24' },

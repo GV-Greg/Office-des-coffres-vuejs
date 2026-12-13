@@ -72,7 +72,9 @@
 <template>
   <AnimPublicShell>
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="public-grid-error" @retry="load">
+      <template #title><RewardsGridHero :title="t('Animation.Types.rewards.Name')" :divider="false" title-testid="public-grid-waiting-title" class="mb-5" /></template>
       <!-- Inconnue, ou pas encore tirée -->
+      <RewardsGridHero v-if="notFound" :title="t('Animation.Types.rewards.Name')" :divider="false" title-testid="public-grid-notfound-title" class="mb-5" />
       <div v-if="notFound" class="text-center py-10" role="alert" data-testid="public-grid-notfound">
         <v-icon name="gi-padlock" scale="2" class="text-slate-500" aria-hidden="true" />
         <p class="mt-2 text-slate-700 dark:text-slate-700">{{ kt('Public.NotFound') }}</p>

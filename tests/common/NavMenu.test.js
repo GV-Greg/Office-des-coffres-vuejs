@@ -81,7 +81,7 @@ describe('NavMenu', () => {
   it('passe les couleurs en variables CSS, sans classe construite', async () => {
     const wrapper = await mountNavMenu()
     const first = wrapper.find('a.menu-btn')
-    expect(first.attributes('style')).toContain('--c2: #2563eb')
+    expect(first.attributes('style')).toContain('--c2: #ea580c') // l'Accueil est orange (Greg, 13/12/2026)
     expect(first.classes().some((c) => c.startsWith('btn-'))).toBe(false)
   })
 

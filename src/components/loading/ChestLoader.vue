@@ -17,6 +17,8 @@
     - Au-delà de `timeout` (10 s) : même issue, sans attendre le délai d'axios (20 s).
     - Le titre « Ouverture du coffre… » ne change pas jusqu'au bout.
     - Prêt : la lueur jaillit, le coffre s'efface, PUIS le contenu apparaît d'un bloc (slot) — jamais les deux en même temps.
+    - `#title` : le titre de la page, quand le contenu porte le sien. Affiché tant que le contenu ne l'est pas (attente,
+      ouverture, lenteur, panne) : la page a toujours un titre, et un seul.
     Une seule annonce `role="status"`. Durées : modules/chestTiming.js.
     Maquette validée.
   */
@@ -115,7 +117,7 @@
 
   // Classes littérales (jamais construites) : la couleur de la porte suit l'accent du module (charte §6.7).
   const GATE_STYLES = {
-    gold:   'text-yellow-700 drop-shadow-[0_0_12px_rgba(161,98,7,0.45)]',
+    gold:   'text-yellow-600 drop-shadow-[0_0_12px_rgba(202,138,4,0.45)]',
     teal:   'text-teal-700 drop-shadow-[0_0_12px_rgba(13,148,136,0.45)]',
     rose:   'text-rose-600 drop-shadow-[0_0_12px_rgba(225,29,72,0.45)]',
     violet: 'text-violet-600 drop-shadow-[0_0_12px_rgba(124,58,237,0.45)]',
@@ -127,6 +129,7 @@
 
 <template>
   <div class="relative w-full">
+    <slot v-if="!contentVisible" name="title" />
     <Transition name="chest-fade">
       <div
         v-if="visible"

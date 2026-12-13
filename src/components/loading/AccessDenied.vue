@@ -7,8 +7,9 @@
 </script>
 
 <template>
-  <div class="flex items-start gap-3 py-2" role="alert" :data-testid="testid">
-    <v-icon name="gi-padlock" scale="1.6" class="mt-0.5 shrink-0 text-yellow-700 dark:text-yellow-700" aria-hidden="true" />
-    <p class="font-bold text-slate-800 dark:text-slate-800">{{ message }}</p>
+  <!-- Centré, comme les pages « introuvable » : sous un titre centré, un message à gauche paraissait décroché (Greg, 13/12/2026). -->
+  <div class="text-center py-10" role="alert" :data-testid="testid">
+    <v-icon name="gi-padlock" scale="2" class="text-yellow-700 dark:text-yellow-700" aria-hidden="true" />
+    <p class="mt-2 font-bold text-slate-800 dark:text-slate-800">{{ message }}</p>
   </div>
 </template>

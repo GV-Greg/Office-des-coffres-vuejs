@@ -69,6 +69,7 @@ describe('Registre des stocks — accès', () => {
   it('sans ville ni province : le registre le dit, aucun appel au registre', async () => {
     const w = await mountPage({ scopes: SCOPES({ city: null, province: null }) })
     expect(find(w, 'registry-no-access').text()).toBe(fr.EconomyInventoryRegistry.NoAccess)
+    expect(w.find('h1').text()).toBe(fr.Economy.RegistryStocksLink)
     expect(find(w, 'registry-no-access').attributes('role')).toBe('alert') // le cadenas fermé et le message (AccessDenied), pas un simple texte
     expect(find(w, 'registry-no-access').find('v-icon-stub').attributes('name')).toBe('gi-padlock')
     expect(http.get.mock.calls.some(c => c[0].includes('registry') || c[0].endsWith('inventory/province'))).toBe(false)

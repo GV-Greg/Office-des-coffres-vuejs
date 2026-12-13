@@ -26,8 +26,8 @@
 
   const { t } = useI18n()
 
-  // Les teintes 700 du module : assez sombres pour porter une icône blanche (≥ 3:1) et servir de filet.
-  const ACCENTS = { teal: '#0f766e', gold: '#a16207', rose: '#be123c', violet: '#6d28d9', slate: '#334155' }
+  // La teinte du filet de chaque module (décoratif). L'or est le jaune du menu de l'Économie (Greg, 13/12/2026).
+  const ACCENTS = { teal: '#0f766e', gold: '#ca8a04', rose: '#be123c', violet: '#6d28d9', slate: '#334155' }
   const color = computed(() => ACCENTS[props.accent])
 </script>
 

@@ -523,6 +523,7 @@ describe('RewardsGridPublicView', () => {
     await flushPromises()
 
     expect(byId(w, 'public-grid-notfound').text()).toBe(fr.Animation.Rewards.Public.NotFound)
+    expect(w.find('h1').text()).toBe(fr.Animation.Types.rewards.Name)
   })
 
   it('une panne : le message du serveur et « Réessayer »', async () => {

@@ -73,10 +73,12 @@ describe('ProfilView', () => {
 
   it('le titre suit le nombre de personnages : « Mon personnage » pour un seul, « Mes personnages » pour plusieurs', () => {
     const one = mountProfil({ id: 1, email: 'a@test.com', characters: [{ id: 1, pseudo: 'Artifice', is_validated: true }] })
-    expect(one.find('h2').text()).toBe('Mon personnage')
+    expect(one.findAll('h1')).toHaveLength(1)
+    expect(one.find('h1').classes()).toContain('title-profil')
+    expect(one.find('h1').text()).toBe('Mon personnage')
 
     const many = mountProfil({ id: 1, email: 'a@test.com', characters: [{ id: 1, pseudo: 'Artifice', is_validated: true }, { id: 2, pseudo: 'Buldo', is_validated: true }] })
-    expect(many.find('h2').text()).toBe('Mes personnages')
+    expect(many.find('h1').text()).toBe('Mes personnages')
   })
 
   it('affiche un message différent quand le personnage est en attente suite à un changement de résidence', () => {
