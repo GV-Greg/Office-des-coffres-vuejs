@@ -8,6 +8,16 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-14] — Export illustré : icônes à variante et images sans numéro
+
+### Changed
+- **Export BBCode « avec illustration »** : les items dont l'icône est une variante (`1089_2`) ou une image sans numéro (« Pains d'épices ») reçoivent maintenant leur `[img]`. Le site lit la clé `icon_refs` de `GET item-icons` en plus de `icons`.
+- **Référence revérifiée avant d'écrire l'adresse** (`modules/itemIcons.js`) : seule une référence de forme admise (numéro, numéro et variante, code commençant par une lettre ; 40 caractères au plus) entre dans un `[img]`. La forme est le jumeau de celle du serveur.
+- Aucun texte ajouté, aucune image chargée dans l'interface.
+
+### Tests
+- Trois formes de référence, références refusées, lecture de `icon_refs`, export d'un item à variante et de « Pains d'épices » ; table de cas jumelle de celle du serveur (`itemIconRefTwin.unit.test.js`).
+
 ## [2026-12-13] — Premier chargement allégé : icônes et textes d'Animation à la demande
 
 ### Changed
