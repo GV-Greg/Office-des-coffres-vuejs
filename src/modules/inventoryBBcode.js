@@ -1,7 +1,7 @@
 // Export BBcode d'un inventaire pour le forum Renaissance Kingdoms.
 // Logique pure, sans dépendance Vue.
 // Le contenu forum est en FRANÇAIS FIXE, indépendant de la langue de l'interface.
-// Icônes (14/11/2026) : avec `options.icons` (`{ nom: ID }`, lu par `use/itemIconsApi`), un item qui a une icône reçoit un
+// Icônes (14/11/2026) : avec `options.icons` (`{ nom: référence }`, entier ou texte, lu par `use/itemIconsApi`), un item qui a une icône reçoit un
 // `[img]` du CDN de Celsius DANS le gras, devant son texte ; les autres restent sans rien (pas de substitut). Le BBCode seul
 // les porte : aucune image n'est jamais chargée dans l'interface (voir modules/itemIcons.js).
 //
@@ -56,7 +56,7 @@ export const EXPORT_COLORS = [
  *     wrapper?: 'none'|'rp'|'quote',
  *     color?: string,
  *     totalEcus?: number|null,
- *     icons?: Record<string, number>,
+ *     icons?: Record<string, number|string>,
  *   },
  *   sources?: string[],   // le collage d'origine, joint en spoiler avant la signature
  * }} opts

@@ -25,13 +25,13 @@ beforeEach(() => {
 })
 
 describe('itemIconUrl — l\'URL du CDN de Celsius, construite à la volée', () => {
-  it('remplace l\'ID dans le modèle', () => {
+  it('remplace la référence dans le modèle', () => {
     expect(itemIconUrl(50)).toBe('https://lesroyaumes.cdn.oxv.fr/images/items/item50.png')
-    expect(ITEM_ICON_URL_PATTERN).toContain('%d')
+    expect(ITEM_ICON_URL_PATTERN).toContain('%s')
   })
 
-  it('refuse tout ce qui n\'est pas un entier positif : l\'ID sert à écrire une URL', () => {
-    for (const bad of [0, -1, 1.5, '50', null, undefined, NaN, '../x']) expect(itemIconUrl(bad)).toBeNull()
+  it('refuse tout ce qui n\'est ni un entier positif ni une référence admise : elle sert à écrire une URL', () => {
+    for (const bad of [0, -1, 1.5, null, undefined, NaN, '../x', '050', {}, ['50']]) expect(itemIconUrl(bad)).toBeNull()
   })
 })
 

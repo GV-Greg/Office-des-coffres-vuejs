@@ -42,7 +42,7 @@ function itemText(name, quantity, qtyFormat) {
  *     qtyFormat?: 'suffix'|'prefix', showEcus?: boolean, wrapper?: 'none'|'rp'|'quote', color?: string,
  *     ecus?: { after: number, diff: number }|null,   // écart du trésor, seulement si les deux inventaires en portent un
  *     totalEcus?: number|null,                      // trésor de l'inventaire actuel, sans écart (ancien inventaire sans trésor)
- *     icons?: Record<string, number>,
+ *     icons?: Record<string, number|string>,
  *   },
  *   sources?: string[],   // les collages d'origine (ancien, actuel), joints en spoiler avant la signature
  * }} opts
