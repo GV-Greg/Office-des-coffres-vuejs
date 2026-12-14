@@ -15,16 +15,20 @@ const { isNavigationLoading, navigationContext, navigationAccent } = useNavigati
 // Vérification de démarrage du mode maintenance : même écran que l'entrée dans une salle, sans délai (voir maintenanceProbe.js).
 const { isChecking } = useMaintenance()
 
-// Pendant la vérification de démarrage, le loader est TOUJOURS celui de l'Office (halo violet), jamais la couleur du module de la page d'arrivée ni le parchemin d'un envoi.
+// Pendant la vérification de démarrage, le loader est TOUJOURS celui de l'Office (halo orange), jamais la couleur du module de la page d'arrivée ni le parchemin d'un envoi.
 const isApi = computed(() => !isChecking.value && navigationContext.value === 'api')
-// Couleur : celle du module seulement quand on ouvre la salle d'un module (contexte 'chest'). Tout autre loader global (navigation
-// générale, entrée dans l'Office, envoi à l'API, vérification de démarrage) est violet, la couleur de Mon bureau : l'ambre neutre
-// d'avant était trop proche de l'or d'Économie.
-const accent = computed(() => (!isChecking.value && navigationContext.value === 'chest' ? navigationAccent.value : 'violet'))
-// À l'arrivée sur le site (vérification du mode maintenance, ou du portail d'accueil vers l'Accueil : contexte 'entry') on entre
-// dans l'Office ; ensuite, de salle en salle.
+// On entre dans l'Office : vérification de démarrage, ou arrivée sur l'Accueil (contexte 'entry').
+const isOffice = computed(() => isChecking.value || navigationContext.value === 'entry')
+// Couleur : orange, celle de l'Accueil (charte, 13/12/2026), quand on entre dans l'Office (Greg, 14/12/2026) ; celle du module quand
+// on ouvre la salle d'un module (contexte 'chest') ; violet, la couleur de Mon bureau, pour le reste (navigation générale, envoi à
+// l'API). Le violet venait de ce que l'ambre d'avant était trop proche de l'or d'Économie, passée depuis au jaune.
+const accent = computed(() => {
+  if (isOffice.value) return 'orange'
+  return navigationContext.value === 'chest' ? navigationAccent.value : 'violet'
+})
+// À l'arrivée sur le site ou sur l'Accueil on entre dans l'Office ; ensuite, de salle en salle.
 const loadingText = computed(() => {
-  if (isChecking.value || navigationContext.value === 'entry') return t('Common.LoadingOffice')
+  if (isOffice.value) return t('Common.LoadingOffice')
   return t(isApi.value ? 'Common.LoadingApi' : 'Common.LoadingRoom')
 })
 

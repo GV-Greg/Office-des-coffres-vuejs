@@ -8,6 +8,24 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-14] — Relevé de guet : la veille pour le prévôt, avertissement avant un retrait, liste d'hier ; signal au changement de personnage
+
+### Added
+- **Changement de personnage** : il se voit et s'annonce. Le nom arrive dans le bouton par une transition (600 ms), un halo violet s'éteint autour du bouton (1,8 s), et une zone d'état cachée dit « Personnage actif : … » aux lecteurs d'écran. Rien ne bouge en mouvement réduit, l'annonce reste.
+- **Relevé de guet, avertissement avant le retrait d'une section** : le bandeau « un relevé existe déjà » nomme les visions ou les armées et groupes qui seront retirés, et « Inscrire au registre » ouvre alors une fenêtre de confirmation. Un remplacement ou un complément sans retrait part sans confirmation, comme avant.
+- **Textes du module Sécurité** : les nouveaux textes vivent dans `security.fr.json` / `security.en.json` (bloc `SecurityWatch`), chargés avec les pages du module (`securityPage`).
+
+### Changed
+- **Relevé de guet, prévôt et connétable** : la liste « Jour du jeu » ne propose plus que le jour même et la veille (le serveur l'annonce).
+- **Politique de confidentialité**, §6, Salle des gardes : « ou saisissent ou corrigent celui de la veille, jamais plus loin » remplace « ou saisissent un jour passé ». Français et anglais, texte validé par Greg ; changement non substantiel.
+- **Documentation du module Sécurité** (`docs/ARCHITECTURE.md`, un commentaire de `SecurityGuet.vue`) : collages reconnus joints en entier à l'export, visions d'un autre jour effacées, retrait d'une section.
+
+### Fixed
+- **Liste d'hier jamais reproposée** : « Inscrire au registre » garde maintenant les collages dans le navigateur, comme « Confier au scribe ». Qui inscrivait sans exporter ne retrouvait pas sa liste le lendemain.
+- **Date de mise à jour des quatre pages légales** : elle est la même pour tous les visiteurs. Elle reculait d'un jour à l'ouest de Greenwich (`modules/legalDate.js`).
+- **Écran de chargement de l'Accueil** (corrections ponctuelles, avant une révision d'ensemble des écrans de chargement) : arriver sur l'Accueil dit « Vous entrez dans l'Office », d'où que l'on vienne, connexion comprise. Au rechargement, la phrase passait de « l'Office » à « la salle », réservée aux pages des modules. Le portique de cet écran est orange, la couleur de l'Accueil, et non plus violet. En entrant dans l'Économie, le portique prend la couleur du module (il restait violet : la page d'accueil du module manquait dans les tables du routeur).
+- **Choix des cookies lu avant toute écriture** : au chargement, l'ancien sac filtré n'est réécrit que si les « Préférences » sont acceptées ; sans choix valide, il n'est ni écrit ni effacé.
+
 ## [2026-12-14] — Données gardées dans le navigateur : rangées par personnage
 
 ### Changed

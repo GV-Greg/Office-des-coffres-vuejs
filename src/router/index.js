@@ -6,7 +6,7 @@ import RegisterView from '@/views/auth/RegisterView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
-import i18n, { loadLegalMessages, loadAnimationMessages, localeReady } from '@/i18n/index'
+import i18n, { loadLegalMessages, loadAnimationMessages, loadSecurityMessages, localeReady } from '@/i18n/index'
 import { loadAppIcons } from '@/icons/loadAppIcons'
 
 // Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
@@ -18,6 +18,10 @@ const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).the
 // (`MainAnimation`, parent de toutes les pages `/app/anim/*`) et sur les deux pages publiques : aucune page d'Animation ne
 // s'affiche sans ses textes.
 const animationPage = (view) => () => Promise.all([view(), loadAnimationMessages()]).then(([module]) => module)
+
+// Page de Sécurité : même principe (`security.<langue>.json`), posé sur le cadre du module (`MainSecurity`, parent de toutes les
+// pages `/app/secu/*`).
+const securityPage = (view) => () => Promise.all([view(), loadSecurityMessages()]).then(([module]) => module)
 
 // Le refus attend la langue : sur une adresse tapée directement, l'anglais n'est pas encore chargé.
 const sayAccessDenied = async () => {
@@ -232,7 +236,7 @@ const router = createRouter({
       name: 'security',
       components: {
         Nav,
-        default: () => import('@/views/modules/security/MainSecurity.vue'),
+        default: securityPage(() => import('@/views/modules/security/MainSecurity.vue')),
       },
       children: [
         {
@@ -437,7 +441,7 @@ const router = createRouter({
 // Modules "Coffres X" (voir la charte de titres Economy/Security/Animation) — le reste de la
 // navigation (Accueil, compte, pages publiques) reste dans le contexte "office".
 const CHEST_MODULE_ROUTE_NAMES = new Set([
-  'economy', 'economy-mines', 'economy-registry', 'economy-prices', 'economy-inventory', 'economy-inventory-balance', 'economy-inventory-registry', 'economy-births',
+  'economy', 'economy-home', 'economy-mines', 'economy-registry', 'economy-prices', 'economy-inventory', 'economy-inventory-balance', 'economy-inventory-registry', 'economy-births',
   'security', 'security-guet', 'security-customs', 'security-customs-table',
   'animation', 'animation-decode', 'animation-public', 'animation-mine', 'animation-create', 'animation-manage', 'animation-reset', 'animation-confirm-email',
   'animation-rewards', 'animation-rewards-mine', 'animation-rewards-create', 'animation-rewards-manage', 'animation-rewards-reset', 'animation-rewards-confirm-email', 'animation-rewards-public',
@@ -445,7 +449,9 @@ const CHEST_MODULE_ROUTE_NAMES = new Set([
 
 // Couleur du module (charte §3.3) : la porte de l'overlay et le coffre de la page la reprennent.
 const MODULE_ACCENT_BY_ROUTE = {
-  economy: 'gold', 'economy-mines': 'gold', 'economy-registry': 'gold', 'economy-prices': 'gold', 'economy-inventory': 'gold', 'economy-inventory-balance': 'gold', 'economy-inventory-registry': 'gold', 'economy-births': 'gold',
+  // `economy-home` : `/app/eco` redirige vers elle, c'est donc ce nom que le routeur voit en entrant dans le module (sans lui, le
+  // portique de l'Économie était violet, comme hors module).
+  economy: 'gold', 'economy-home': 'gold', 'economy-mines': 'gold', 'economy-registry': 'gold', 'economy-prices': 'gold', 'economy-inventory': 'gold', 'economy-inventory-balance': 'gold', 'economy-inventory-registry': 'gold', 'economy-births': 'gold',
   security: 'rose', 'security-guet': 'rose', 'security-customs': 'rose', 'security-customs-table': 'rose',
   animation: 'teal', 'animation-decode': 'teal', 'animation-public': 'teal', 'animation-mine': 'teal', 'animation-create': 'teal', 'animation-manage': 'teal', 'animation-reset': 'teal', 'animation-confirm-email': 'teal',
   'animation-rewards': 'teal', 'animation-rewards-mine': 'teal', 'animation-rewards-create': 'teal', 'animation-rewards-manage': 'teal', 'animation-rewards-reset': 'teal', 'animation-rewards-confirm-email': 'teal', 'animation-rewards-public': 'teal',
@@ -482,7 +488,10 @@ router.beforeEach((to, from, next) => {
   // Du portail d'accueil (le cadenas « Entrer dans l'Office ») vers l'Accueil ou la connexion : on entre dans l'Office, pas dans
   // « la salle » — contexte 'entry', même portique que 'office', autre phrase. `login` compte aussi : pour un connecté, /login
   // redirige vers `home` APRÈS le délai d'affichage ; sans cela le loader dirait « la salle » puis, la redirection faite, « l'Office ».
-  const entering = from.name === 'welcome' && ['home', 'login'].includes(to.name)
+  // L'Accueil n'est pas une salle (Greg, 14/12/2026) : y arriver, d'où que l'on vienne (rechargement, lien du menu, retour d'un
+  // module), dit « Vous entrez dans l'Office ». Sans cela, au rechargement de l'Accueil, la vérification de démarrage disait
+  // « l'Office » puis la navigation « la salle ».
+  const entering = to.name === 'home' || (from.name === 'welcome' && to.name === 'login')
   const context = entering ? 'entry' : (CHEST_MODULE_ROUTE_NAMES.has(to.name) ? 'chest' : 'office')
   startNavigationLoading(context, { accent: MODULE_ACCENT_BY_ROUTE[to.name] ?? 'office' })
   next()

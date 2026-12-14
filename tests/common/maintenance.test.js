@@ -307,7 +307,7 @@ describe('sonde de démarrage', () => {
 })
 
 describe('loader de la vérification de démarrage', () => {
-  it('garde le halo violet de l\'Office, même si la page d\'arrivée est un module coloré', async () => {
+  it('garde le halo orange de l\'Office, même si la page d\'arrivée est un module coloré', async () => {
     const navigation = useNavigationLoading()
     const wrapper = mount(LoadingOverlay, {
       global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages })] },
@@ -321,7 +321,7 @@ describe('loader de la vérification de démarrage', () => {
     state.isChecking.value = true
     await flushPromises()
 
-    expect(wrapper.findComponent(GateIllustration).props('accent')).toBe('violet')
+    expect(wrapper.findComponent(GateIllustration).props('accent')).toBe('orange')
     expect(wrapper.get('[role="status"]').text()).toContain('Vous entrez dans l\'Office')
 
     // Sans vérification, la navigation reprend la couleur de son module.

@@ -44,6 +44,12 @@ const animationLoaders = new Map([
   ['en', () => import('../locales/animation.en.json')],
 ])
 
+// Textes du module Sécurité nés après le 13/12/2026 (le bloc `SecurityWatch`), sur le même modèle : voir plus bas, « Sécurité ».
+const securityLoaders = new Map([
+  ['fr', () => import('../locales/security.fr.json')],
+  ['en', () => import('../locales/security.en.json')],
+])
+
 const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
@@ -59,6 +65,7 @@ const i18n = createI18n({
 const loaded = new Set([DEFAULT_LOCALE])
 const legalLoaded = new Set()
 const animationLoaded = new Set()
+const securityLoaded = new Set()
 // Langue VISÉE par la bascule en cours (renseignée dès l'appel de `setLocale`, avant la fin du chargement) : au démarrage, la
 // première navigation part avant que l'anglais ne soit prêt ; sans elle, un visiteur anglais téléchargerait d'abord les textes légaux français.
 let targetLocale = DEFAULT_LOCALE
@@ -146,6 +153,21 @@ export function loadAnimationMessages(locale) {
   return loadForPage((language) => loadBlock('Textes d\'Animation', animationLoaders, animationLoaded, language), locale)
 }
 
+/*
+  Sécurité — textes chargés à la demande (14/12/2026).
+
+  Les textes du module nés AVANT cette date (`Security`, `SecurityCustoms`, `SecurityCustomsTable`) sont encore dans
+  `fr.json`/`en.json` ; rien de neuf n'y entre. Le bloc `SecurityWatch` (avertissement avant le retrait d'une section du relevé)
+  suit le chemin de l'Animation : la route le charge AVANT d'afficher une page du module (`securityPage` dans `router/index.js`,
+  posé sur `MainSecurity`), et changer de langue sur une page du module charge d'abord les textes de la nouvelle langue.
+
+  ⚠️ Un texte du bloc `SecurityWatch` ne se lit que dans les pages du module Sécurité et la fenêtre qu'elles seules montent (gardé par
+  `tests/enforcement/i18n-parity.unit.test.js`). Tout nouveau texte du module va dans `security.<langue>.json`.
+*/
+export function loadSecurityMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes de Sécurité', securityLoaders, securityLoaded, language), locale)
+}
+
 // Sans langue précisée, c'est une PAGE qui demande ses textes (la route) : elle ne s'affiche qu'une fois la bascule en cours
 // terminée, sinon elle montrerait ses clés brutes entre deux langues. Le bloc part tout de suite, en parallèle de la langue ;
 // le second appel ne télécharge rien, sauf si la bascule a échoué (retour à la langue précédente) ou qu'une autre a commencé.
@@ -191,6 +213,8 @@ async function applyLocale(locale) {
     if (legalLoaded.size > 0) await loadLegalMessages(target)
     // Même règle pour une page d'Animation déjà ouverte.
     if (animationLoaded.size > 0) await loadAnimationMessages(target)
+    // Et pour une page de Sécurité.
+    if (securityLoaded.size > 0) await loadSecurityMessages(target)
   } catch (error) {
     console.warn(`[i18n] Impossible de charger la langue « ${target} », l'interface reste en « ${i18n.global.locale.value} ».`, error)
     targetLocale = i18n.global.locale.value

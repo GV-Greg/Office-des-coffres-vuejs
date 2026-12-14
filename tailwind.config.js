@@ -94,6 +94,22 @@ export default {
       // À n'employer que derrière `motion-safe:`.
       animation: {
         'bounce-hint': 'bounce 1s 3 forwards',
+        // Signal au changement de personnage (SelectorCharacter, 14/12/2026) : deux animations FINIES, jouées une fois, à
+        // n'employer que derrière `motion-safe:`. Le nom arrive de la droite en 600 ms (24 px) ; le halo violet, hors de la face du
+        // bouton, s'éteint en 1,8 s. Animation de signal, bornée par le budget de 3 s de la charte §8, pas par la fourchette des
+        // transitions courtes (120 à 200 ms) : à 200 ms et 800 ms, le signal ne se voyait pas (Greg, à l'écran, 14/12/2026).
+        'character-name': 'character-name .6s ease-out 1 both',
+        'character-halo': 'character-halo 1.8s ease-out 1 both',
+      },
+      keyframes: {
+        'character-name': {
+          from: { opacity: '0', transform: 'translateX(24px)' },
+          to: { opacity: '1', transform: 'translateX(0)' },
+        },
+        'character-halo': {
+          from: { boxShadow: '0 0 0 4px rgba(167,139,250,.75), 0 0 18px 4px rgba(139,92,246,.8)' },
+          to: { boxShadow: '0 0 0 4px rgba(167,139,250,0), 0 0 18px 4px rgba(139,92,246,0)' },
+        },
       },
     },
   },

@@ -377,6 +377,7 @@
     "Label": "Barre de l'Office",
     "Home": "Accueil",
     "CharacterSelector": "Changer de personnage",
+    "ActiveCharacterAnnounce": "Personnage actif : {pseudo}",
     "Logout": "Se déconnecter",
     "LoggedOut": "Vous avez été déconnecté.",
     "Admin": "Admin",

@@ -1,0 +1,18 @@
+{
+  "SecurityWatch": {
+    "Removal": {
+      "Notice": {
+        "visions": "Its visions will be removed: their box has nothing to enter.",
+        "armies_groups": "Its armies and groups will be removed: their box has nothing to enter.",
+        "both": "Its visions and its armies and groups will be removed: their boxes have nothing to enter."
+      },
+      "Title": "Remove part of the report?",
+      "Text": {
+        "visions": "The report for {date} for {city} contains visions. Entering it this way will remove them. The previous version stays archived.",
+        "armies_groups": "The report for {date} for {city} contains armies and groups. Entering it this way will remove them. The previous version stays archived.",
+        "both": "The report for {date} for {city} contains visions and armies and groups. Entering it this way will remove them. The previous version stays archived."
+      },
+      "Confirm": "Enter and remove"
+    }
+  }
+}

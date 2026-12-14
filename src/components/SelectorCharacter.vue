@@ -14,6 +14,18 @@
     ref="root"
     class="relative z-50 min-w-0 max-w-full"
   >
+    <!-- Signal au changement de personnage (forme A, Greg, 14/12/2026) : un halo violet FINI autour du bouton, hors de sa face
+         (aucun éclaircissement du texte, charte §7) et sans toucher à `--glow`, réservé au survol. Derrière `motion-safe:` : en
+         mouvement réduit, il n'y a ni halo ni glissement, le nom change d'un coup. Recréé à chaque changement (`:key`). -->
+    <span
+      v-if="changes > 0"
+      :key="changes"
+      class="pointer-events-none absolute inset-0 rounded-[10px] motion-safe:animate-character-halo"
+      aria-hidden="true"
+      data-testid="character-halo"
+    ></span>
+    <!-- Le changement s'ANNONCE (WCAG 4.1.3) : une seule zone, hors du bouton, présente avant que son texte ne change. -->
+    <p class="sr-only" role="status" data-testid="character-announce">{{ announce }}</p>
     <button
       ref="trigger"
       type="button"
@@ -28,7 +40,8 @@
       @keydown.up.prevent="openList"
     >
       <v-icon name="gi-barbute" />
-      <span class="min-w-0 truncate">{{ authStore.activeCharacter?.pseudo }}</span>
+      <!-- Le nouveau nom arrive par un fondu et un glissement (600 ms), seulement après un changement (jamais au chargement). -->
+      <span :key="changes" class="min-w-0 truncate" :class="{ 'motion-safe:animate-character-name': changes > 0 }" data-testid="character-name">{{ authStore.activeCharacter?.pseudo }}</span>
       <v-icon name="fa-chevron-down" class="transition-transform" :class="{ 'rotate-180': open }" />
     </button>
 
@@ -74,7 +87,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/authStore'
 
@@ -90,6 +103,16 @@ const activeIndex = ref(0)
 const listId = 'character-listbox'
 const optionId = (index) => `character-option-${index}`
 const characters = computed(() => authStore.getCharacters)
+
+// Le personnage actif vient de changer (ici ou ailleurs : Profil) : le halo et le glissement repartent, la zone d'état le dit.
+// Rien au montage : arriver sur le site n'est pas un changement.
+const changes = ref(0)
+const announce = ref('')
+watch(() => authStore.activeCharacter?.id ?? null, (id, previous) => {
+  if (id === null || previous === null) return
+  changes.value += 1
+  announce.value = t('NavBar.ActiveCharacterAnnounce', { pseudo: authStore.activeCharacter.pseudo })
+})
 
 const onOutside = (event) => {
   if (root.value && !root.value.contains(event.target)) close(false)

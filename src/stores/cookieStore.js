@@ -146,20 +146,27 @@ export const useCookieStore = defineStore('cookie', {
     },
 
     initializeCookies() {
+      // Le CHOIX d'abord (14/12/2026) : rien ne s'écrit dans le navigateur avant qu'il soit lu.
+      this._loadConsent()
+
       this._loadSpace(GUEST_SPACE)
       const storedComfort = parseComfortData(localStorage.getItem(COMFORT_DATA_KEY))
-      if (storedComfort) {
-        // Mise en ligne du rangement par personnage (14/12/2026), une fois par navigateur : l'ancien sac commun gardait
-        // aussi les saisies des outils, sans propriétaire. Elles sont effacées ; seul ce qui est commun au navigateur
-        // reste. L'ancien `default_character_id` attend le premier compte à qui ce personnage appartient
-        // (reconcileAccount), puis s'efface.
-        const kept = Object.fromEntries(
-          Object.entries(storedComfort).filter(([key]) => BROWSER_KEYS.includes(key) || ACCOUNT_KEYS.includes(key)),
-        )
-        this.comfortData = { ...this.comfortData, ...kept }
-        if (Object.keys(kept).length !== Object.keys(storedComfort).length) this._saveComfortData()
-      }
+      if (!storedComfort) return
+      // Mise en ligne du rangement par personnage (14/12/2026) : l'ancien sac commun gardait aussi les saisies des
+      // outils, sans propriétaire. Elles ne sont plus relues ; seul ce qui est commun au navigateur l'est. L'ancien
+      // `default_character_id` attend le premier compte à qui ce personnage appartient (reconcileAccount), puis s'efface.
+      const kept = Object.fromEntries(
+        Object.entries(storedComfort).filter(([key]) => BROWSER_KEYS.includes(key) || ACCOUNT_KEYS.includes(key)),
+      )
+      this.comfortData = { ...this.comfortData, ...kept }
+      // Le sac filtré n'est réécrit que si les « Préférences » sont acceptées. Sans choix valide, l'ancien sac reste tel
+      // quel, ni écrit ni effacé, jusqu'à la réponse à la bannière : accepter l'écrase par le sac filtré, refuser efface
+      // tout (_syncComfortPersistence).
+      if (this.hasAcceptedPreferences && Object.keys(kept).length !== Object.keys(storedComfort).length) this._saveComfortData()
+    },
 
+    // Le choix des cookies, lu avant tout le reste. L'ancien format est migré puis supprimé.
+    _loadConsent() {
       const stored = parseConsent(localStorage.getItem(CONSENT_KEY))
       if (stored) {
         this.consent = stored

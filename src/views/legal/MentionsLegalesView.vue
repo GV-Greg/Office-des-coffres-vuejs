@@ -4,6 +4,7 @@
   import { useI18n } from 'vue-i18n'
   import SelectorMenu from '@/components/SelectorMenu.vue'
   import { goBackOrWelcome } from '@/modules/goBackOrWelcome'
+  import { formatLegalDate } from '@/modules/legalDate'
 
   const { t, locale } = useI18n()
   const router = useRouter()
@@ -14,10 +15,7 @@
   // Date de dernière publication du contenu de cette page — à mettre à jour manuellement
   // à chaque modification substantielle.
   const LAST_UPDATED = '2026-09-06'
-  const lastUpdated = computed(() => new Intl.DateTimeFormat(
-    locale.value === 'fr' ? 'fr-FR' : 'en-GB',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  ).format(new Date(LAST_UPDATED)))
+  const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 </script>
 
 <template>

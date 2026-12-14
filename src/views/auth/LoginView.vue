@@ -60,8 +60,9 @@
     } else {
       resendSent.value = false
       isSubmitting.value = true
-      // Même écran que la navigation (« Ouverture de l'office… »), tenu jusqu'à l'arrivée.
-      trackApiCall(authStore.login({ ...user, remember_me: rememberMe.value }), { context: 'office', navigates: true })
+      // Se connecter, c'est entrer dans l'Office (Greg, 14/12/2026) : contexte 'entry' (« Vous entrez dans l'Office », portique
+      // orange), tenu jusqu'à l'arrivée. Le contexte 'office' disait « Vous entrez dans la salle ».
+      trackApiCall(authStore.login({ ...user, remember_me: rememberMe.value }), { context: 'entry', navigates: true })
           .then(() => {
             router.push(authStore.hasCharacters ? '/app/' : '/app/character/new')
           })

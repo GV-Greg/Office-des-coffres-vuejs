@@ -23,4 +23,32 @@ describe('loader du portail d\'accueil vers l\'Accueil', () => {
     expect(router.currentRoute.value.name).toBe('home')
     expect([...shown]).toEqual(['entry'])
   }, 20000)
+
+  // L'Accueil n'est pas une salle (Greg, 14/12/2026) : « la salle » ne se dit pas pour y arriver, d'où que l'on vienne.
+  it('vers l\'Accueil depuis une autre page que le portail : contexte « entry », jamais « office »', async () => {
+    const { default: router } = await import('../../src/router/index.js')
+    const { default: useNavigationLoading } = await import('../../src/use/useNavigationLoading.js')
+    const { navigationContext } = useNavigationLoading()
+    await router.push({ name: 'legal-mentions' })
+    expect(navigationContext.value).toBe('office')
+
+    await router.push({ name: 'home' })
+
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(navigationContext.value).toBe('entry')
+  }, 20000)
+
+  // `/app/eco` redirige vers `economy-home` : sans ce nom dans les deux tables du routeur, le portique de l'Économie était
+  // violet, comme hors module (mesuré le 14/12/2026).
+  it('entrer dans l\'Économie par /app/eco : contexte « chest » et couleur du module', async () => {
+    const { default: router } = await import('../../src/router/index.js')
+    const { default: useNavigationLoading } = await import('../../src/use/useNavigationLoading.js')
+    const { navigationContext, navigationAccent } = useNavigationLoading()
+
+    await router.push('/app/eco')
+
+    expect(router.currentRoute.value.name).toBe('economy-home')
+    expect(navigationContext.value).toBe('chest')
+    expect(navigationAccent.value).toBe('gold')
+  }, 20000)
 })

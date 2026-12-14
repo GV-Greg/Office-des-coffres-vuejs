@@ -6,6 +6,7 @@ import LoginView from '../../src/views/auth/LoginView.vue'
 import SelectorMenu from '../../src/components/SelectorMenu.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { useCookieStore } from '../../src/stores/cookieStore'
+import useNavigationLoading from '../../src/use/useNavigationLoading'
 import { withRealLocales } from '../helpers/withRealLocales.js'
 import { createTestRouter } from '../helpers/testRouter'
 
@@ -124,6 +125,24 @@ describe('LoginView', () => {
     expect(authStore.login).toHaveBeenCalledWith(expect.objectContaining({
       email: 'buldo@test.com', password: 'password123', remember_me: true,
     }))
+  })
+
+  // Se connecter, c'est entrer dans l'Office (Greg, 14/12/2026) : l'écran tenu pendant l'envoi puis la navigation prend le
+  // contexte `entry` (« Vous entrez dans l'Office », portique orange), jamais `office` (« Vous entrez dans la salle »).
+  it('l\'envoi de la connexion tient l\'écran « Vous entrez dans l\'Office » (contexte « entry »)', async () => {
+    const { navigationContext, stopNavigationLoading } = useNavigationLoading()
+    stopNavigationLoading()
+    navigationContext.value = 'office'
+    const wrapper = mountLogin()
+    const authStore = useAuthStore()
+    // Envoi en cours, jamais terminé : on lit le contexte pendant l'attente.
+    authStore.login.mockReturnValueOnce(new Promise(() => {}))
+
+    await fillAndSubmit(wrapper)
+
+    expect(authStore.login).toHaveBeenCalled()
+    expect(navigationContext.value).toBe('entry')
+    stopNavigationLoading()
   })
 })
 

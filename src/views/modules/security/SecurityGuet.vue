@@ -14,13 +14,15 @@
   import useCustomsAccess from '@/use/useCustomsAccess'
   import { customsReportToBBCode, CUSTOMS_EXPORT_DEFAULTS } from '@/modules/customsBBcode'
   import CustomsRegistrySave from '@/components/customs/CustomsRegistrySave.vue'
-import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
+  import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
+  import CustomsRemovalConfirm from '@/components/customs/CustomsRemovalConfirm.vue'
 
   /*
     Le Relevé de guet — POINT DE COLLAGE UNIQUE du module Sécurité (22/11/2026).
     On y colle les cinq types : la liste des villageois (hier et aujourd'hui), les visions en chemin, les armées, les groupes et le contrôle de la zone.
     Même écran, même parseur (frontend, comme les mines), même mise en forme pour tous. Ce que le compte ajoute :
-    - sans compte : tout se lit dans le navigateur ; avec le consentement « Préférences », le dernier collage de chaque type est gardé (jamais d'historique) ;
+    - sans compte : tout se lit dans le navigateur ; avec le consentement « Préférences », le dernier collage de chaque type est gardé (jamais d'historique),
+      par « Confier au scribe » comme par « Inscrire au registre » (14/12/2026 : qui n'inscrivait que sans exporter ne retrouvait jamais sa liste d'hier) ;
     - avec un titre de sécurité reconnu : les COULEURS des listes rouge et verte (appel `customs-preview`, qui ne reçoit que des pseudos et n'écrit rien),
       le différentiel du guet fait avec le DERNIER BILAN de la ville, et l'inscription au Registre de douane.
     ⚠️ Aucune règle côté site : droits, villes et jours viennent de `customs-access` ; un refus s'affiche tel quel, en FR ou EN.
@@ -72,7 +74,8 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   const visions = ref('')
   const armiesGroups = ref('')
   const prefilledYesterday = ref(false)
-  // Un collage retrouvé d'une visite précédente n'est JAMAIS inscrit au Registre tant qu'on ne l'a pas modifié.
+  // Des armées et groupes retrouvés d'un autre jour sont signalés à l'écran et s'inscrivent tels quels (Greg, 23/11/2026) ; tant qu'on ne les a pas modifiés, ils ne
+  // sont pas réenregistrés dans le navigateur sous le jour d'aujourd'hui. Les visions d'un autre jour, elles, ne reviennent pas (voir `loadSaved`).
   const restored = reactive({ visions: false, armiesGroups: false })
 
   function loadSaved() {
@@ -205,17 +208,22 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
     bbcode.value = report.value.sections_present.length ? buildBBCode(report.value, recognisedPastes(next, pastes)) : ''
     if (bbcode.value) await copyBBCode()
 
-    // Confort : le dernier collage de chaque type. No-op silencieux sans le consentement « Préférences » : le Relevé reste utilisable.
+    rememberPastes()
+    busy.value = false
+  }
+
+  // Confort : le dernier collage de chaque type, gardé par « Confier au scribe » ET par « Inscrire au registre » (mêmes clés, mêmes règles).
+  // No-op silencieux sans le consentement « Préférences » : le Relevé reste utilisable.
+  function rememberPastes() {
+    const pastedDay = access.value ? day.value : localGameDay()
     if (today.value.trim() || yesterday.value.trim()) {
       cookieStore.setComfortData(GUET_LISTS_KEY, rememberLists(cookieStore.getComfortData(GUET_LISTS_KEY, {}), {
-        day: withTitle ? day.value : localGameDay(), today: localGameDay(), todayText: today.value, yesterdayText: yesterday.value,
+        day: pastedDay, today: localGameDay(), todayText: today.value, yesterdayText: yesterday.value,
       }))
     }
-    const pastedDay = withTitle ? day.value : localGameDay()
     // Un collage RETROUVÉ n'est pas réenregistré sous le jour d'aujourd'hui : il n'a pas été collé aujourd'hui tant qu'on ne l'a pas modifié.
     if (visions.value.trim() && !restored.visions) cookieStore.setComfortData(VISIONS_LAST_KEY, { day: pastedDay, text: visions.value })
     if (armiesGroups.value.trim() && !restored.armiesGroups) cookieStore.setComfortData(ARMIES_LAST_KEY, { day: pastedDay, text: armiesGroups.value })
-    busy.value = false
   }
 
   // ── Inscription au Registre de douane (titre d'écriture, ville dite avant l'envoi) ──
@@ -246,8 +254,31 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   // (jamais le guet), seulement si le relevé du jour les contient, et seulement pour une case laissée vide. Le serveur dit si on en a le droit.
   const removals = computed(() => ['visions', 'armies_groups'].filter(key => existing.value?.sections.includes(key) && !sendable.value.sections[key]))
   const nothingToSend = computed(() => !Object.keys(sendable.value.sections).length && !removals.value.length)
+  // Ce qui sera retiré, dit AVANT l'envoi (Greg, 13/12/2026) : dans le bandeau, puis dans une fenêtre de confirmation. Les deux sections sont dites en une fois.
+  const removalKind = computed(() => (removals.value.length === 2 ? 'both' : removals.value[0] ?? null))
+  const existingMessage = computed(() => {
+    if (!existing.value) return ''
+    const base = t('SecurityCustoms.Registry.Existing', { date: existing.value.date })
+    return removalKind.value ? `${base} ${t(`SecurityWatch.Removal.Notice.${removalKind.value}`)}` : base
+  })
+  const confirmingRemoval = ref(false)
 
-  async function save() {
+  // « Inscrire au registre » : envoi direct, SAUF si une section va être retirée — alors la fenêtre demande d'abord. Un remplacement ou un complément
+  // sans retrait reste sans confirmation (fil module-securite 23 et 25).
+  function save() {
+    if (saving.value || !canSave.value || nothingToSend.value) return
+    if (removals.value.length) {
+      confirmingRemoval.value = true
+      return
+    }
+    return send()
+  }
+  function confirmRemoval() {
+    confirmingRemoval.value = false
+    return send()
+  }
+
+  async function send() {
     if (saving.value || !canSave.value || nothingToSend.value) return
     saving.value = true
     try {
@@ -257,6 +288,8 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
       const result = await api.saveReport(character.value.id, body)
       push.success(t(`SecurityCustoms.Form.Sent.${result.mode}`))
       sealed.value = { city: city.value.name, date: dayLabel(day.value) }
+      // Inscrire garde les collages dans le navigateur comme « Confier au scribe » : la liste du jour sera proposée demain comme « liste d'hier ».
+      rememberPastes()
     } catch (error) {
       push.error(apiMessage(error, locale.value, t('Auth.Errors.NetworkError')))
     } finally {
@@ -279,7 +312,7 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
     <!-- Avec un titre de sécurité : où l'on regarde (ville) et, pour qui corrige, le jour. Le serveur dit tout. -->
     <div v-if="access && (cities.length || dayOptions.length)" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2" data-testid="guet-registry-bar">
       <!-- Un relevé de ce jour existe déjà (Greg, 24/11/2026) : sur la ligne de la ville, DEVANT elle, bien en vue et sans détail — ni dans la plaque d'inscription, ni sur sa propre ligne. -->
-      <ExistingReportNotice v-if="existing" :message="t('SecurityCustoms.Registry.Existing', { date: existing.date })" />
+      <ExistingReportNotice v-if="existing" :message="existingMessage" />
       <label v-if="cities.length" class="flex items-center gap-2 text-sm text-slate-800"><span class="font-bold">{{ t('SecurityCustoms.City') }}</span>
         <select v-model.number="cityId" class="rounded p-1" data-testid="guet-city">
           <option v-for="c in cities" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -332,6 +365,16 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
         @save="save"
       />
     </div>
+
+    <CustomsRemovalConfirm
+      v-if="canSave"
+      :show="confirmingRemoval && !!removalKind"
+      :kind="removalKind ?? 'both'"
+      :city-name="city.name"
+      :day-label="dayLabel(day)"
+      @close="confirmingRemoval = false"
+      @confirm="confirmRemoval"
+    />
 
     <section v-if="report" class="space-y-3" data-testid="guet-result">
       <p v-if="previewError" role="alert" class="text-sm font-bold text-orange-800 dark:text-orange-800" data-testid="guet-preview-error">{{ t('Security.PreviewFailed', { message: previewError }) }}</p>

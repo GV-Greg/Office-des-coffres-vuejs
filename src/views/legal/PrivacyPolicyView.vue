@@ -5,6 +5,7 @@
   import SelectorMenu from '@/components/SelectorMenu.vue'
   import { goBackOrWelcome } from '@/modules/goBackOrWelcome'
   import { DATA_PAGE_SECTIONS } from '@/modules/dataPageSections'
+  import { formatLegalDate } from '@/modules/legalDate'
 
   const { t, tm, rt, locale } = useI18n()
   const router = useRouter()
@@ -17,10 +18,7 @@
   // Date de la dernière modification (le jour du commit : la PR est fusionnée peu après). La page « Vos
   // données » (DataPageView.vue) tient sa propre date, qui n'a pas à suivre celle-ci.
   const LAST_UPDATED = '2026-12-14'
-  const lastUpdated = computed(() => new Intl.DateTimeFormat(
-    locale.value === 'fr' ? 'fr-FR' : 'en-GB',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  ).format(new Date(LAST_UPDATED)))
+  const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 
   const accountFields = computed(() => tm('Legal.Privacy.Section3.AccountFields'))
   const characterFields = computed(() => tm('Legal.Privacy.Section3.CharacterFields'))

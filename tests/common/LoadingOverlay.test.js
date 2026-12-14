@@ -45,13 +45,13 @@ describe('LoadingOverlay', () => {
     expect(wrapper.text()).toContain('Vous entrez dans la salle')
   })
 
-  it('du portail d\'accueil vers l\'Accueil (contexte « entry ») : « Vous entrez dans l\'Office », portique violet (Mon bureau)', async () => {
+  it('du portail d\'accueil vers l\'Accueil (contexte « entry ») : « Vous entrez dans l\'Office », portique orange (couleur de l\'Accueil)', async () => {
     const { startNavigationLoading } = useNavigationLoading()
     const wrapper = mountOverlay()
     startNavigationLoading('entry')
     vi.advanceTimersByTime(150)
     await wrapper.vm.$nextTick()
-    expect(wrapper.find('.gate').attributes('style')).toContain('--gate-ink: #7c3aed')
+    expect(wrapper.find('.gate').attributes('style')).toContain('--gate-ink: #c2410c')
     expect(wrapper.text()).toContain('Vous entrez dans l\'Office')
     expect(wrapper.text()).not.toContain('la salle')
   })

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale } from '../helpers/readLocale.js'
+import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale, readSecurityLocale } from '../helpers/readLocale.js'
 import { entryFiles } from '../helpers/entryGraph.js'
 
 /*
@@ -56,6 +56,7 @@ describe('Parité des locales FR / EN', () => {
       ['fr.json', readMainLocale('fr')], ['en.json', readMainLocale('en')],
       ['legal.fr.json', readLegalLocale('fr')], ['legal.en.json', readLegalLocale('en')],
       ['animation.fr.json', readAnimationLocale('fr')], ['animation.en.json', readAnimationLocale('en')],
+      ['security.fr.json', readSecurityLocale('fr')], ['security.en.json', readSecurityLocale('en')],
     ]) {
       const parcourir = (obj, prefix = '') => {
         for (const [key, value] of Object.entries(obj)) {
@@ -144,5 +145,39 @@ describe('Textes d\'Animation chargés à la demande — le découpage tient', (
     for (const vue of ['MainAnimation', 'DecodePublicView', 'RewardsGridPublicView']) {
       expect(routeur).toContain(`animationPage(() => import('@/views/modules/animation/${vue}.vue'))`)
     }
+  })
+})
+
+describe('Textes de Sécurité chargés à la demande (bloc SecurityWatch, 14/12/2026) — le découpage tient', () => {
+  const src = resolve(localesDir, '..')
+  const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return fichiers(join(dossier, e.name))
+    return /\.(vue|js)$/.test(e.name) ? [join(dossier, e.name)] : []
+  })
+  const relatif = (fichier) => fichier.slice(src.length + 1)
+  // Les pages du module (derrière `securityPage`) et la fenêtre de confirmation, qui n'est montée que par elles.
+  const ZONE = [/^views\/modules\/security\//, /^components\/customs\/CustomsRemovalConfirm\.vue$/]
+  const dansLaZone = (nom) => ZONE.some((motif) => motif.test(nom))
+
+  it.each(['fr', 'en'])('%s : le fichier de Sécurité ne contient que le bloc SecurityWatch, absent du fichier principal', (lang) => {
+    expect(Object.keys(readSecurityLocale(lang))).toEqual(['SecurityWatch'])
+    expect(Object.keys(readMainLocale(lang))).not.toContain('SecurityWatch')
+  })
+
+  it('aucun texte SecurityWatch.* n\'est lu hors des pages du module Sécurité', () => {
+    // Lu ailleurs, il s'afficherait en clé brute tant qu'aucune page de Sécurité n'a été ouverte.
+    const lecteurs = fichiers(src).map(relatif).filter((nom) => /['"`]SecurityWatch\./.test(readFileSync(join(src, nom), 'utf-8')))
+    expect(lecteurs.some(dansLaZone), 'le motif ne trouve plus aucun lecteur : test à revoir').toBe(true)
+    expect(lecteurs.filter((nom) => !dansLaZone(nom))).toEqual([])
+  })
+
+  it('la fenêtre de confirmation n\'est importée que par une page du module', () => {
+    const importeurs = fichiers(src).map(relatif).filter((nom) => /CustomsRemovalConfirm\.vue['"]/.test(readFileSync(join(src, nom), 'utf-8')))
+    expect(importeurs.length).toBeGreaterThan(0)
+    expect(importeurs.filter((nom) => !/^views\/modules\/security\//.test(nom))).toEqual([])
+  })
+
+  it('le routeur enveloppe le cadre du module', () => {
+    expect(readFileSync(join(src, 'router/index.js'), 'utf-8')).toContain('securityPage(() => import(\'@/views/modules/security/MainSecurity.vue\'))')
   })
 })
