@@ -22,7 +22,7 @@ describe('Politique — Registre des naissances', () => {
 
   it.each([
     ['fr', ['chiffrées en base de données', 'pas montré aux autres lecteurs'], ['le jour du jeu où vous l\'avez inscrite', 'pendant 30 jours au plus', 'plus ajouter ni corriger un prix']],
-    ['en', ['encrypted in the database', 'not shown to other readers'], ['on the game day you recorded it', 'for 30 days at most', 'no longer add or correct a price']],
+    ['en', ['encrypted in the database', 'not shown to the other readers of the register'], ['on the game day you recorded it', 'for 30 days at most', 'no longer add or correct a price']],
   ])('%s : les engagements sont écrits', (lang, fields, retention) => {
     const { Privacy } = legal(lang)
     const text = Privacy.Section3.BirthFields.map(f => f.Text).join('\n')

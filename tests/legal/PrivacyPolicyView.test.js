@@ -141,6 +141,7 @@ Security: { Title: 'La Salle des gardes' },
           Title: '6. Accessibilité',
           Yourself: 'Vous-même.',
           Editor: "L'éditeur.",
+          AdminJournal: "Journal d'administration : qui, où, quand.",
           MineRegistryHolders: 'Le commissaire et le bailli.',
           MinePricesHolders: 'Les trois postes des prix.',
           BirthsHolders: 'Le bailli et le dirigeant.',
@@ -245,6 +246,15 @@ describe('PrivacyPolicyView', () => {
     expect(wrapper.text()).toContain('pour se connecter.')
     expect(wrapper.text()).toContain('Pseudo')
     expect(wrapper.text()).toContain('du jeu.')
+  })
+
+  it('§6 : la ligne du journal d\'administration suit celle de l\'éditeur et précède « Personne d\'autre »', () => {
+    const items = mountView().findAll('li').map(li => li.text())
+    const editor = items.indexOf("L'éditeur.")
+    const journal = items.indexOf("Journal d'administration : qui, où, quand.")
+    expect(editor).toBeGreaterThan(-1)
+    expect(journal).toBe(editor + 1)
+    expect(items.indexOf('Personne d\'autre.')).toBeGreaterThan(journal)
   })
 
   it('rend le tableau des données traitées (§4)', () => {

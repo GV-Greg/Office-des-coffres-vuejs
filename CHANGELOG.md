@@ -8,6 +8,20 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-14] — Politique de confidentialité : le journal d'administration
+
+### Changed
+- **§6, nouvelle ligne** (`Legal.Privacy.Section6.AdminJournal`, après celle de l'éditeur) : pour mesurer l'utilisation du site, l'administrateur voit qui a fait une action avec un compte, où et quand, sans jamais en voir le contenu.
+- **§4** : une ligne pour cette finalité (auteur, lieu et date des actions faites avec un compte ; intérêt légitime). La phrase sous le tableau ne cite plus les « statistiques agrégées » parmi les usages exclus.
+- **§3 et §6, précisions** : le nom de qui inscrit une naissance reste caché aux autres lecteurs du registre, l'administrateur le voit dans son journal ; pour les stocks et la Salle des gardes, l'administrateur voit seulement qu'une inscription, un enregistrement, un bilan ou une modification de liste a eu lieu, où, quand et par qui. Les auteurs d'une entrée de liste et d'un bilan restent cachés aux joueurs comme avant.
+- **Douaniers** : §6 nomme aussi la demande, la validation, le refus et la révocation d'un douanier, et le réglage des douaniers ; §3 ne dit plus que le personnage qui a décidé d'une demande n'est « jamais affiché » : il ne l'est jamais aux joueurs, l'administrateur le voit dans son journal.
+- **Animation** : §6 dit que le journal montre aussi la création, le lancement, le tirage et la clôture d'une activité, créée avec ou sans compte, avec son nom et le pseudo d'organisateur saisi ; jamais les coffres, les propositions ni les lots.
+- Français et anglais ; date de la page mise à jour. Changement non substantiel (décision de Greg) : aucun e-mail.
+
+### Tests
+- Garde-fou `privacyAdminJournal.unit.test.js` : les textes validés au mot près, dans les deux langues, la place de la ligne dans §6, la ligne de §4, la date de mise à jour.
+- `PrivacyAdminJournalTexts.test.js` : second regard, écrit à partir des textes validés et non des fichiers ; les huit textes au mot près dans les deux langues, la ligne du journal et la date sur la page montée.
+
 ## [2026-12-14] — Export illustré : icônes à variante et images sans numéro
 
 ### Changed
