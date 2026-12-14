@@ -26,8 +26,8 @@
         "Preferences": {
           "Title": "Local storage — Preferences",
           "Purpose": "remember your interface choices (dark/light theme, French/English language), your default character, and your last inputs in tools available without an account (Watch Report, Mines Report, Stock Report, Animation: Crack the Code, Prize Grid).",
-          "Data": "your chosen theme, language, default character ID, cache of texts you have pasted into tools available without an account — for the Watch Report, the last paste of each type (villager list, visions, armies, groups, control of the area), replaced at each new paste, with no other history than the villager list of today and of yesterday, each kept with its game day (the older one is erased); these texts may name other players' characters, your inventory settings (categories, assignments, order, export options) when you use Stock Report without an account, the address of your last activity of each Animation type (Crack the Code, Prize Grid) that you created or opened without an account on this device, and, only if you tick “Stay logged in” when you log in, your email address, to prefill it on your next visit.",
-          "Retention": "until you clear site data from your browser, or withdraw your consent via the cookies banner. We ask for your choice again every six months.",
+          "Data": "your chosen theme, language, default character ID, kept per account, the list of your characters' IDs, cache of texts you have pasted into tools available without an account — for the Watch Report, the last paste of each type (villager list, visions, armies, groups, control of the area), replaced at each new paste, with no other history than the villager list of today and of yesterday, each kept with its game day (the older one is erased); these texts may name other players' characters, your inventory settings (categories, assignments, order, export options) when you use Stock Report without an account, the address of your last activity of each Animation type (Crack the Code, Prize Grid) that you created or opened without an account on this device, and, only if you tick “Stay logged in” when you log in, your email address, to prefill it on your next visit. These inputs are kept per character: with an account, each character finds its own and does not see the others'; without an account, they go into a separate “without an account” space. This arrangement keeps inputs from being mixed up, it does not protect them: everything kept remains readable by anyone who uses this browser.",
+          "Retention": "until you clear site data from your browser, or withdraw your consent via the cookies banner. We ask for your choice again every six months. A character's inputs are also erased from this browser when that character no longer exists, or when you delete your account from this browser. Logging out erases none of these inputs.",
           "LegalBasis": "your consent (GDPR art. 6.1.a, article 129 of the Belgian law of 13 June 2005 on electronic communications, transposing the ePrivacy Directive).",
           "IfDecline": "the site works normally, but your preferences and drafts are not remembered between visits."
         },
@@ -124,7 +124,7 @@
         "Stored": "Nothing is stored on our servers: the calculation happens in your browser. If you have accepted preference cookies, your browser keeps, for each week, the merged pasted reports, along with the prices and hourly rate you entered, so you find them again at your next paste. Without that consent, nothing is kept.",
         "Duration": "In your browser, until you clear the site's data or withdraw your consent to preference cookies, which erases them immediately.",
         "Audience": "No one but you: this data does not leave your browser, except what you choose to publish on the game forum.",
-        "Deletion": "No effect: the Mines report is not tied to any account."
+        "Deletion": "Nothing is stored on our servers. What this browser keeps for your characters is erased when you delete your account from this browser."
       },
       "MineRegistry": {
         "Title": "Mine Registry",
@@ -171,7 +171,7 @@
         "Stored": "Without an account, nothing is stored on our servers: the analysis happens in your browser. If you have accepted preference cookies, your browser keeps the last paste of each type, replaced at each new paste, to offer it again on your next visit. For the villager list, it keeps today's and yesterday's, each with its game day, and erases the older one: yesterday's is offered again as \"yesterday's list\". Without that consent, nothing is kept. With a recognised security role, the pasted nicknames are sent to the server to show the marks of the red and green lists; they are not stored. With an account and a recognised security role in a province, the report can also be recorded in the Customs Register: see \"The Guardroom\".",
         "Duration": "In your browser, until you clear the site's data or withdraw your consent to preference cookies, which erases them immediately.",
         "Audience": "No one but you: this data does not leave your browser, except the nicknames sent for the list marks (they are not stored), what you choose to publish on the game forum and, with an account and a recognised role, what you record in the Customs Register (see \"The Guardroom\").",
-        "Deletion": "No effect: the Watch is not tied to any account."
+        "Deletion": "Nothing is stored on our servers. What this browser keeps for your characters is erased when you delete your account from this browser."
       },
       "Security": {
         "Title": "The Guardroom",

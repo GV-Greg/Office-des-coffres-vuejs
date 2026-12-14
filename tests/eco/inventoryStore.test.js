@@ -18,11 +18,14 @@ import { push } from 'notivue'
 const SETTINGS = (data, version = 0, scope = { level: 'personal', id: 7, name: 'Artifice' }) => ({ data, version, updated_at: null, scope })
 const ok = data => Promise.resolve({ data })
 
-function setup({ loggedIn = true } = {}) {
+// `guest` : ce que l'espace « sans compte » du navigateur garde AVANT la connexion (les saisies sont rangées par personnage, 14/12/2026).
+function setup({ loggedIn = true, guest = {} } = {}) {
   setActivePinia(createPinia())
   const auth = useAuthStore()
-  if (loggedIn) auth.$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }, { id: 8, pseudo: 'Second' }] }, token: 'jeton' })
-  return { auth, cookies: useCookieStore(), store: useInventoryStore() }
+  const cookies = useCookieStore()
+  for (const [key, value] of Object.entries(guest)) cookies.setComfortData(key, value)
+  if (loggedIn) auth.$patch({ user: { id: 1, characters: [{ id: 7, pseudo: 'Artifice' }, { id: 8, pseudo: 'Second' }] }, token: 'jeton' })
+  return { auth, cookies, store: useInventoryStore() }
 }
 
 beforeEach(() => {
@@ -177,9 +180,10 @@ describe('avec un compte : le serveur, par personnage', () => {
 
 describe('première connexion : les réglages du navigateur passent en base, puis s\'effacent', () => {
   it('reprend les réglages locaux si le personnage n\'a encore rien, et ne les efface qu\'APRÈS la sauvegarde', async () => {
-    const { store, cookies } = setup()
-    cookies.setComfortData('inventory_cat_config', { custom: [{ key: 'a', fr: 'A', en: 'A' }], hiddenBuiltIn: ['animaux'] })
-    cookies.setComfortData('inventory_custom_cats', { Pain: 'alimentation' })
+    const { store, cookies } = setup({ guest: {
+      inventory_cat_config: { custom: [{ key: 'a', fr: 'A', en: 'A' }], hiddenBuiltIn: ['animaux'] },
+      inventory_custom_cats: { Pain: 'alimentation' },
+    } })
     http.get.mockReturnValue(ok({ settings: SETTINGS(null, 0) }))
     http.put.mockImplementation((url, body) => ok({ settings: SETTINGS(body.data, 1) }))
 
@@ -187,40 +191,37 @@ describe('première connexion : les réglages du navigateur passent en base, pui
 
     expect(http.put).toHaveBeenCalledTimes(1)
     expect(http.put.mock.calls[0][1]).toMatchObject({ version: 0, data: { itemCategories: { Pain: 'alimentation' }, hiddenBuiltIn: ['animaux'] } })
-    expect(cookies.getComfortData('inventory_custom_cats')).toBeNull()
-    expect(cookies.getComfortData('inventory_cat_config')).toBeNull()
+    expect(cookies.getGuestComfortData('inventory_custom_cats')).toBeNull()
+    expect(cookies.getGuestComfortData('inventory_cat_config')).toBeNull()
     expect(store.imported).toBe(true)
     expect(store.doc('personal').itemCategories).toEqual({ Pain: 'alimentation' })
     expect(push.success).toHaveBeenCalled()
   })
 
   it('si la sauvegarde échoue, le navigateur garde tout intact', async () => {
-    const { store, cookies } = setup()
-    cookies.setComfortData('inventory_custom_cats', { Pain: 'alimentation' })
+    const { store, cookies } = setup({ guest: { inventory_custom_cats: { Pain: 'alimentation' } } })
     http.get.mockReturnValue(ok({ settings: SETTINGS(null, 0) }))
     http.put.mockRejectedValue({ response: { status: 500, data: {} } })
 
     await store.load('personal')
 
-    expect(cookies.getComfortData('inventory_custom_cats')).toEqual({ Pain: 'alimentation' })
+    expect(cookies.getGuestComfortData('inventory_custom_cats')).toEqual({ Pain: 'alimentation' })
     expect(store.imported).toBe(false)
   })
 
   it('ne reprend rien si le personnage a déjà des réglages en base : la base fait foi', async () => {
-    const { store, cookies } = setup()
-    cookies.setComfortData('inventory_custom_cats', { Pain: 'alimentation' })
+    const { store, cookies } = setup({ guest: { inventory_custom_cats: { Pain: 'alimentation' } } })
     http.get.mockReturnValue(ok({ settings: SETTINGS({ exportColor: 'darkcyan' }, 2) }))
 
     await store.load('personal')
 
     expect(http.put).not.toHaveBeenCalled()
     expect(store.doc('personal').itemCategories).toEqual({})
-    expect(cookies.getComfortData('inventory_custom_cats')).toEqual({ Pain: 'alimentation' })
+    expect(cookies.getGuestComfortData('inventory_custom_cats')).toEqual({ Pain: 'alimentation' })
   })
 
   it('un document vide revenu du serveur en `[]` compte pour vide', async () => {
-    const { store, cookies } = setup()
-    cookies.setComfortData('inventory_custom_cats', { Pain: 'alimentation' })
+    const { store } = setup({ guest: { inventory_custom_cats: { Pain: 'alimentation' } } })
     http.get.mockReturnValue(ok({ settings: SETTINGS([], 1) }))
     http.put.mockImplementation((url, body) => ok({ settings: SETTINGS(body.data, 2) }))
 
@@ -229,17 +230,33 @@ describe('première connexion : les réglages du navigateur passent en base, pui
     expect(http.put.mock.calls[0][1].version).toBe(1)
   })
 
-  it('reprend aussi le collage du navigateur, sur le personnel seulement, quand rien n\'est enregistré', async () => {
-    const { store, cookies } = setup()
-    cookies.setComfortData('inventory_paste', '596Miches de pain2980')
+  it('ne reprend PAS le collage gardé sans compte : il reste dans l\'espace « sans compte » (Greg, 14/12/2026)', async () => {
+    const { store, cookies } = setup({ guest: { inventory_paste: '596Miches de pain2980' } })
     http.get.mockReturnValue(ok({ inventory: { raw: null, saved_at: null } }))
     http.put.mockReturnValue(ok({ inventory: {} }))
 
     const text = await store.loadPaste('personal')
 
-    expect(text).toBe('596Miches de pain2980')
-    expect(http.put).toHaveBeenCalledWith('characters/7/inventory/personal', { raw: '596Miches de pain2980' }, expect.anything())
-    expect(cookies.getComfortData('inventory_paste')).toBeNull()
+    expect(text).toBe('')
+    expect(http.put).not.toHaveBeenCalled()
+    expect(cookies.getGuestComfortData('inventory_paste')).toBe('596Miches de pain2980')
+  })
+
+  it('deux personnages l\'un après l\'autre : le premier à base vide prend les réglages sans compte, le second repart des défauts', async () => {
+    const { store, auth, cookies } = setup({ guest: { inventory_custom_cats: { Pain: 'alimentation' } } })
+    http.get.mockReturnValue(ok({ settings: SETTINGS(null, 0) }))
+    http.put.mockImplementation((url, body) => ok({ settings: SETTINGS(body.data, 1) }))
+
+    await store.load('personal')
+    expect(http.put).toHaveBeenCalledTimes(1)
+    expect(http.put.mock.calls[0][0]).toContain('characters/7/')
+    expect(cookies.getGuestComfortData('inventory_custom_cats')).toBeNull()
+
+    auth.setActiveCharacter(8)
+    await nextTick()
+    await store.load('personal')
+    expect(http.put).toHaveBeenCalledTimes(1) // rien de plus : il n'y a plus rien à reprendre
+    expect(store.doc('personal').itemCategories).toEqual({})
   })
 })
 

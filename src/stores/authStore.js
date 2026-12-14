@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { http } from '@/api.js'
 import { useCookieStore } from '@/stores/cookieStore'
 import i18n from '@/i18n/index'
@@ -42,11 +42,11 @@ export const useAuthStore = defineStore('auth', () => {
     (initialRememberMe ? localStorage.getItem('auth_refresh_token') : sessionStorage.getItem('auth_refresh_token')) || null
   )
   // Personnage par défaut : choix persistant (Profil), utilisé pour initialiser le
-  // personnage actif à chaque connexion.
-  const defaultCharacterId = ref(cookieStore.getComfortData('default_character_id', null))
+  // personnage actif à chaque connexion. Rangé PAR COMPTE (14/12/2026) : relu quand le compte change (plus bas).
+  const defaultCharacterId = ref(null)
   // Personnage actif : contexte en cours (Douane, Économie privée...), modifiable librement
   // en session via le sélecteur de la barre de nav sans toucher au choix par défaut.
-  const activeCharacterId = ref(defaultCharacterId.value)
+  const activeCharacterId = ref(null)
 
   // Getters
   const isLoggedIn  = computed(() => !!token.value)
@@ -65,6 +65,30 @@ export const useAuthStore = defineStore('auth', () => {
   const activeCharacter  = computed(() => findCharacterOrFirst(activeCharacterId.value))
   const defaultCharacter = computed(() => findCharacterOrFirst(defaultCharacterId.value))
 
+  // ── Rangement des données de confort (14/12/2026) : le cookieStore range par compte et par personnage, ce store lui dit
+  // qui est là. Rien n'est effacé à la déconnexion ni au changement de personnage : chacun retrouve ses saisies en revenant.
+  // Observateurs synchrones : une lecture faite juste après un changement de personnage lit déjà le bon espace.
+  const accountId = computed(() => (token.value && user.value ? user.value.id ?? null : null))
+  const characterIds = () => getCharacters.value.map(c => c.id)
+  const applyOwner = () => cookieStore.setOwner({
+    accountId: accountId.value,
+    characterId: accountId.value === null ? null : activeCharacter.value?.id ?? null,
+  })
+  // La liste des personnages vient du serveur : l'espace d'un personnage qui n'y est plus est effacé (cookieStore).
+  const reconcileAccount = () => {
+    if (accountId.value !== null) cookieStore.reconcileAccount(accountId.value, characterIds())
+  }
+  const enterAccount = () => {
+    cookieStore.setOwner({ accountId: accountId.value, characterId: null })
+    reconcileAccount()
+    defaultCharacterId.value = cookieStore.getComfortData('default_character_id', null)
+    activeCharacterId.value = defaultCharacterId.value
+    applyOwner()
+  }
+  enterAccount()
+  watch(accountId, enterAccount, { flush: 'sync' })
+  watch(() => activeCharacter.value?.id ?? null, applyOwner, { flush: 'sync' })
+
   // Persistance locale
   const setToken = (newToken) => {
     token.value = newToken
@@ -82,6 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
     } else {
       localStorage.removeItem('auth_user')
     }
+    reconcileAccount()
   }
 
   // localStorage si "Rester connecté" (persiste 30j), sessionStorage sinon (effacé à la
@@ -226,11 +251,15 @@ export const useAuthStore = defineStore('auth', () => {
       data: { password },
     })
 
+    // L'espace du compte (personnage par défaut) et ceux de ses personnages partent avec lui, avant que la session ne se vide.
+    const deletedAccountId = accountId.value
+    const deletedCharacterIds = characterIds()
+
     setToken(null)
     setUser(null)
     setRefreshToken(null, false)
 
-    cookieStore.setComfortData('default_character_id', null)
+    cookieStore.forgetAccount(deletedAccountId, deletedCharacterIds)
     cookieStore.setComfortData('last_login_email', null)
     cookieStore.setComfortData('remember_me_preference', null)
     defaultCharacterId.value = null

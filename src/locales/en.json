@@ -1,5 +1,6 @@
 {
   "Cookies": {
+    "StorageFull": "Your browser has run out of space: your latest inputs will not be kept for your next visit.",
     "Banner": {
       "Title": "Cookie Management",
       "Description": "Our site uses a single cookie, optional, and no advertising or tracking cookies.",

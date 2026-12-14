@@ -14,7 +14,7 @@
 
   // Date de dernière publication du contenu de cette politique — à mettre à jour manuellement
   // à chaque modification substantielle (Legal.Cookies.Section8 / draft).
-  const LAST_UPDATED = '2026-11-11'
+  const LAST_UPDATED = '2026-12-14'
   const lastUpdated = computed(() => new Intl.DateTimeFormat(
     locale.value === 'fr' ? 'fr-FR' : 'en-GB',
     { year: 'numeric', month: 'long', day: 'numeric' }

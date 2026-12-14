@@ -111,14 +111,16 @@ export const useInventoryStore = defineStore('inventory', () => {
   }
 
   // ─── Navigateur (sans compte) ────────────────────────────────────────────────
-  function readLocal() {
+  // `guest` : lire l'espace « sans compte » alors qu'un personnage est connecté. Un seul usage : la reprise des réglages (plus bas).
+  function readLocal({ guest = false } = {}) {
+    const read = guest ? (key, fallback) => cookies.getGuestComfortData(key, fallback) : (key, fallback) => cookies.getComfortData(key, fallback)
     return normalizeDoc({
-      ...obj(cookies.getComfortData(LOCAL.catConfig, {})),
-      itemCategories: cookies.getComfortData(LOCAL.cats, {}),
-      visibility: cookies.getComfortData(LOCAL.visibility, {}),
-      exportQtyFormat: cookies.getComfortData(LOCAL.qty, 'prefix'),
-      exportShowEcus: cookies.getComfortData(LOCAL.ecus, true),
-      exportWrapper: cookies.getComfortData(LOCAL.wrapper, 'none'),
+      ...obj(read(LOCAL.catConfig, {})),
+      itemCategories: read(LOCAL.cats, {}),
+      visibility: read(LOCAL.visibility, {}),
+      exportQtyFormat: read(LOCAL.qty, 'prefix'),
+      exportShowEcus: read(LOCAL.ecus, true),
+      exportWrapper: read(LOCAL.wrapper, 'none'),
     })
   }
 
@@ -136,9 +138,9 @@ export const useInventoryStore = defineStore('inventory', () => {
     cookies.setComfortData(LOCAL.wrapper, doc.exportWrapper)
   }
 
-  function clearLocalSettings() {
+  function clearGuestSettings() {
     for (const key of [LOCAL.catConfig, LOCAL.cats, LOCAL.visibility, LOCAL.qty, LOCAL.ecus, LOCAL.wrapper]) {
-      cookies.removeComfortData(key)
+      cookies.removeGuestComfortData(key)
     }
   }
 
@@ -188,17 +190,21 @@ export const useInventoryStore = defineStore('inventory', () => {
     return entry.promise
   }
 
-  /** Première connexion : si le personnage n'a encore rien en base et que le navigateur garde des réglages, ils sont repris, puis effacés d'ici. */
+  /**
+   * Première connexion : si le personnage n'a encore rien en base et que l'espace « sans compte » du navigateur garde des RÉGLAGES, ils sont
+   * repris, puis effacés d'ici. Le premier personnage à base vide les prend ; le suivant repart des réglages par défaut. L'inventaire COLLÉ,
+   * lui, n'est plus repris (Greg, 14/12/2026) : il reste dans l'espace « sans compte ».
+   */
   async function importLocalIfNeeded() {
     const entry = docs.personal
     if (!entry || !isEmptyData(entry.data)) return
-    const local = readLocal()
+    const local = readLocal({ guest: true })
     if (!hasContent(local)) return
     try {
       const settings = await api.saveSettings(characterId.value, 'personal', toPayload('personal', local), entry.version)
       entry.data = settings.data
       entry.version = settings.version
-      clearLocalSettings() // seulement APRÈS la sauvegarde réussie
+      clearGuestSettings() // seulement APRÈS la sauvegarde réussie
       imported.value = true
       push.success(t('MonBureau.ImportedFromBrowser'))
     } catch {
@@ -283,16 +289,9 @@ export const useInventoryStore = defineStore('inventory', () => {
       return history.value?.snapshots?.[0]?.raw ?? ''
     }
     try {
+      // Le collage gardé sans compte n'est PAS repris en base (Greg, 14/12/2026) : les deux espaces ne se parlent pas.
       const inventory = await api.getText(id, level)
-      let raw = inventory.raw ?? ''
-      // Première connexion : le collage gardé dans le navigateur est repris en base (personnel seulement), puis effacé d'ici.
-      const local = cookies.getComfortData(LOCAL.paste, '')
-      if (level === 'personal' && !raw && local.trim()) {
-        await api.putText(id, 'personal', local)
-        cookies.removeComfortData(LOCAL.paste)
-        raw = local
-      }
-      return raw
+      return inventory.raw ?? ''
     } catch (error) {
       push.error(apiMessage(error, locale(), t('MonBureau.SettingsLoadError')))
       return ''

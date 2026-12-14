@@ -1,7 +1,8 @@
 <script setup>
-  import { onMounted } from 'vue'
+  import { onMounted, watch } from 'vue'
   import { RouterView, useRoute } from 'vue-router'
-  import { Notivue, Notification, materialTheme } from 'notivue'
+  import { useI18n } from 'vue-i18n'
+  import { Notivue, Notification, materialTheme, push } from 'notivue'
   import { useCookieStore } from './stores/cookieStore'
   import CookiesBanner from './components/CookiesBanner.vue'
   import LoadingOverlay from './components/LoadingOverlay.vue'
@@ -12,6 +13,13 @@
 
   const cookieStore = useCookieStore()
   const route = useRoute()
+  const { t } = useI18n()
+
+  // Navigateur plein : une écriture des données de confort a échoué. Dit une fois par visite (le drapeau ne redescend pas) ;
+  // la saisie reste en mémoire, les outils continuent de marcher.
+  watch(() => cookieStore.storageFull, (full) => {
+    if (full) push.info(t('Cookies.StorageFull'))
+  }, { immediate: true })
 
   onMounted(async () => {
     cookieStore.initializeCookies()

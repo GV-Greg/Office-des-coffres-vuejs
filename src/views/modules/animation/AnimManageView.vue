@@ -1,5 +1,5 @@
 <script setup>
-  import { ref, shallowRef } from 'vue'
+  import { ref, shallowRef, watch } from 'vue'
   import { RouterLink } from 'vue-router'
   import { push } from 'notivue'
   import { apiMessage } from '@/stores/mandateStore'
@@ -29,7 +29,7 @@
   const slug = ref(String(cookieStore.getComfortData(kind.slugKey, '') ?? ''))
   // Une activité mémorisée sur cet appareil (cookies de confort acceptés) : elle existe déjà, inutile de proposer d'en ouvrir une autre.
   // Sans cookies acceptés, rien n'est mémorisé : l'encart de création reste proposé.
-  const hasRemembered = slug.value.trim() !== ''
+  const hasRemembered = ref(slug.value.trim() !== '')
   const password = ref('')
   const item = ref(null)
   const gestures = shallowRef(null)
@@ -72,6 +72,16 @@
     gestures.value = null
     password.value = ''
   }
+
+  // L'adresse mémorisée est rangée par personnage (14/12/2026) : quand le propriétaire change sans rechargement, l'activité ouverte est
+  // refermée (son mot de passe quitte la mémoire) et l'adresse est relue dans le nouvel espace.
+  watch(() => cookieStore.ownerKey, () => {
+    leave()
+    error.value = ''
+    resetSent.value = false
+    slug.value = String(cookieStore.getComfortData(kind.slugKey, '') ?? '')
+    hasRemembered.value = slug.value.trim() !== ''
+  })
 
   // La réponse est la même quoi qu'il arrive (le serveur ne révèle ni l'existence de l'activité ni la présence d'un email).
   function forgot() {
