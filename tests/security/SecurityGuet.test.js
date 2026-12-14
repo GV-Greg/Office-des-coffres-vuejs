@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { mount, flushPromises } from '@vue/test-utils'
+import { readLocale } from '../helpers/readLocale.js'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import { push } from 'notivue'
@@ -20,9 +20,9 @@ import { http } from '../../src/api.js'
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 
-const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(readFileSync(resolve(localesDir, 'fr.json'), 'utf-8'))
-const en = JSON.parse(readFileSync(resolve(localesDir, 'en.json'), 'utf-8'))
+// La langue assemblée (fichier principal + textes du module, `security.<langue>.json`), comme l'application la voit derrière la route.
+const fr = readLocale('fr')
+const en = readLocale('en')
 const read = path => readFileSync(resolve(process.cwd(), path), 'utf8')
 const real = name => read(`tests/fixtures/customs/collage-${name}.txt`)
 
@@ -43,7 +43,7 @@ const refuse = (status, messages) => Promise.reject({ response: { status, data: 
 
 const CITIES = [{ id: 1, name: 'Arras' }, { id: 2, name: 'Béthune' }]
 const ACCESS = (over = {}) => ({
-  province: { id: 3, name: 'Artois' }, role: 'prevot_des_marechaux', has_security_trio: true, today: '2026-10-27', earliest_day: '2026-10-20',
+  province: { id: 3, name: 'Artois' }, role: 'prevot_des_marechaux', has_security_trio: true, today: '2026-10-27', earliest_day: '2026-10-26',
   read_reports: true, write_reports: true, correct_reports: true, read_lists: true, write_lists: true, add_red_only: false,
   writable_cities: CITIES, readable_cities: CITIES, min_parser_version: 1, ...over,
 })
@@ -531,13 +531,13 @@ describe('Relevé de guet — avec un titre de sécurité', () => {
     expect(find(w, 'guet-preview-error').text()).toContain('No recognised title.')
   })
 
-  it('le jour : seuls prévôt et connétable choisissent (du plus ancien permis à aujourd\'hui, dits par le serveur)', async () => {
+  it('le jour : seuls prévôt et connétable choisissent, le jour même ou la veille (14/12/2026) — les bornes sont celles que dit le serveur', async () => {
     const w = await mountGuet({ loggedIn: true, access: ACCESS() })
-    const options = w.findAll('[data-testid="guet-day"] option').map(o => o.element.value)
+    expect(w.findAll('[data-testid="guet-day"] option').map(o => o.element.value)).toEqual(['2026-10-27', '2026-10-26'])
 
-    expect(options[0]).toBe('2026-10-27')
-    expect(options).toContain('2026-10-20')
-    expect(options).not.toContain('2026-10-19')
+    // Aucune règle côté site : une autre borne annoncée par le serveur donnerait une autre liste.
+    const wider = await mountGuet({ loggedIn: true, access: ACCESS({ earliest_day: '2026-10-24' }) })
+    expect(wider.findAll('[data-testid="guet-day"] option').map(o => o.element.value)).toEqual(['2026-10-27', '2026-10-26', '2026-10-25', '2026-10-24'])
 
     const capitaine = await mountGuet({ loggedIn: true, access: ACCESS({ correct_reports: false, role: 'capitaine' }) })
     expect(capitaine.find('[data-testid="guet-day"]').exists()).toBe(false)
@@ -601,11 +601,12 @@ describe('Relevé de guet — inscription au Registre de douane', () => {
 
   it('un jour passé choisi par le prévôt envoie sa date', async () => {
     const w = await ready()
-    await find(w, 'guet-day').setValue('2026-10-22')
+    await find(w, 'guet-day').setValue('2026-10-26')
+    await flushPromises()
     await find(w, 'guet-save').trigger('click')
     await flushPromises()
 
-    expect(saveCalls()[0][1].date).toBe('2026-10-22')
+    expect(saveCalls()[0][1].date).toBe('2026-10-26')
   })
 
   it('des armées collées plus tôt AUJOURD\'HUI et retrouvées au rechargement sont inscrites avec le reste', async () => {
@@ -676,8 +677,8 @@ describe('Relevé de guet — un relevé de ce jour existe déjà (Greg, 24/11/2
   const REPORT = (over = {}) => ({ id: 5, city_id: 1, reported_on: '2026-10-27', sections: {}, sections_present: ['guet', 'armies_groups'], by_me: true, can_complete: true, can_correct: false, ...over })
   const reportCalls = () => http.get.mock.calls.filter(([url]) => url.endsWith('customs-reports'))
 
-  it('le bandeau le dit SIMPLEMENT, au-dessus des cases de collage et hors de la plaque d\'inscription', async () => {
-    const w = await mountGuet({ loggedIn: true, access: ACCESS(), reports: REPORT() })
+  it('le bandeau le dit SIMPLEMENT, au-dessus des cases de collage et hors de la plaque d\'inscription (rien à retirer : le relevé n\'a que le guet)', async () => {
+    const w = await mountGuet({ loggedIn: true, access: ACCESS(), reports: REPORT({ sections_present: ['guet'] }) })
 
     expect(reportCalls()[0][0]).toBe('characters/7/customs-reports')
     expect(reportCalls()[0][1].params).toEqual({ city_id: 1, date: '2026-10-27' })
@@ -709,6 +710,9 @@ describe('Relevé de guet — un relevé de ce jour existe déjà (Greg, 24/11/2
 
     await find(w, 'guet-save').trigger('click')
     await flushPromises()
+    expect(saveCalls()).toHaveLength(0) // un retrait se confirme d'abord (Greg, 13/12/2026)
+    await find(w, 'guet-removal-confirm').trigger('click')
+    await flushPromises()
 
     const body = saveCalls()[0][1]
     expect(body.remove_sections).toEqual(['visions'])
@@ -721,6 +725,7 @@ describe('Relevé de guet — un relevé de ce jour existe déjà (Greg, 24/11/2
     expect(find(w, 'guet-save').attributes('disabled')).toBeUndefined() // retirer les visions est un geste
 
     await find(w, 'guet-save').trigger('click')
+    await find(w, 'guet-removal-confirm').trigger('click')
     await flushPromises()
     expect(saveCalls()[0][1]).toEqual({ city_id: 1, sections: {}, remove_sections: ['visions'] })
 
@@ -732,8 +737,204 @@ describe('Relevé de guet — un relevé de ce jour existe déjà (Greg, 24/11/2
   })
 
   it('en anglais', async () => {
-    const w = await mountGuet({ loggedIn: true, access: ACCESS(), reports: REPORT(), locale: 'en' })
+    const w = await mountGuet({ loggedIn: true, access: ACCESS(), reports: REPORT({ sections_present: ['guet'] }), locale: 'en' })
 
     expect(find(w, 'guet-existing').text()).toBe('A report for 27/10/1474 already exists for this town.')
+  })
+})
+
+describe('Relevé de guet — avertissement avant le retrait d\'une section (Greg, 13/12/2026)', () => {
+  const REPORT = (present) => ({ id: 5, city_id: 1, reported_on: '2026-10-27', sections: {}, sections_present: present, by_me: true, can_complete: true, can_correct: false })
+  const withReport = (present, locale = 'fr') => mountGuet({ loggedIn: true, access: ACCESS(), reports: REPORT(present), locale })
+  const BASE = { fr: 'Un relevé du 27/10/1474 existe déjà pour cette ville.', en: 'A report for 27/10/1474 already exists for this town.' }
+  const modal = w => find(w, 'guet-removal-modal')
+  async function clickSave(w) {
+    await find(w, 'guet-save').trigger('click')
+    await flushPromises()
+  }
+
+  describe('le bandeau nomme ce qui sera retiré', () => {
+    it.each([
+      [['guet', 'visions'], 'Ses visions en seront retirées : leur case n\'a rien à inscrire.', 'Its visions will be removed: their box has nothing to enter.'],
+      [['guet', 'armies_groups'], 'Ses armées et groupes en seront retirés : leur case n\'a rien à inscrire.', 'Its armies and groups will be removed: their box has nothing to enter.'],
+      [['guet', 'visions', 'armies_groups'], 'Ses visions, ses armées et groupes en seront retirés : leurs cases n\'ont rien à inscrire.', 'Its visions and its armies and groups will be removed: their boxes have nothing to enter.'],
+    ])('relevé %j, cases vides', async (present, french, english) => {
+      expect(find(await withReport(present), 'guet-existing').text()).toBe(`${BASE.fr} ${french}`)
+      expect(find(await withReport(present, 'en'), 'guet-existing').text()).toBe(`${BASE.en} ${english}`)
+    })
+
+    it('la phrase suit les cases : une section dont la case a de quoi inscrire n\'est plus nommée', async () => {
+      const w = await withReport(['guet', 'visions', 'armies_groups'])
+      await fill(w, { armies: allArmies('fr') })
+      expect(find(w, 'guet-existing').text()).toBe(`${BASE.fr} Ses visions en seront retirées : leur case n'a rien à inscrire.`)
+
+      await fill(w, { visions: real('visions-fr') })
+      expect(find(w, 'guet-existing').text()).toBe(BASE.fr)
+    })
+
+    it('un collage dont RIEN n\'est lu pour ce jour compte comme une case vide : la section est nommée, puis retirée', async () => {
+      const w = await withReport(['guet', 'visions'])
+      await fill(w, { today: real('guet-fr'), visions: 'ceci n\'est pas un journal de visions' })
+      expect(find(w, 'guet-existing').text()).toBe(`${BASE.fr} Ses visions en seront retirées : leur case n'a rien à inscrire.`)
+
+      await clickSave(w)
+      await find(w, 'guet-removal-confirm').trigger('click')
+      await flushPromises()
+      expect(saveCalls()[0][1].remove_sections).toEqual(['visions'])
+      expect(Object.keys(saveCalls()[0][1].sections)).toEqual(['guet'])
+    })
+  })
+
+  describe('la fenêtre de confirmation', () => {
+    it('sans retrait (remplacement ou complément) : aucune fenêtre, l\'inscription part tout de suite', async () => {
+      const w = await withReport(['guet'])
+      await fill(w, { today: real('guet-fr'), visions: real('visions-fr') })
+      await clickSave(w)
+
+      expect(modal(w).exists()).toBe(false)
+      expect(saveCalls()).toHaveLength(1)
+      expect(saveCalls()[0][1].remove_sections).toBeUndefined()
+    })
+
+    it('avec retrait : la fenêtre s\'ouvre, rien n\'est envoyé ; elle dit le jour, la ville et la section', async () => {
+      const w = await withReport(['guet', 'visions'])
+      await fill(w, { today: real('guet-fr') })
+      expect(modal(w).exists()).toBe(false)
+      await clickSave(w)
+
+      expect(saveCalls()).toHaveLength(0)
+      expect(modal(w).attributes('role')).toBe('dialog')
+      expect(modal(w).attributes('aria-modal')).toBe('true')
+      expect(modal(w).find('h3').text()).toBe('Retirer une partie du relevé ?')
+      expect(find(w, 'guet-removal-text').text()).toBe('Le relevé du 27/10/1474 pour Arras contient des visions. En l\'inscrivant ainsi, elles en seront retirées. L\'ancienne version reste archivée.')
+      expect(find(w, 'guet-removal-confirm').text()).toBe('Inscrire et retirer')
+    })
+
+    it.each([
+      [['guet', 'armies_groups'], 'Le relevé du 27/10/1474 pour Arras contient des armées et groupes. En l\'inscrivant ainsi, ils en seront retirés. L\'ancienne version reste archivée.', 'The report for 27/10/1474 for Arras contains armies and groups. Entering it this way will remove them. The previous version stays archived.'],
+      [['guet', 'visions', 'armies_groups'], 'Le relevé du 27/10/1474 pour Arras contient des visions, des armées et groupes. En l\'inscrivant ainsi, ils en seront retirés. L\'ancienne version reste archivée.', 'The report for 27/10/1474 for Arras contains visions and armies and groups. Entering it this way will remove them. The previous version stays archived.'],
+    ])('relevé %j : le texte dit les sections, en français et en anglais', async (present, french, english) => {
+      const w = await withReport(present)
+      await clickSave(w)
+      expect(find(w, 'guet-removal-text').text()).toBe(french)
+
+      const e = await withReport(present, 'en')
+      await clickSave(e)
+      expect(find(e, 'guet-removal-text').text()).toBe(english)
+      expect(modal(e).find('h3').text()).toBe('Remove part of the report?')
+      expect(find(e, 'guet-removal-confirm').text()).toBe('Enter and remove')
+    })
+
+    it('« Inscrire et retirer » envoie le retrait, ferme la fenêtre et scelle la plaque', async () => {
+      const w = await withReport(['guet', 'visions', 'armies_groups'])
+      await fill(w, { today: real('guet-fr') })
+      await clickSave(w)
+      await find(w, 'guet-removal-confirm').trigger('click')
+      await flushPromises()
+
+      expect(saveCalls()).toHaveLength(1)
+      expect(saveCalls()[0][1].remove_sections).toEqual(['visions', 'armies_groups'])
+      expect(modal(w).exists()).toBe(false)
+      expect(find(w, 'guet-sealed').exists()).toBe(true)
+    })
+
+    it.each([
+      ['la croix', w => find(w, 'modal-close').trigger('click')],
+      ['le fond', w => find(w, 'guet-removal-backdrop').trigger('click')],
+      ['Échap', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
+    ])('%s ferme sans rien envoyer ; les collages restent, et l\'on peut recommencer', async (_, close) => {
+      const w = await withReport(['guet', 'visions'])
+      await fill(w, { today: real('guet-fr') })
+      await clickSave(w)
+      await close(w)
+      await flushPromises()
+
+      expect(modal(w).exists()).toBe(false)
+      expect(saveCalls()).toHaveLength(0)
+      expect(find(w, 'guet-sealed').exists()).toBe(false)
+      expect(find(w, 'paste-today').element.value).toBe(real('guet-fr'))
+
+      await clickSave(w)
+      expect(modal(w).exists()).toBe(true)
+    })
+
+    it('charte §6.7 : pas de bouton « Annuler » dans la fenêtre ; le focus va à la croix, jamais au bouton qui inscrit', async () => {
+      const w = await withReport(['guet', 'visions'])
+      await clickSave(w)
+
+      expect(modal(w).findAll('button').map(b => b.attributes('data-testid'))).toEqual(['modal-close', 'guet-removal-confirm'])
+      expect(document.activeElement).toBe(find(w, 'modal-close').element)
+    })
+  })
+})
+
+describe('Relevé de guet — « Inscrire au registre » garde les collages comme « Confier au scribe » (14/12/2026)', () => {
+  // La cause de « la liste d'hier n'est jamais reproposée » : qui inscrivait sans exporter ne gardait rien dans le navigateur.
+  const at = iso => vi.setSystemTime(new Date(iso))
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }))
+  const day = (date) => ACCESS({ today: date, earliest_day: date })
+  async function saveOnly(w) {
+    await find(w, 'guet-save').trigger('click')
+    await flushPromises()
+  }
+
+  it('un vrai rechargement le lendemain : la liste inscrite hier est proposée comme « liste d\'hier », sans être passée par « Confier au scribe »', async () => {
+    // Une visite = des magasins NEUFS, qui ne savent que ce que le navigateur a gardé (choix des cookies compris).
+    async function visit(date) {
+      at(`${date}T12:00:00Z`)
+      pinia = createPinia()
+      setActivePinia(pinia)
+      useCookieStore().initializeCookies()
+      useAuthStore().$patch({ user: { id: 1, characters: [{ id: 7, pseudo: 'Artifice', city_id: null }] }, token: 'jeton' })
+      return mountGuet({ access: day(date), again: true })
+    }
+    localStorage.setItem('cookie-consent', JSON.stringify({ preferences: true, choiceMadeAt: new Date('2026-10-01T12:00:00Z').getTime() }))
+
+    const w = await visit('2026-10-27')
+    await fill(w, { today: aujourdhui })
+    await saveOnly(w)
+    expect(saveCalls()).toHaveLength(1)
+    expect(writeText).not.toHaveBeenCalled() // jamais exporté
+    w.unmount()
+
+    const next = await visit('2026-10-28')
+
+    expect(find(next, 'paste-yesterday').element.value).toBe(aujourdhui)
+    expect(find(next, 'yesterday-prefilled').exists()).toBe(true)
+    expect(find(next, 'paste-today').element.value).toBe('')
+  })
+
+  it('les visions et les armées du jour sont gardées aussi : au rechargement le même jour, elles reviennent dans leur case', async () => {
+    at('2026-10-27T12:00:00Z')
+    const w = await mountGuet({ loggedIn: true, access: day('2026-10-27') })
+    useCookieStore().consent.preferences = true
+    await fill(w, { today: real('guet-fr'), visions: real('visions-fr'), armies: allArmies('fr') })
+    await saveOnly(w)
+
+    const again = await mountGuet({ loggedIn: true, access: day('2026-10-27'), again: true })
+    expect(find(again, 'paste-today').element.value).toBe(real('guet-fr'))
+    expect(find(again, 'paste-visions').element.value).toBe(real('visions-fr'))
+    expect(find(again, 'paste-armies-groups').element.value).toBe(allArmies('fr'))
+  })
+
+  it('sans les « Préférences » : rien n\'est gardé, l\'inscription part quand même', async () => {
+    at('2026-10-27T12:00:00Z')
+    const w = await mountGuet({ loggedIn: true, access: day('2026-10-27') })
+    await fill(w, { today: aujourdhui })
+    await saveOnly(w)
+
+    expect(saveCalls()).toHaveLength(1)
+    expect(Object.keys(localStorage).filter(key => key.startsWith('comfort-'))).toEqual([])
+  })
+
+  it('un refus du serveur : rien n\'est gardé (seule une inscription réussie garde)', async () => {
+    at('2026-10-27T12:00:00Z')
+    const w = await mountGuet({ loggedIn: true, access: day('2026-10-27') })
+    useCookieStore().consent.preferences = true
+    http.post.mockImplementation(() => refuse(422, { fr: 'Refusé.', en: 'Refused.' }))
+    await fill(w, { today: aujourdhui })
+    await saveOnly(w)
+
+    expect(useCookieStore().getComfortData('guet_lists', null)).toBeNull()
   })
 })

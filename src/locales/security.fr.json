@@ -1,0 +1,18 @@
+{
+  "SecurityWatch": {
+    "Removal": {
+      "Notice": {
+        "visions": "Ses visions en seront retirées : leur case n'a rien à inscrire.",
+        "armies_groups": "Ses armées et groupes en seront retirés : leur case n'a rien à inscrire.",
+        "both": "Ses visions, ses armées et groupes en seront retirés : leurs cases n'ont rien à inscrire."
+      },
+      "Title": "Retirer une partie du relevé ?",
+      "Text": {
+        "visions": "Le relevé du {date} pour {city} contient des visions. En l'inscrivant ainsi, elles en seront retirées. L'ancienne version reste archivée.",
+        "armies_groups": "Le relevé du {date} pour {city} contient des armées et groupes. En l'inscrivant ainsi, ils en seront retirés. L'ancienne version reste archivée.",
+        "both": "Le relevé du {date} pour {city} contient des visions, des armées et groupes. En l'inscrivant ainsi, ils en seront retirés. L'ancienne version reste archivée."
+      },
+      "Confirm": "Inscrire et retirer"
+    }
+  }
+}

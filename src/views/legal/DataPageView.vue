@@ -4,6 +4,7 @@
   import { useI18n } from 'vue-i18n'
   import SelectorMenu from '@/components/SelectorMenu.vue'
   import { goBackOrWelcome } from '@/modules/goBackOrWelcome'
+  import { formatLegalDate } from '@/modules/legalDate'
   // Niveau d'accès et couleur de badge : lus dans dataPageSections.js, jamais écrits ici. Badge à
   // côté du titre de chaque section — pas au sommaire (choix de Greg, 06/10/2026).
   import { DATA_PAGE_SECTIONS, BADGE_CLASSES } from '@/modules/dataPageSections'
@@ -23,10 +24,7 @@
 
   // Date de dernière modification de CETTE page (fil 05-corrections, C4) = date de MISE EN LIGNE (front #90).
   const LAST_UPDATED = '2026-11-28'
-  const lastUpdated = computed(() => new Intl.DateTimeFormat(
-    locale.value === 'fr' ? 'fr-FR' : 'en-GB',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  ).format(new Date(LAST_UPDATED)))
+  const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 
   // Les questions, dans le même ordre pour tous les outils (brief §4, fil 05-corrections C2). Une
   // section ne porte que celles qui la concernent : la clé absente n'est pas affichée.

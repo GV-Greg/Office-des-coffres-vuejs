@@ -313,6 +313,81 @@ describe('Cookie Store', () => {
       expect(store.comfortData.locale).toBe('en')
     })
 
+    describe('le choix est lu avant toute écriture (14/12/2026)', () => {
+      const OLD_BAG = JSON.stringify({ theme: 'light', locale: 'en', guet_lists: { '2026-12-13': 'liste' } })
+      const ACCEPTED = JSON.stringify({ preferences: true, choiceMadeAt: 1796119200000 })
+      const comfortWrites = () => localStorageMock.setItem.mock.calls.filter(([key]) => key.startsWith('comfort-'))
+
+      it('ancien sac trouvé sans choix : il n\'est ni réécrit ni effacé, mais ce qui est commun au navigateur est lu', () => {
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        localStorageMock.setItem.mockClear()
+
+        store.initializeCookies()
+
+        expect(comfortWrites()).toEqual([])
+        expect(localStorageMock.removeItem).not.toHaveBeenCalledWith('comfort-cookies')
+        expect(localStorageMock._raw['comfort-cookies']).toBe(OLD_BAG)
+        expect(store.comfortData.theme).toBe('light')
+        expect(store.getComfortData('guet_lists', null)).toBeNull() // une saisie sans propriétaire n'est plus relue
+      })
+
+      it('ancien sac trouvé avec un choix sans date (qui ne vaut pas un accord) ou avec un refus : pas d\'écriture non plus', () => {
+        for (const consent of [{ preferences: true }, { preferences: false, choiceMadeAt: 1796119200000 }]) {
+          localStorageMock.clear()
+          setActivePinia(createPinia())
+          localStorageMock.setItem('cookie-consent', JSON.stringify(consent))
+          localStorageMock.setItem('comfort-cookies', OLD_BAG)
+          localStorageMock.setItem.mockClear()
+
+          useCookieStore().initializeCookies()
+
+          expect(comfortWrites()).toEqual([])
+          expect(localStorageMock._raw['comfort-cookies']).toBe(OLD_BAG)
+        }
+      })
+
+      it('« Préférences » acceptées : le sac est réécrit filtré, une seule fois (témoin)', () => {
+        localStorageMock.setItem('cookie-consent', ACCEPTED)
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        localStorageMock.setItem.mockClear()
+
+        store.initializeCookies()
+
+        expect(JSON.parse(localStorageMock._raw['comfort-cookies'])).toEqual({ theme: 'light', locale: 'en' })
+        expect(comfortWrites()).toHaveLength(1)
+      })
+
+      it('ancien format du choix (`cookie-comply`) : migré D\'ABORD, puis le sac est réécrit filtré si l\'ancien choix acceptait ; sinon il reste tel quel', () => {
+        localStorageMock.setItem('cookie-comply', JSON.stringify(['comfort', 'session']))
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        store.initializeCookies()
+        expect(store.hasAcceptedPreferences).toBe(true)
+        expect(JSON.parse(localStorageMock._raw['comfort-cookies'])).toEqual({ theme: 'light', locale: 'en' })
+
+        localStorageMock.clear()
+        setActivePinia(createPinia())
+        localStorageMock.setItem('cookie-comply', JSON.stringify(['session']))
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        useCookieStore().initializeCookies()
+        expect(localStorageMock._raw['comfort-cookies']).toBe(OLD_BAG)
+      })
+
+      it('après la bannière : accepter écrase l\'ancien sac par le sac filtré, refuser l\'efface', () => {
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        store.initializeCookies()
+        store.acceptPreferences()
+        expect(JSON.parse(localStorageMock._raw['comfort-cookies'])).toEqual({ theme: 'light', locale: 'en' })
+
+        localStorageMock.clear()
+        setActivePinia(createPinia())
+        localStorageMock.setItem('comfort-cookies', OLD_BAG)
+        const refused = useCookieStore()
+        refused.initializeCookies()
+        refused.declinePreferences()
+        expect(localStorageMock._raw['comfort-cookies']).toBeUndefined()
+      })
+    })
+
     it('setTheme et setLocale passent par le même mécanisme de confort', () => {
       store.acceptPreferences()
       store.setTheme('light')

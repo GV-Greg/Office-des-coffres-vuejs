@@ -10,6 +10,9 @@ import { readLegalLocale } from '../helpers/readLocale.js'
 /*
   Textes de la politique de confidentialité validés par Greg (Legal.Privacy) : les chaînes ci-dessous sont recopiées de
   l'échange de validation, jamais des fichiers de langue. Un écart d'un caractère (apostrophe, espace, ponctuation) fait échouer.
+
+  La date de dernière modification (plus bas) ne dépend plus du fuseau de la machine depuis le 14/12/2026 : la page la lit en UTC
+  (`modules/legalDate.js`). Avant, ce test n'était vert que sur une machine à l'heure d'UTC ou en avance sur elle.
 */
 
 const privacy = lang => readLegalLocale(lang).Legal.Privacy

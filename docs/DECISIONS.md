@@ -4,6 +4,23 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Signal au changement de personnage : halo et transition du nom (14/12/2026)
+
+**Contexte.** Changer de personnage dans la barre du haut ne se voyait pas : le nom changeait dans le bouton, rien
+d'autre. Avec des données rangées par personnage, se tromper de personnage a des suites. Trois formes ont été proposées :
+A (halo autour du bouton et transition du nom), B (message à l'écran), C (face du bouton qui s'éclaire).
+
+**Décision** (Greg, 14/12/2026). **Forme A seule.** Le nom arrive par un fondu et un glissement, un halo violet extérieur
+au bouton s'éteint ; les deux animations sont finies, jouées une fois, déclarées dans `tailwind.config.js` et employées
+derrière `motion-safe:`. Une seule zone `role="status"` cachée, hors du bouton, annonce « Personnage actif : {pseudo} ».
+Rien au chargement de la page. La face du bouton et sa variable `--glow` ne changent pas ; la forme C n'est pas codée.
+
+**Conséquences.** Le signal est une animation automatique finie, bornée par le budget de 3 s de la charte (§8), pas par
+la fourchette des transitions courtes (120 à 200 ms, réponse à un geste) : 600 ms pour le nom, qui arrive de la droite,
+et 1,8 s pour le halo. Aux premières valeurs (200 ms et 800 ms), Greg ne voyait pas le signal à l'écran. En mouvement réduit, rien ne
+bouge et l'annonce reste. Un lecteur d'écran peut dire le pseudo deux fois (l'annonce, puis le nom du bouton) : non
+essayé avec un lecteur d'écran.
+
 ## Données gardées dans le navigateur : rangées par personnage (14/12/2026)
 
 **Contexte.** Toutes les données de confort vivaient dans un seul sac (`comfort-cookies`), commun au navigateur. Un joueur

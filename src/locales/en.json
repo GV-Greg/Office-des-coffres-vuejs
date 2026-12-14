@@ -377,6 +377,7 @@
     "Label": "Office bar",
     "Home": "Home",
     "CharacterSelector": "Switch character",
+    "ActiveCharacterAnnounce": "Active character: {pseudo}",
     "Logout": "Log out",
     "LoggedOut": "You have been logged out.",
     "Admin": "Admin",

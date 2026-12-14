@@ -4,6 +4,7 @@
   import { useI18n } from 'vue-i18n'
   import SelectorMenu from '@/components/SelectorMenu.vue'
   import { goBackOrWelcome } from '@/modules/goBackOrWelcome'
+  import { formatLegalDate } from '@/modules/legalDate'
 
   const { t, tm, rt, locale } = useI18n()
   const router = useRouter()
@@ -15,10 +16,7 @@
   // Date de dernière publication du contenu de cette politique — à mettre à jour manuellement
   // à chaque modification substantielle (Legal.Cookies.Section8 / draft).
   const LAST_UPDATED = '2026-12-14'
-  const lastUpdated = computed(() => new Intl.DateTimeFormat(
-    locale.value === 'fr' ? 'fr-FR' : 'en-GB',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  ).format(new Date(LAST_UPDATED)))
+  const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 
   // Liste "Ce que nous ne faisons pas" : tableau i18n plutôt que 5 clés numérotées. tm() renvoie
   // les messages précompilés (fonctions), pas des chaînes — rt() les résout dans le template,
