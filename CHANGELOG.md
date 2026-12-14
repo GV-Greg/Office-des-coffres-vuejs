@@ -8,6 +8,21 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-14] — Données gardées dans le navigateur : rangées par personnage
+
+### Changed
+- **Les saisies des outils sont rangées par personnage** (listes, visions et armées du Relevé de guet ; semaines, prix et taux du Bilan des mines ; adresses des activités d'Animation) : avec un compte, chaque personnage retrouve les siennes sans voir celles des autres ; sans compte, elles vont dans un espace « sans compte ». Le personnage par défaut est rangé par compte ; thème, langue, « Rester connecté » et adresse mémorisée restent communs au navigateur. Le rangement se fait dans `cookieStore`, d'après la clé.
+- **Rien n'est effacé à la déconnexion.** Les saisies d'un personnage partent quand il n'existe plus, ou à la suppression du compte depuis ce navigateur ; le retrait du consentement efface tout.
+- **Une fois par navigateur**, les saisies déjà gardées dans l'ancien sac commun sont effacées ; thème, langue, choix des cookies et adresse restent.
+- **Relevé de guet, Bilan des mines, gestion d'une activité sans compte** : la page repart quand on change de personnage, se connecte ou se déconnecte sans recharger.
+- **Bilan des stocks** : l'inventaire collé sans compte n'est plus repris en base à la première connexion ; les réglages le sont toujours.
+- **Navigateur plein** : un message le dit une fois par visite ; les outils continuent de marcher.
+- **Page des cookies**, carte « Préférences » : le rangement par personnage, l'espace « sans compte », ce qui est effacé et quand, sans promesse de confidentialité ; elle cite la liste des identifiants de personnages gardée par compte. Français et anglais, textes validés par Greg ; date de la page mise à jour. Changement non substantiel.
+- **« Vos données »**, Bilan des mines et Relevé de guet, ligne « Si vous supprimez votre compte » : ce que le navigateur garde pour vos personnages est effacé à la suppression du compte depuis ce navigateur.
+
+### Tests
+- `comfortSpaces.test.js` : une clé, un emplacement ; deux personnages ; sans compte ; mise en ligne ; effacements ; navigateur plein. `AppStorageFull.test.js` : le message est dit une fois, même si l'écriture a échoué avant l'affichage de la page.
+
 ## [2026-12-14] — Politique de confidentialité : le journal d'administration
 
 ### Changed

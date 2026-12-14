@@ -362,13 +362,24 @@ describe('Auth Store', () => {
 
     it('purge les préférences liées au compte, sans toucher au consentement cookies', async () => {
       const cookieStore = useCookieStore()
-      cookieStore.setComfortData('default_character_id', 1)
+      // Le personnage par défaut est rangé par compte, les saisies par personnage (14/12/2026) : le compte est là quand elles s'écrivent.
+      store.setToken('tok789')
+      store.setUser(mockUser)
+      store.setDefaultCharacter(mockUser.characters[0].id)
+      cookieStore.setComfortData('guet_lists', { '2026-12-14': 'une liste' })
       cookieStore.setComfortData('last_login_email', 'test@test.com')
       cookieStore.setComfortData('theme', 'dark')
-      store.setToken('tok789')
       http.delete.mockResolvedValueOnce({})
 
       await store.deleteAccount('password123')
+
+      // L'espace du compte et celui de son personnage sont partis : un même compte recréé avec le même identifiant ne retrouverait rien.
+      store.setToken('tok790')
+      store.setUser(mockUser)
+      expect(cookieStore.getComfortData('guet_lists')).toBeNull()
+      expect(cookieStore.getComfortData('default_character_id')).toBeNull()
+      store.setToken(null)
+      store.setUser(null)
 
       // Référence morte (le personnage n'existe plus) et donnée personnelle (email) : les deux
       // n'ont pas à survivre à un effacement art. 17.

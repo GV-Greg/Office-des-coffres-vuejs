@@ -165,6 +165,9 @@
     }
   }
   watch(selectedMonday, loadWeekState, { immediate: true })
+  // Les semaines gardées sont rangées par personnage (14/12/2026) : quand le propriétaire change sans rechargement (autre personnage,
+  // connexion, déconnexion), la semaine affichée repart de ce que garde le nouvel espace.
+  watch(() => cookieStore.ownerKey, loadWeekState)
 
 /*
   calcul

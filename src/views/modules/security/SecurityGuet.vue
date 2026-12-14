@@ -32,7 +32,6 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
 
   // Clés du stockage « confort » : le dernier collage de chaque type, remplacé à chaque nouveau (texte légal du 22/11/2026).
   const GUET_LISTS_KEY = 'guet_lists' // { jour du jeu: liste } — aujourd'hui et hier seulement (modules/customsLists.js)
-  const GUET_OLD_LIST_KEY = 'guet_last_list' // ancienne clé : une liste SANS jour, abandonnée
   const VISIONS_LAST_KEY = 'guet_last_visions'
   const ARMIES_LAST_KEY = 'guet_last_armies_groups'
 
@@ -76,9 +75,8 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   // Un collage retrouvé d'une visite précédente n'est JAMAIS inscrit au Registre tant qu'on ne l'a pas modifié.
   const restored = reactive({ visions: false, armiesGroups: false })
 
-  onMounted(() => {
+  function loadSaved() {
     // La liste d'hier est celle gardée avec le jour d'HIER : celle d'aujourd'hui, déjà collée, ne la remplace plus au rechargement.
-    cookieStore.removeComfortData(GUET_OLD_LIST_KEY)
     const lists = cookieStore.getComfortData(GUET_LISTS_KEY, {})
     const gameToday = localGameDay()
     const saved = yesterdaysList(lists, gameToday)
@@ -105,7 +103,8 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
     }
     restore(VISIONS_LAST_KEY, visions, 'visions', true)
     restore(ARMIES_LAST_KEY, armiesGroups, 'armiesGroups')
-  })
+  }
+  onMounted(loadSaved)
 
   // ── Le résultat ──
   const parsed = ref(null)
@@ -128,6 +127,26 @@ import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   const bbcode = ref('')
   const copyFailed = ref(false)
   const sealed = ref(null)
+
+  // Les saisies sont rangées par personnage (14/12/2026) : quand le propriétaire change sans rechargement (autre personnage, connexion,
+  // déconnexion), la page REPART — cases vidées, résultat effacé — puis reprend ce que garde le nouvel espace. Sans cela, les collages du
+  // premier resteraient à l'écran et « Confier au scribe » les rangerait chez le second.
+  watch(() => cookieStore.ownerKey, () => {
+    yesterday.value = ''
+    today.value = ''
+    visions.value = ''
+    armiesGroups.value = ''
+    prefilledYesterday.value = false
+    restored.visions = false
+    restored.armiesGroups = false
+    parsed.value = null
+    report.value = null
+    previewError.value = ''
+    bbcode.value = ''
+    copyFailed.value = false
+    sealed.value = null
+    loadSaved()
+  })
   // Les collages reconnus, dans l'ordre des champs : ils accompagnent le message en spoiler.
   const recognisedPastes = (next, pastes) => [
     next.yesterday?.villagers.length && pastes.yesterday,

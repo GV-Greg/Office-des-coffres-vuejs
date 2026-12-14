@@ -1,5 +1,6 @@
 {
   "Cookies": {
+    "StorageFull": "Votre navigateur n'a plus de place : vos dernières saisies ne seront pas gardées pour votre prochaine visite.",
     "Banner": {
       "Title": "Gestion de vos cookies",
       "Description": "Notre site utilise un seul cookie, optionnel, et aucun cookie publicitaire ou de traçage.",

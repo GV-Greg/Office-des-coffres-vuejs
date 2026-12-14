@@ -426,6 +426,7 @@ describe('Relevé de guet — le dernier collage de chaque type (stockage « Pr�
       expect(find(w, 'paste-yesterday').element.value).toBe('') // celle du 21 est trop vieille, rien n'a été collé le 23
     })
 
+    // Son effacement du navigateur se fait à la mise en ligne du rangement par personnage (cookieStore, tests/cookies/comfortSpaces.test.js).
     it('l\'ancienne clé `guet_last_list` (une liste sans jour) est abandonnée : on ne sait plus de quel jour elle est', async () => {
       at('2026-11-23T12:00:00Z')
       const w = await mountGuet()
@@ -434,7 +435,6 @@ describe('Relevé de guet — le dernier collage de chaque type (stockage « Pr�
       const second = await mountGuet({ again: true })
 
       expect(find(second, 'paste-yesterday').element.value).toBe('')
-      expect(useCookieStore().getComfortData('guet_last_list')).toBeNull()
       expect(w).toBeTruthy()
     })
   })

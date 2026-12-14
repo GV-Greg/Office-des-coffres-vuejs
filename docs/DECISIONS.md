@@ -4,6 +4,31 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Données gardées dans le navigateur : rangées par personnage (14/12/2026)
+
+**Contexte.** Toutes les données de confort vivaient dans un seul sac (`comfort-cookies`), commun au navigateur. Un joueur
+qui a plusieurs personnages retrouvait chez l'un les collages de l'autre (listes du guet, semaines de mines).
+
+**Décision** (Greg, 14/12/2026). Quatre emplacements, tous sous le préfixe `comfort-` : le navigateur (thème, langue,
+« Rester connecté », adresse mémorisée), le compte (personnage par défaut), le personnage (saisies des outils), et un
+espace « sans compte ». Le rangement se décide **dans les fonctions centrales de `cookieStore`, d'après la clé** : les
+appelants ne changent pas, et une clé inconnue va à l'espace du personnage. `authStore` dit qui est là.
+
+- **Rien n'est effacé à la déconnexion** ni au changement de personnage. Effacé : tout au retrait du consentement ;
+  l'espace du compte et de ses personnages à la suppression du compte depuis ce navigateur ; l'espace d'un personnage
+  absent de la liste rendue par le serveur.
+- **À la mise en ligne**, une fois par navigateur, les anciennes saisies du sac commun sont effacées (elles n'avaient pas
+  de propriétaire) ; l'ancien personnage par défaut va au premier compte à qui il appartient, et s'efface sinon.
+- **Inventaire** : les réglages faits sans compte sont toujours repris par le premier personnage à base vide ;
+  l'inventaire collé sans compte ne l'est plus.
+- Les écrans qui gardent une saisie (Relevé de guet, Bilan des mines, gestion d'une activité sans compte) repartent quand
+  le propriétaire change sans rechargement (`cookieStore.ownerKey`).
+
+**Conséquences.** Le rangement cache, il ne protège pas : tout reste lisible dans le navigateur, et la page des cookies le
+dit. Un compte supprimé depuis un autre appareil, ou purgé, laisse ses espaces sur ce navigateur jusqu'au retrait du
+consentement : limite acceptée, aucune durée de vie n'est posée sur un espace. Les semaines de mines, une clé par semaine,
+ne sont pas bornées. Revenir en arrière : l'ancien code relit `comfort-cookies`, resté de la même forme.
+
 ## Icônes en deux listes et textes d'Animation à la demande (13/12/2026)
 
 **Contexte** — Le bundle d'entrée pesait 330,7 Ko brut pour un seuil d'alerte de 300 Ko. Deux blocs y pesaient sans servir
