@@ -16,7 +16,7 @@
   // à chaque modification substantielle (Legal.Privacy.Section10 / draft).
   // Date de la dernière modification (le jour du commit : la PR est fusionnée peu après). La page « Vos
   // données » (DataPageView.vue) tient sa propre date, qui n'a pas à suivre celle-ci.
-  const LAST_UPDATED = '2026-12-11'
+  const LAST_UPDATED = '2026-12-14'
   const lastUpdated = computed(() => new Intl.DateTimeFormat(
     locale.value === 'fr' ? 'fr-FR' : 'en-GB',
     { year: 'numeric', month: 'long', day: 'numeric' }
@@ -242,6 +242,7 @@
             <ul class="list-disc list-inside space-y-2">
               <li>{{ t('Legal.Privacy.Section6.Yourself') }}</li>
               <li>{{ t('Legal.Privacy.Section6.Editor') }}</li>
+              <li>{{ t('Legal.Privacy.Section6.AdminJournal') }}</li>
               <li>{{ t('Legal.Privacy.Section6.CouncilOffices') }}</li>
               <li>{{ t('Legal.Privacy.Section6.ProvincePlayers') }}</li>
               <!-- Avant « Personne d'autre en dehors de ce qui précède », qui clôt l'énumération. -->
