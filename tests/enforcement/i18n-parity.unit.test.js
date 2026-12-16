@@ -194,12 +194,14 @@ describe('Textes de l\'Économie et de Mon bureau chargés à la demande (15/12/
 
   it.each([
     // Les deux modules d'export, employés par les seules pages de l'Économie (derrière `economyPage`).
-    ['EconomyExport', readEconomyLocale, /^modules\/mine(Day)?BBcode\.js$/, /mine(Day)?BBcode'/, /^(views\/modules\/economy|components\/mines|modules\/mineDayBBcode)/],
+    ['EconomyExport', ['EconomyExport', 'EconomyReserves'], readEconomyLocale, /^modules\/mine(Day)?BBcode\.js$/, /mine(Day)?BBcode'/, /^(views\/modules\/economy|components\/mines|modules\/mineDayBBcode)/],
+    // Les réserves (16/12/2026) : le bloc, sa fenêtre et leur composable, plus les pages du module.
+    ['EconomyReserves', ['EconomyExport', 'EconomyReserves'], readEconomyLocale, /^(views\/modules\/economy\/|components\/economy\/InventoryReserve|use\/useInventoryReserves\.js$)/, /InventoryReserve(Modal|sBlock)\.vue'|useInventoryReserves'/, /^(views\/modules\/economy\/|components\/economy\/InventoryReserve)/],
     // ProvinceView n'est plus reliée à aucune route.
-    ['DeskExport', readDeskLocale, /^modules\/provinceBBcode\.js$/, /provinceBBcode'/, /^views\/(MonBureauView|ProvinceView)\.vue$/],
-  ])('%s : seul bloc de son fichier, lu par son export, lui-même employé par son module', (bloc, lire, lecteur, importe, zone) => {
+    ['DeskExport', ['DeskExport'], readDeskLocale, /^modules\/provinceBBcode\.js$/, /provinceBBcode'/, /^views\/(MonBureauView|ProvinceView)\.vue$/],
+  ])('%s : bloc prévu de son fichier, lu par ses seuls lecteurs, eux-mêmes employés par leur module', (bloc, blocs, lire, lecteur, importe, zone) => {
     for (const lang of ['fr', 'en']) {
-      expect(Object.keys(lire(lang))).toEqual([bloc])
+      expect(Object.keys(lire(lang))).toEqual(blocs)
       expect(Object.keys(readMainLocale(lang))).not.toContain(bloc)
     }
     const lecteurs = contenus.filter(([, code]) => new RegExp(`['"\`]${bloc}\\.`).test(code)).map(([nom]) => nom)

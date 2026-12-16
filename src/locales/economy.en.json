@@ -17,5 +17,50 @@
       "DayValue": "{date}: {value}",
       "DayConsumption": "{date}: {stone} tons of stone, {iron} ounces of iron"
     }
+  },
+  "EconomyReserves": {
+    "Title": "Reserves",
+    "New": "New reserve",
+    "EditTitle": "Edit reserve",
+    "Empty": "No reserves. Set quantities aside to see what remains available.",
+    "Name": "Reserve name",
+    "Item": "Item",
+    "Quantity": "Quantity",
+    "AddItem": "Add an item",
+    "RemoveItem": "Remove \"{item}\"",
+    "Save": "Save",
+    "Edit": "Edit",
+    "Deactivate": "Deactivate",
+    "Reactivate": "Reactivate",
+    "Inactive": "Deactivated reserves ({n})",
+    "ItemLine": "reserved {reserved} · available {available}",
+    "Alert": "The stock no longer covers your reserves: {items}. Nothing has been changed.",
+    "ItemDetail": "{item} (reserved: {reserved}, in stock: {stock})",
+    "Refused": "Reserve not saved: your active reserves would exceed the stock shown for {items}.",
+    "Malformed": "Give the reserve a name and at least one item, with a whole quantity of at least 1.",
+    "Saved": "Reserve \"{name}\" saved.",
+    "Deactivated": "Reserve \"{name}\" deactivated.",
+    "Reactivated": "Reserve \"{name}\" reactivated.",
+    "LoadError": "Unable to load the reserves.",
+    "ExportWith": "With reserves",
+    "ExportWithout": "Without reserves",
+    "RecordRefused": "This inventory does not cover your reserves: {items}. Correct them before saving it to the registry.",
+    "Help": "With an account, create a reserve to set quantities aside, for example 'Army: 200 loaves'. Each reserved item then shows what remains available. A reserve cannot exceed the stock shown; when it is no longer needed, deactivate it.",
+    "Dated": {
+      "Title": "Reserves on {date}",
+      "Hint": "Enter the reserves of that day, or leave this empty. They will only be saved with the registry entry. Your current reserves do not change.",
+      "Empty": "No reserves entered for this date.",
+      "Restored": "These reserves come from the entry already made for this date.",
+      "Locked": "An entry from before you took office already exists for this date: its reserves cannot be changed.",
+      "Remove": "Remove",
+      "Confirm": "Confirm",
+      "Refused": "Reserve not added: the reserves of that day would exceed the stock shown for {items}.",
+      "NotCovered": "This inventory does not cover the reserves entered for that day: {items}. Correct them before saving it to the registry."
+    },
+    "Registry": {
+      "Title": "Reserves on that day",
+      "None": "No reserves recorded for that day.",
+      "Unknown": "This entry says nothing about reserves."
+    }
   }
 }

@@ -1,21 +1,20 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { addDays, daysBetween, departure, mandateBilans, predecessorEntries, emptyPeriods, ascending } from '../../src/modules/inventoryRegistry'
+import { daysBetween, departure, mandateBilans, ascending } from '../../src/modules/inventoryRegistry'
 
 /*
   Lectures du Registre des stocks (PR 3b ; réponses de Cowork 12). Un inventaire est un instantané : le bilan d'un mandat est l'évolution entre
   deux photos. Départ = dernière inscription au plus tard le jour d'entrée en fonction (l'inventaire hérité), à défaut la première du mandat ;
   arrivée = dernière inscription STRICTEMENT avant la date du bilan. Jamais un bilan partiel.
 */
-// Mandat de maire : entré en fonction le 01/05, mi-mandat le 16/05, fin le 31/05 ; fenêtre « prédécesseurs » dès le 01/04.
-const MANDATE = { in_office_from: '2026-05-01', mid_at: '2026-05-16', end_at: '2026-05-31', predecessor_from: '2026-04-01' }
+// Mandat de maire : entré en fonction le 01/05, mi-mandat le 16/05, fin le 31/05.
+const MANDATE = { in_office_from: '2026-05-01', mid_at: '2026-05-16', end_at: '2026-05-31' }
 const snap = (id, taken_on, raw, by_me = true) => ({ id, taken_on, raw, by_me, replaced: null })
 const inv = (pain, ecus) => `#NomEnc.Actions possibles${ecus},00 écus\n${pain}Miches de pain${pain * 5}`
 
 describe('dates pures', () => {
-  it('addDays et daysBetween ne dépendent d\'aucune heure ni d\'aucun changement d\'heure', () => {
-    expect(addDays('2026-03-28', 3)).toBe('2026-03-31') // le passage à l'heure d'été (29/03) ne décale rien
-    expect(addDays('2026-05-01', -1)).toBe('2026-04-30')
+  it('daysBetween ne dépend d\'aucune heure ni d\'aucun changement d\'heure', () => {
+    expect(daysBetween('2026-03-28', '2026-03-31')).toBe(3) // le passage à l'heure d'été (29/03) ne décale rien
     expect(daysBetween('2026-05-10', '2026-05-12')).toBe(2)
     expect(daysBetween('2026-05-12', '2026-05-10')).toBe(-2)
   })
@@ -85,49 +84,5 @@ describe('mandateBilans — mi-mandat et fin de mandat', () => {
   it('sans repères de mandat : aucun bilan', () => {
     expect(mandateBilans(list, null, '2026-05-10')).toEqual([])
     expect(mandateBilans(list, MANDATE, null)).toEqual([])
-  })
-})
-
-describe('predecessorEntries — ce que d\'AUTRES ont inscrit dans la fenêtre avant l\'entrée en fonction', () => {
-  const list = [
-    snap(1, '2026-03-30', 'trop ancien', false),
-    snap(2, '2026-04-01', 'début de fenêtre', false),
-    snap(3, '2026-04-20', 'predecesseur', false),
-    snap(4, '2026-04-25', 'la mienne, rétro-datée', true),
-    snap(5, '2026-05-01', 'jour J : pendant le mandat', false),
-  ]
-  it('du plus récent au plus ancien, borne de début comprise, jour d\'entrée en fonction exclu, mes propres inscriptions exclues', () => {
-    expect(predecessorEntries(list, MANDATE).map(s => s.id)).toEqual([3, 2])
-  })
-  it('sans fenêtre du serveur ou sans mandat : rien (aucune règle côté site)', () => {
-    expect(predecessorEntries(list, { ...MANDATE, predecessor_from: undefined })).toEqual([])
-    expect(predecessorEntries(list, null)).toEqual([])
-  })
-})
-
-describe('emptyPeriods — les jours sans inscription, en périodes', () => {
-  it('du début du mandat à hier : intervalles entre deux inscriptions, début → première, dernière → hier', () => {
-    const list = [snap(1, '2026-05-03', 'a'), snap(2, '2026-05-04', 'b'), snap(3, '2026-05-08', 'c')]
-    const result = emptyPeriods(list, MANDATE, '2026-05-11') // hier = 10/05
-    expect(result.periods).toEqual([
-      { from: '2026-05-01', to: '2026-05-02', days: 2 },
-      { from: '2026-05-05', to: '2026-05-07', days: 3 },
-      { from: '2026-05-09', to: '2026-05-10', days: 2 },
-    ])
-    expect(result.days).toBe(7)
-  })
-  it('aujourd\'hui n\'est pas un trou (il peut encore s\'inscrire) ; une inscription du jour même ne change rien', () => {
-    expect(emptyPeriods([], MANDATE, '2026-05-01')).toEqual({ days: 0, periods: [] })
-    expect(emptyPeriods([snap(1, '2026-05-02', 'a')], MANDATE, '2026-05-02')).toEqual({ days: 1, periods: [{ from: '2026-05-01', to: '2026-05-01', days: 1 }] })
-  })
-  it('une inscription avant le mandat ne couvre aucun jour du mandat', () => {
-    expect(emptyPeriods([snap(1, '2026-04-20', 'a', false)], MANDATE, '2026-05-03').days).toBe(2)
-  })
-  it('tous les jours couverts : aucune période', () => {
-    const list = ['2026-05-01', '2026-05-02', '2026-05-03'].map((d, i) => snap(i + 1, d, 'x'))
-    expect(emptyPeriods(list, MANDATE, '2026-05-04')).toEqual({ days: 0, periods: [] })
-  })
-  it('sans mandat : null', () => {
-    expect(emptyPeriods([], null, '2026-05-04')).toBeNull()
   })
 })

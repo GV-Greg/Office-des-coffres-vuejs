@@ -42,9 +42,17 @@ export default function inventoryApi() {
      * de l'inscription à remplacer) tant que `confirmReplace` n'est pas vrai ; l'ancienne inscription reste, rien ne s'efface.
      * `date` (AAAA-MM-JJ, optionnelle) : le jour du jeu sous lequel inscrire — absente, c'est le jour en cours. Hors plage : 422 ; une inscription
      * existante AVANT l'entrée en fonction du titulaire : 409 `registry_before_mandate_locked` (jamais de remplacement, personne n'est nommé).
+     * `reserves` (liste de { name, items }) : celles de ce jour-là, pour une date passée SEULEMENT ; le jour même, le serveur copie les actives.
      */
-    recordRegistry: (characterId, level, raw, confirmReplace = false, date = null) =>
-      http.post(`${base(characterId)}/${registryPath(level)}`, { raw, ...(confirmReplace ? { confirm_replace: true } : {}), ...(date ? { date } : {}) }, auth()).then(({ data }) => data),
+    recordRegistry: (characterId, level, raw, confirmReplace = false, date = null, reserves = null) =>
+      http.post(`${base(characterId)}/${registryPath(level)}`, { raw, ...(confirmReplace ? { confirm_replace: true } : {}), ...(date ? { date } : {}), ...(date && reserves ? { reserves } : {}) }, auth()).then(({ data }) => data),
+    /**
+     * Les réserves d'un niveau : { reserves: [{ id, name, items: [{ name, quantity }], active, version }], can_write }. Les deux écritures
+     * répondent la même forme, liste ENTIÈRE du niveau. `updateReserve` porte la version lue : 409 + `current` si un autre appareil a écrit.
+     */
+    reserves: (characterId, level) => http.get(`${base(characterId)}/inventory-reserves/${level}`, auth()).then(({ data }) => data),
+    createReserve: (characterId, level, body) => http.post(`${base(characterId)}/inventory-reserves/${level}`, body, auth()).then(({ data }) => data),
+    updateReserve: (characterId, level, id, body) => http.put(`${base(characterId)}/inventory-reserves/${level}/${id}`, body, auth()).then(({ data }) => data),
     /** Historique et inscription de la province (alias de `registry`/`recordRegistry`). */
     provinceHistory: (characterId) => http.get(`${base(characterId)}/${registryPath('province')}`, auth()).then(({ data }) => data),
     recordProvince: (characterId, raw) => http.post(`${base(characterId)}/${registryPath('province')}`, { raw }, auth()).then(({ data }) => data),

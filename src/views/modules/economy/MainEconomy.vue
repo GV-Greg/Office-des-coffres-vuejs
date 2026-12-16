@@ -20,7 +20,7 @@
   const showStockRegistryHelp = ref(false)
   const showBirthsHelp = ref(false)
   const birthsHelpSteps = computed(() => [1, 2, 3, 4].map(n => t(`EconomyBirths.HelpStep${n}`)))
-  const inventoryHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyInventory.HelpStep${n}`)))
+  const inventoryHelpSteps = computed(() => [...[1, 2, 3, 4, 5].map(n => t(`EconomyInventory.HelpStep${n}`)), t('EconomyReserves.Help')])
   const balanceHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyBalance.HelpStep${n}`)))
   const stockRegistryHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyInventoryRegistry.HelpStep${n}`)))
   const registryHelpSteps = computed(() => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => t(`EconomyMines.RegistryPage.HelpStep${n}`)))
@@ -62,7 +62,7 @@
         </template>
         <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-mines">{{ t('EconomyMenu.MinesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5">
-          <RouterLink :to="{ name: 'economy-mines' }" class="inline-flex items-center font-bold text-yellow-800">
+          <RouterLink :to="{ name: 'economy-mines' }" class="inline-flex items-center font-bold text-yellow-700">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.MinesLink') }}
           </RouterLink>
@@ -78,7 +78,7 @@
         </div>
 
         <div v-if="canReadRegistry" class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-registry' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="registry-link">
+          <RouterLink :to="{ name: 'economy-registry' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="registry-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.MineRegistryLink') }}
           </RouterLink>
@@ -97,7 +97,7 @@
 
         <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-inventories">{{ t('EconomyMenu.InventoriesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory' }" class="inline-flex items-center font-bold text-yellow-800">
+          <RouterLink :to="{ name: 'economy-inventory' }" class="inline-flex items-center font-bold text-yellow-700">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.InventoryLink') }}
           </RouterLink>
@@ -113,7 +113,7 @@
         </div>
 
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory-balance' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="balance-link">
+          <RouterLink :to="{ name: 'economy-inventory-balance' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="balance-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.BalanceLink') }}
           </RouterLink>
@@ -130,7 +130,7 @@
         </div>
 
         <div v-if="canReadStockRegistry" class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory-registry' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="stock-registry-link">
+          <RouterLink :to="{ name: 'economy-inventory-registry' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="stock-registry-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.RegistryStocksLink') }}
           </RouterLink>
@@ -148,7 +148,7 @@
 
         <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-finances">{{ t('EconomyMenu.FinancesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-births' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="births-link">
+          <RouterLink :to="{ name: 'economy-births' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="births-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.BirthsLink') }}
           </RouterLink>

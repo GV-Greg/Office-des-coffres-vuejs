@@ -161,7 +161,6 @@ describe('Règle 9 — l\'inventaire collé n\'est pas repris', () => {
     auth.clearSession()
 
     expect(cookies.getComfortData('inventory_paste')).toBe(PASTE)
-    expect(store.localPaste()).toBe(PASTE)
     expect(await store.loadPaste('personal')).toBe(PASTE)
   })
 
@@ -170,6 +169,6 @@ describe('Règle 9 — l\'inventaire collé n\'est pas repris', () => {
     await store.load('personal')
 
     expect(cookies.getComfortData('inventory_paste')).toBeNull()
-    expect(store.localPaste()).toBe('')
+    expect(store.visitPaste('personal')).toBe('')
   })
 })

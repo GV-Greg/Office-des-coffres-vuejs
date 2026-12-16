@@ -8,6 +8,8 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import EconomyInventory from '../../src/views/modules/economy/EconomyInventory.vue'
 import { useAuthStore } from '../../src/stores/authStore'
+import { useInventoryStore } from '../../src/stores/inventoryStore'
+import { useCookieStore } from '../../src/stores/cookieStore'
 import { SAVE_DELAY } from '../../src/stores/inventoryStore'
 import { http } from '../../src/api.js'
 
@@ -64,13 +66,21 @@ async function mountPage({ scopes, snapshots, citySnapshots, loggedIn = true } =
 }
 
 const textarea = w => w.find('[data-testid="inventory-paste"]')
+// La page s'ouvre vide (Greg, 16/12/2026) : on colle. `flush` éteint l'envoi différé de ce collage, qui tomberait dans un test suivant.
+const LEVEL_TEXT = { personal: PERSONAL_TEXT, city: '3Cailloux0', province: PROVINCE_TEXT }
+async function pasteLevel(w, level = 'personal') {
+  if (textarea(w).element.value) return
+  await textarea(w).setValue(LEVEL_TEXT[level])
+  await flushPromises()
+  await useInventoryStore().flush()
+}
 const levelButton = (w, level) => w.find(`[data-testid="inventory-level-${level}"]`)
 
 beforeEach(() => vi.clearAllMocks())
 afterEach(() => vi.useRealTimers())
 
 describe('Gestion des stocks avec un compte — l\'attente', () => {
-  it('un coffre tient la page jusqu\'au dernier collage ; un échec la rend quand même utilisable', async () => {
+  it('un coffre tient la page jusqu\'aux réglages ; un échec la rend quand même utilisable', async () => {
     let answer
     const wrapper = await mountPage()
     wrapper.unmount()
@@ -78,7 +88,7 @@ describe('Gestion des stocks avec un compte — l\'attente', () => {
     useAuthStore().$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }] }, token: 'jeton' })
     serve()
     const served = http.get.getMockImplementation()
-    http.get.mockImplementation(url => (url.endsWith('inventory/personal') ? new Promise((_, reject) => { answer = reject }) : served(url)))
+    http.get.mockImplementation(url => (url.endsWith('inventory-settings/personal') ? new Promise((_, reject) => { answer = reject }) : served(url)))
     const waiting = mount(EconomyInventory, { global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages: { fr, en } }), createTestRouter('/app/eco/inventaire')], stubs: { 'v-icon': true } } })
     await flushPromises()
     expect(waiting.find('[data-testid="chest-loader"]').exists()).toBe(true)
@@ -103,14 +113,27 @@ describe('Gestion des stocks avec un compte — l\'attente', () => {
 })
 
 describe('Gestion des stocks avec un compte', () => {
-  it('le dernier inventaire enregistré revient dans le champ, sur n\'importe quel appareil', async () => {
+  it('la page s\'ouvre vide : l\'ancien inventaire n\'est ni demandé ni affiché', async () => {
     const wrapper = await mountPage()
-    expect(textarea(wrapper).element.value).toBe(PERSONAL_TEXT)
-    expect(http.get).toHaveBeenCalledWith('characters/7/inventory/personal', expect.anything())
+    expect(textarea(wrapper).element.value).toBe('')
+    expect(http.get.mock.calls.some(([url]) => url.endsWith('inventory/personal'))).toBe(false)
+  })
+
+  it('sans compte aussi : le dernier collage gardé par le navigateur n\'est pas repris', async () => {
+    setActivePinia(createPinia())
+    const cookies = useCookieStore()
+    cookies.initializeCookies()
+    cookies.acceptPreferences()
+    cookies.setComfortData('inventory_paste', PERSONAL_TEXT)
+    const wrapper = mount(EconomyInventory, { global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages: { fr, en } }), createTestRouter('/app/eco/inventaire')], stubs: { 'v-icon': true } } })
+    await flushPromises()
+    expect(textarea(wrapper).element.value).toBe('')
+    expect(cookies.getComfortData('inventory_paste')).toBe(PERSONAL_TEXT) // la Balance peut toujours le reprendre
   })
 
   it('les catégories assignées viennent du serveur : l\'objet est classé sans correction', async () => {
     const wrapper = await mountPage()
+    await pasteLevel(wrapper)
     expect(wrapper.text()).toContain('Miches de pain')
     const select = wrapper.find('select[aria-label*="Miches de pain"]')
     expect(select.element.value).toBe('alimentation')
@@ -129,15 +152,26 @@ describe('Gestion des stocks avec un compte', () => {
     expect(levelButton(wrapper, 'city').attributes('aria-pressed')).toBe('false')
   })
 
-  it('changer de niveau charge le dernier inventaire de ce niveau (ville : le sien ; province : le plus récent de l\'historique)', async () => {
+  it('changer de niveau : chaque niveau s\'ouvre vide, et le collage de la visite revient quand on y retourne', async () => {
     const wrapper = await mountPage()
+    await pasteLevel(wrapper)
+    for (const level of ['city', 'province']) {
+      await levelButton(wrapper, level).trigger('click')
+      await flushPromises()
+      expect(textarea(wrapper).element.value, level).toBe('')
+    }
+    await levelButton(wrapper, 'personal').trigger('click')
+    await flushPromises()
+    expect(textarea(wrapper).element.value).toBe(PERSONAL_TEXT)
+  })
+
+  it('le niveau choisi porte la coche, les autres leur icône', async () => {
+    const wrapper = await mountPage()
+    const icons = () => ['personal', 'city', 'province'].map(l => levelButton(wrapper, l).find('v-icon-stub').attributes('name'))
+    expect(icons()).toEqual(['fa-check', 'fa-chess-rook', 'fa-flag'])
     await levelButton(wrapper, 'city').trigger('click')
     await flushPromises()
-    expect(textarea(wrapper).element.value).toBe('3Cailloux0')
-
-    await levelButton(wrapper, 'province').trigger('click')
-    await flushPromises()
-    expect(textarea(wrapper).element.value).toBe(PROVINCE_TEXT)
+    expect(icons()).toEqual(['fa-user', 'fa-check', 'fa-flag'])
   })
 
   it('un collage est enregistré avec un délai, sur le niveau affiché (personnel)', async () => {
@@ -151,6 +185,7 @@ describe('Gestion des stocks avec un compte', () => {
 
   it('« Effacer » vide le champ SEULEMENT : ni l\'inventaire enregistré ni les catégories ne sont touchés', async () => {
     const wrapper = await mountPage()
+    await pasteLevel(wrapper)
     vi.useFakeTimers()
     await wrapper.find('[data-testid="clear-btn"]').trigger('click')
     await vi.advanceTimersByTimeAsync(SAVE_DELAY + 10)
@@ -163,6 +198,7 @@ describe('Gestion des stocks avec un compte', () => {
 
   it('une correction de catégorie est enregistrée sur le serveur (Mon bureau la retrouve)', async () => {
     const wrapper = await mountPage()
+    await pasteLevel(wrapper)
     vi.useFakeTimers()
     await wrapper.find('select[aria-label*="Miches de pain"]').setValue('divers')
     await vi.advanceTimersByTimeAsync(SAVE_DELAY + 10)
@@ -177,6 +213,7 @@ describe('Registre des stocks : la ville et la province, depuis le Bilan', () =>
     const wrapper = await mountPage(options)
     await levelButton(wrapper, level).trigger('click')
     await flushPromises()
+    await pasteLevel(wrapper, level)
     return wrapper
   }
   const conflict = existing => Promise.reject({
@@ -381,7 +418,6 @@ describe('Registre des stocks : la ville et la province, depuis le Bilan', () =>
 
   it('le bloc Registre : le lieu et la date, « Inscrire au registre » et « Ouvrir le registre » — plus de « Rouvrir une inscription » (le Registre montre le passé)', async () => {
     const wrapper = await levelView('province', { snapshots: [] })
-    expect(textarea(wrapper).element.value).toBe('')
     expect(wrapper.find('[data-testid="registry-open"]').text()).toBe('Ouvrir le registre')
     expect(wrapper.find('[data-testid="registry-history"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="registry-block"]').text()).not.toContain('Rouvrir')

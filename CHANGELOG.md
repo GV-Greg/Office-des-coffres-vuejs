@@ -8,6 +8,30 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-16] — Bilan des stocks : les Réserves
+
+### Added
+- **Réserves** (avec un compte : personnage, ville, province) : mettre de côté des quantités par objet, sous un nom. Chaque objet réservé dit ce qui est réservé et ce qui reste disponible. Une réserve se modifie, se désactive et se réactive ; elle ne peut pas dépasser le stock affiché. Le bloc n'apparaît que si le serveur annonce les réserves, et une fois l'inventaire collé ; le dirigeant, qui ne fait que lire, le voit toujours.
+- **Registre des stocks** : chaque inscription montre les réserves de son jour. À une date passée, elles se notent dans la page, à part des réserves actuelles, et partent avec l'inscription.
+- **Export du Bilan** : interrupteur « Avec les réserves », éteint à chaque ouverture de la page.
+- **Aide du Bilan des stocks** : une étape sur les réserves. Chronique de l'Office.
+
+### Fixed
+- **Registre des stocks, thème sombre** : les lignes des « Bilans de votre mandat » étaient presque invisibles.
+
+### Changed
+- **« Inscrire au registre »** est refusé tant que les réserves dépassent l'inventaire affiché.
+- **Bilan des stocks, mise en page** : deux colonnes. À gauche, l'inventaire puis la liste ; à droite, les réserves, le registre et les consignes au scribe, puis la suite de la liste quand elle est longue. Cadres identiques, quantités en gras, menus de catégorie plus discrets, contrastes corrigés en thème sombre. Titres de catégorie au jaune du titre de la page. Sans compte, même disposition, sans réserves ni registre.
+- **Bilan des stocks, changement de niveau** : une icône par niveau ; un halo doré et un bref glissement montrent qu'on change d'inventaire (rien en mouvement réduit).
+- **Bilan des stocks** : la page s'ouvre sans l'ancien inventaire, avec ou sans compte. Le collage du moment reste pendant la visite ; la Balance des stocks peut toujours reprendre le dernier. Le dirigeant voit toujours la dernière inscription.
+- **Registre des stocks, mise en page** : les dates en onglets en haut de la page, entre les chevrons ; à gauche l'inventaire puis ses réserves, à droite les bilans du mandat et la comparaison, dans les cadres du Bilan des stocks. Le tableau des écarts a un en-tête gris et discret, au lieu de l'orange.
+- **Registre des stocks sans inscription** : un message centré et un bouton vers le Bilan des stocks, au lieu de deux lignes de texte.
+- **Menu de l'Économie** : liens en jaune foncé (`yellow-700`), au lieu du brun.
+- **Politique de confidentialité** (§3, §5, §6) et **« Vos données »** : ce que l'Office conserve des réserves et qui les lit. Français et anglais, textes validés par Greg ; changement substantiel.
+
+### Removed
+- **Registre des stocks** : les parties « Prise de poste » et « Jours sans inscription ». Les onglets de dates montrent ces inscriptions et les jours qui manquent. Aucune donnée retirée.
+
 ## [2026-12-16] — Chargements à la couleur de chaque module, menus affichés en une fois, défauts d'interface
 
 ### Changed

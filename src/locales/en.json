@@ -720,10 +720,9 @@
     "NoAccess": "The registry is open to a city's mayor, and to a province's Trade Minister and leader. The Office knows of no such office for this character.",
     "Loading": "The registry is opening…",
     "LoadError": "Unable to open the registry.",
-    "Empty": "No inventory recorded yet. Record one from the Stock Report.",
+    "Empty": "No inventory recorded yet.\nRecord one from the Stock Report.",
     "ListTitle": "Entries",
     "LastEntry": "Last entry: {age}, on {date}.",
-    "NoEntry": "No entry yet",
     "EntryOf": "Inventory of {date}",
     "ByMe": "Recorded by you",
     "Replaced": "Replaces the entry by {pseudo} ({office})",
@@ -749,12 +748,6 @@
     "HelpStep3": "Open the Stock Registry: entries are browsed with the chevrons, from the newest to the oldest.",
     "HelpStep4": "Compare the open entry with another: ▲ up, ▼ down, new items and items that disappeared.",
     "HelpStep5": "A new office-holder finds the whole history of their predecessors; the character name of the author of a replaced entry stays visible.",
-    "TakeOverTitle": "Taking office",
-    "TakeOverInherited": "Inherited inventory: the one of {date}, {gap} you took office.",
-    "TakeOverFirst": "First entry of your term: the one of {date}.",
-    "DaysBefore": "the very day | 1 day before | {n} days before",
-    "OpenEntry": "Open",
-    "PredecessorsLead": "No entry from your predecessors in the {days} days before {date}. | Saved by your predecessors in the {days} days before {date}: {n} entry | Saved by your predecessors in the {days} days before {date}: {n} entries",
     "BilansTitle": "Reports of your term",
     "Bilan": {
       "mid": "Mid-term report",
@@ -769,11 +762,7 @@
       "start_end": "the starting and closing entries"
     },
     "BilanShow": "Show details",
-    "BilanHide": "Hide details",
-    "GapsTitle": "Days without an entry",
-    "GapsCount": "No day without an entry since you took office, on {date}. | {n} day without an entry since you took office, on {date}: | {n} days without an entry since you took office, on {date}:",
-    "GapsDay": "on {date}",
-    "GapsPeriod": "from {from} to {to}"
+    "BilanHide": "Hide details"
   },
   "EconomyInventory": {
     "PageTitle": "Stock Report",

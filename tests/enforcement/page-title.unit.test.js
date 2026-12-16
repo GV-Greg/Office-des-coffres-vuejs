@@ -39,6 +39,22 @@ describe('titre principal des pages de module', () => {
     for (const carte of CARTES) expect(contraste(colors[teinte][cran], carte)).toBeGreaterThanOrEqual(seuil)
   })
 
+  // Exceptions acceptées par Greg (16/12/2026), sous les 4,5:1 d'un petit texte. Le plancher empêche d'éclaircir davantage.
+  it('les titres de catégorie du Bilan des stocks prennent le jaune du titre (2,81 et 2,37)', () => {
+    const [, titre] = lire('views/modules/economy/EconomyInventory.vue').match(/<h3\b([\s\S]*?)>\s*</)
+    expect(titre).toContain("'text-yellow-600 dark:text-yellow-600'")
+    for (const carte of CARTES) expect(contraste(colors.yellow[600], carte)).toBeGreaterThanOrEqual(2.3)
+  })
+
+  it('les liens du menu de l\'Économie sont en yellow-700 : conformes en clair (4,71), 3,98 en sombre', () => {
+    const liens = [...lire('views/modules/economy/MainEconomy.vue').matchAll(/<RouterLink\b[^>]*class="(inline-flex items-center font-bold [^"]*)"/g)].map(([, classes]) => classes)
+    expect(liens).toHaveLength(6)
+    for (const classes of liens) expect(classes.split(' ')).toContain('text-yellow-700')
+    const [clair, sombre] = CARTES.map((carte) => contraste(colors.yellow[700], carte))
+    expect(clair).toBeGreaterThanOrEqual(4.5)
+    expect(sombre).toBeGreaterThanOrEqual(3.9)
+  })
+
   const fichiers = (dossier) => readdirSync(join(SRC, dossier), { withFileTypes: true }).flatMap((e) => {
     if (e.isDirectory()) return fichiers(join(dossier, e.name))
     return e.name.endsWith('.vue') ? [join(dossier, e.name)] : []
