@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import EconomyInventoryRegistry from '../../src/views/modules/economy/EconomyInventoryRegistry.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { http } from '../../src/api.js'
+import { readEconomyLocale } from '../helpers/readLocale'
 
 /*
   Le Registre des stocks (PR 3a) : lecture de l'historique d'une ville ou d'une province, navigation
@@ -18,8 +19,8 @@ vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), put: vi.fn(), post: vi.fn() } }))
 
 const localesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const fr = JSON.parse(readFileSync(resolve(localesDir, 'fr.json'), 'utf-8'))
-const en = JSON.parse(readFileSync(resolve(localesDir, 'en.json'), 'utf-8'))
+const fr = { ...JSON.parse(readFileSync(resolve(localesDir, 'fr.json'), 'utf-8')), ...readEconomyLocale('fr') }
+const en = { ...JSON.parse(readFileSync(resolve(localesDir, 'en.json'), 'utf-8')), ...readEconomyLocale('en') }
 
 const ok = data => Promise.resolve({ data })
 const SCOPES = (over = {}) => ({
@@ -65,6 +66,26 @@ const plain = text => text.replace(/\s+/g, ' ').trim() // espaces insécables de
 
 beforeEach(() => vi.clearAllMocks())
 
+describe('Registre des stocks — les réserves de l\'inscription ouverte', () => {
+  const withReserves = reserves => ({ scopes: SCOPES({ city: null }), province: [{ ...PROVINCE_SNAPSHOTS[0], ...(reserves === undefined ? {} : { reserves }) }] })
+
+  it('des réserves : leur nom, leurs objets et leurs quantités, en lecture', async () => {
+    const w = await mountPage(withReserves([{ name: 'Armée', items: [{ name: 'Miches de pain', quantity: 200 }, { name: 'Pommes', quantity: 5 }] }]))
+    expect(find(w, 'registry-reserves').find('h3').text()).toBe('Réserves de ce jour-là')
+    expect(plain(find(w, 'registry-reserve').text())).toBe('ArméeMiches de pain 200 · Pommes 5')
+    expect(find(w, 'registry-reserves').findAll('button')).toHaveLength(0)
+  })
+
+  it('aucune réserve ce jour-là n\'est pas la même chose qu\'une inscription qui n\'en dit rien', async () => {
+    expect(find(await mountPage(withReserves([])), 'registry-reserves-none').text()).toBe('Aucune réserve notée ce jour-là.')
+    expect(find(await mountPage(withReserves(null)), 'registry-reserves-unknown').text()).toBe('Cette inscription n\'indique rien sur les réserves.')
+  })
+
+  it('un serveur qui n\'en parle pas encore : pas de section', async () => {
+    expect(find(await mountPage(withReserves(undefined)), 'registry-reserves').exists()).toBe(false)
+  })
+})
+
 describe('Registre des stocks — accès', () => {
   it('sans ville ni province : le registre le dit, aucun appel au registre', async () => {
     const w = await mountPage({ scopes: SCOPES({ city: null, province: null }) })
@@ -99,15 +120,15 @@ describe('Registre des stocks — accès', () => {
     expect(find(w, 'registry-readonly').text()).toBe(fr.EconomyInventory.ReadOnlyScope)
   })
 
-  it('une seule inscription : les chevrons restent avant et après le titre (comme les semaines du Registre des mines), grisés ; le chiffre n\'est dit qu\'une fois (« 1 article »)', async () => {
+  it('une seule inscription : les chevrons restent avant et après les dates, grisés ; le chiffre n\'est dit qu\'une fois (« 1 article »)', async () => {
     const w = await mountPage({ scopes: SCOPES({ city: null }), province: [PROVINCE_SNAPSHOTS[2]] })
     expect(find(w, 'registry-older').attributes('disabled')).toBeDefined()
     expect(find(w, 'registry-newer').attributes('disabled')).toBeDefined()
     // « Comparer avec » reste là, grisée, et dit pourquoi (une seule inscription : rien à comparer)
     expect(find(w, 'registry-compare').attributes('disabled')).toBeDefined()
     expect(find(w, 'registry-compare-unavailable').text()).toBe('Il faut au moins deux inscriptions pour comparer.')
-    const order = w.findAll('[data-testid="registry-older"], [data-testid="registry-detail-title"], [data-testid="registry-newer"]').map(n => n.attributes('data-testid'))
-    expect(order).toEqual(['registry-older', 'registry-detail-title', 'registry-newer'])
+    const order = w.findAll('[data-testid="registry-older"], [data-testid^="registry-entry-"], [data-testid="registry-newer"]').map(n => n.attributes('data-testid'))
+    expect(order).toEqual(['registry-older', 'registry-entry-1', 'registry-newer'])
     expect(plain(find(w, 'registry-summary').text())).toContain('1 article')
     expect(plain(find(w, 'registry-summary').text())).not.toContain('1 articles')
   })
@@ -166,30 +187,28 @@ describe('Registre des stocks — historique navigable', () => {
     expect(find(w, 'registry-entry-2').attributes('aria-current')).toBe('true')
   })
 
-  it('mise en page : le contenu à gauche, la comparaison au milieu, les inscriptions dans une petite colonne tout à droite', async () => {
-    const w = await mountPage({ scopes: SCOPES({ city: null }) })
+  it('mise en page : les dates en onglets au-dessus ; à gauche l\'inscription puis ses réserves, à droite les bilans puis la comparaison', async () => {
+    const w = await mountPage({ scopes: SCOPES({ city: null }), mandate: MANDATE })
     await find(w, 'registry-compare').setValue('2')
     const side = find(w, 'registry-side').element
     const detail = find(w, 'registry-detail').element
     const list = find(w, 'registry-list').element
-    expect(side.contains(find(w, 'registry-compare').element)).toBe(true)
-    expect(side.contains(find(w, 'registry-compare-result').element)).toBe(true)
-    expect(side.contains(list)).toBe(false) // les inscriptions ne sont plus dans la colonne de la comparaison
-    expect(detail.contains(find(w, 'registry-compare').element)).toBe(false)
+    const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    for (const id of ['registry-older', 'registry-entry-3', 'registry-last', 'registry-newer']) expect(list.contains(find(w, id).element), id).toBe(true)
+    expect(before(list, detail)).toBe(true)
+    expect([...detail.parentElement.children]).toEqual([detail, side])
+    for (const id of ['registry-bilans', 'registry-compare', 'registry-compare-result']) expect(side.contains(find(w, id).element), id).toBe(true)
+    expect(before(find(w, 'registry-bilans').element, find(w, 'registry-compare').element)).toBe(true)
     expect(detail.contains(find(w, 'registry-contents').element)).toBe(true)
-    // même grille, dans l'ordre : inscription, comparaison, inscriptions (colonne tout à droite au large)
-    expect([...detail.parentElement.children].map(el => el.getAttribute('data-testid'))).toEqual(['registry-detail', 'registry-side', 'registry-list'])
-    expect(list.className).toContain('desktop:col-start-3')
-    expect(detail.parentElement.className).toContain('desktop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_11rem]')
   })
 
-  it('les infos de l\'inscription (rédacteur, remplacement, nombre d\'articles) sont sur la ligne du titre, après le chevron de droite', async () => {
+  it('« Confier au scribe » reste à droite du titre : les infos de l\'inscription sont sous le titre, jamais entre les deux', async () => {
     const w = await mountPage({ scopes: SCOPES({ city: null }) })
-    const row = find(w, 'registry-newer').element.parentElement
-    expect(row.contains(find(w, 'registry-detail-title').element)).toBe(true)
-    for (const id of ['registry-info', 'registry-by-me', 'registry-replaced-note', 'registry-summary']) expect(row.contains(find(w, id).element), id).toBe(true)
-    const children = [...row.children].map(el => el.getAttribute('data-testid'))
-    expect(children.indexOf('registry-info')).toBeGreaterThan(children.indexOf('registry-newer'))
+    const button = find(w, 'registry-export').element
+    const info = find(w, 'registry-info').element
+    expect(button.previousElementSibling.contains(info)).toBe(true)
+    expect(button.previousElementSibling.contains(find(w, 'registry-detail-title').element)).toBe(true)
+    for (const id of ['registry-summary', 'registry-by-me', 'registry-replaced-note']) expect(info.contains(find(w, id).element), id).toBe(true)
   })
 
   it('l\'auteur d\'une inscription en vigueur n\'est jamais nommé : « inscrit par vous » seulement ; le rédacteur REMPLACÉ l\'est', async () => {
@@ -265,7 +284,7 @@ describe('Registre des stocks — ne stocke rien', () => {
   })
 })
 
-// ─── PR 3b : prise de poste, bilans de mandat, jours sans inscription, exports BBCode (réponses de Cowork 12) ───────────────────────────────
+// ─── PR 3b : bilans de mandat, exports BBCode (réponses de Cowork 12) ───────────────────────────────
 // Entré en fonction le 10/05 ; mi-mandat le 20/05, fin le 09/06 ; fenêtre « prédécesseurs » dès le 10/04 ; le serveur dit aujourd'hui : le 26/05.
 const MANDATE = { in_office_from: '2026-05-10', mid_at: '2026-05-20', end_at: '2026-06-09', predecessor_from: '2026-04-10' }
 const READ_SNAPSHOTS = [
@@ -280,34 +299,6 @@ const clipboard = () => {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   return writeText
 }
-
-describe('Registre des stocks — prise de poste (PR 3b)', () => {
-  it('l\'inventaire HÉRITÉ (dernière inscription au plus tard le jour d\'entrée en fonction) et ce que d\'autres ont inscrit juste avant, sans nommer personne', async () => {
-    const w = await mountRead()
-    expect(plain(find(w, 'registry-takeover-start').text())).toContain('Inventaire hérité : celui du 08/05, 2 jours avant votre entrée en fonction.')
-    expect(plain(find(w, 'registry-takeover-start').text())).toContain('1 article, 1 000 écus au trésor')
-    expect(plain(find(w, 'registry-predecessors').text())).toContain('Inscrit par vos prédécesseurs dans les 30 jours avant le 10/05 : 2 inscriptions')
-    expect(w.findAll('[data-testid^="registry-predecessor-"]').map(b => b.text())).toEqual(['08/05', '28/04']) // du plus récent au plus ancien
-    expect(find(w, 'registry-takeover').text()).not.toMatch(/Marchand|Artifice|prédécesseur[^s]/) // personne n'est nommé
-  })
-
-  it('les dates sont cliquables : elles ouvrent l\'inscription', async () => {
-    const w = await mountRead()
-    await find(w, 'registry-predecessor-1').trigger('click')
-    expect(find(w, 'registry-entry-1').attributes('aria-current')).toBe('true')
-    await find(w, 'registry-takeover-open').trigger('click')
-    expect(find(w, 'registry-entry-2').attributes('aria-current')).toBe('true')
-  })
-
-  it('sans inscription antérieure : la première inscription du mandat ; sans rien de connu : la section n\'existe pas', async () => {
-    const onlyMine = [READ_SNAPSHOTS[0]]
-    const w = await mountRead({ province: onlyMine })
-    expect(plain(find(w, 'registry-takeover-start').text())).toContain('Première inscription de votre mandat : celle du 24/05.')
-    expect(find(w, 'registry-predecessors').exists()).toBe(false)
-    // aucune lecture du tout si le serveur ne donne pas de repères de mandat
-    expect(find(await mountPage({ scopes: SCOPES({ city: null }) }), 'registry-readings').exists()).toBe(false)
-  })
-})
 
 describe('Registre des stocks — bilans de mandat (PR 3b)', () => {
   it('mi-mandat PRÊT : de l\'inventaire hérité à la dernière inscription AVANT le 20/05 (le 17/05) — hausses, nouveautés, trésor', async () => {
@@ -342,6 +333,20 @@ describe('Registre des stocks — bilans de mandat (PR 3b)', () => {
     expect(find(w, 'registry-bilan-mid-table').exists()).toBe(false)
   })
 
+  it('sans repères de mandat : ni bilan, ni « Prise de poste », ni « Jours sans inscription » (retirés par Greg, 16/12/2026)', async () => {
+    expect(find(await mountPage({ scopes: SCOPES({ city: null }) }), 'registry-bilans').exists()).toBe(false)
+    const w = await mountRead()
+    expect(find(w, 'registry-bilans').exists()).toBe(true) // témoin
+    expect(w.text()).not.toMatch(/Prise de poste|Jours sans inscription/)
+  })
+
+  it('chaque ligne d\'un bilan porte sa couleur : sans elle, le thème sombre l\'éclaircit sur un cadre clair', async () => {
+    const w = await mountRead()
+    const lines = find(w, 'registry-bilans').findAll('p')
+    expect(lines.length).toBeGreaterThan(2)
+    for (const line of lines) expect(line.classes(), line.text()).toContain('dark:text-slate-800')
+  })
+
   it('pas assez d\'inscriptions : le bilan dit laquelle manque', async () => {
     // une seule inscription, après la mi-mandat : départ = elle-même, aucune arrivée
     const w = await mountRead({ province: [READ_SNAPSHOTS[0]] })
@@ -351,23 +356,6 @@ describe('Registre des stocks — bilans de mandat (PR 3b)', () => {
   it('en anglais', async () => {
     const w = await mountRead({ locale: 'en' })
     expect(plain(find(w, 'registry-bilan-end').text())).toBe('End-of-term report: available on 09/06, in 14 days.')
-    expect(plain(find(w, 'registry-takeover-start').text())).toContain('Inherited inventory: the one of 08/05, 2 days before you took office.')
-  })
-})
-
-describe('Registre des stocks — jours sans inscription (PR 3b)', () => {
-  it('un fait, en périodes, depuis l\'entrée en fonction jusqu\'à hier — sans seuil, sans couleur', async () => {
-    const w = await mountRead() // 10/05 → 25/05, couverts : 17/05 et 24/05
-    expect(plain(find(w, 'registry-gaps-summary').text())).toBe('14 jours sans inscription depuis votre entrée en fonction, le 10/05 :')
-    expect(w.findAll('[data-testid="registry-gaps-periods"] li').map(li => plain(li.text()))).toEqual(['du 10/05 au 16/05', 'du 18/05 au 23/05', 'le 25/05'])
-    expect(find(w, 'registry-gaps').html()).not.toMatch(/orange|red-|font-bold/)
-  })
-
-  it('aucun jour sans inscription : le dit', async () => {
-    const all = ['2026-05-10', '2026-05-11'].map((d, i) => ({ ...READ_SNAPSHOTS[0], id: 10 + i, taken_on: d }))
-    const w = await mountRead({ province: all, today: '2026-05-12' })
-    expect(plain(find(w, 'registry-gaps-summary').text())).toBe('Aucun jour sans inscription depuis votre entrée en fonction, le 10/05.')
-    expect(find(w, 'registry-gaps-periods').exists()).toBe(false)
   })
 })
 

@@ -135,20 +135,19 @@ describe('une page interne montre le coffre', () => {
     expect(shown(w)).toEqual(CHEST)
   })
 
-  it('Gestion des stocks (Économie) : pendant que l\'inventaire arrive, le coffre, pas la porte', async () => {
+  it('Gestion des stocks (Économie) : pendant que les réglages arrivent, le coffre, pas la porte', async () => {
     setActivePinia(createPinia())
     useAuthStore().$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }] }, token: 'jeton' })
     const ok = data => Promise.resolve({ data })
     http.get.mockImplementation((url) => {
       if (url.endsWith('inventory-scopes')) return ok({ success: true, personal: { id: 7, name: 'Artifice', can_write: true, can_read: true }, city: null, province: null })
-      if (url.includes('inventory-settings/')) return ok({ settings: { data: {}, version: 1, scope: {} } })
-      if (url.endsWith('inventory/personal')) return never()
+      if (url.includes('inventory-settings/')) return never()
       return ok({})
     })
     const w = track(mount(EconomyInventory, { global: { plugins: [i18n(), createTestRouter('/app/eco/inventaire')] } }))
     await flushPromises()
 
-    expect(http.get).toHaveBeenCalledWith('characters/7/inventory/personal', expect.anything())
+    expect(http.get).toHaveBeenCalledWith('characters/7/inventory-settings/personal', expect.anything())
     expect(shown(w)).toEqual(CHEST)
   })
 })

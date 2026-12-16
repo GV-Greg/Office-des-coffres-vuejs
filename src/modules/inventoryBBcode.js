@@ -14,6 +14,7 @@
 
 import { itemIconUrl } from '@/modules/itemIcons'
 import { signBBcode } from '@/modules/bbcodeSignature'
+import { availableOf, reservedTotals } from '@/modules/inventoryReserves'
 
 export const EXPORT_DEFAULT_COLOR = 'darkcyan'
 
@@ -57,6 +58,7 @@ export const EXPORT_COLORS = [
  *     color?: string,
  *     totalEcus?: number|null,
  *     icons?: Record<string, number|string>,
+ *     reserves?: Array<{name: string, items: Array<{name: string, quantity: number}>}>,   // absent ou vide : l'export ne dit rien des réserves
  *   },
  *   sources?: string[],   // le collage d'origine, joint en spoiler avant la signature
  * }} opts
@@ -70,7 +72,9 @@ export function exportInventoryToBBCode(items, getCategoryFn, { categoryKeys, ge
     color = EXPORT_DEFAULT_COLOR,
     totalEcus = null,
     icons = {},
+    reserves = [],
   } = options
+  const reserved = reservedTotals(reserves)
 
   const groups = new Map(categoryKeys.map(k => [k, []]))
 
@@ -94,8 +98,10 @@ export function exportInventoryToBBCode(items, getCategoryFn, { categoryKeys, ge
       const text = qtyFormat === 'prefix'
         ? `${item.quantity} ${item.name}`
         : `${item.name} (x${item.quantity})`
+      const aside = reserved.get(item.name)
+      const note = aside ? ` (réservé : ${aside}, disponible : ${availableOf(item.quantity, aside)})` : ''
       const url = itemIconUrl(icons[item.name])
-      return `[*][b]${url ? `[img]${url}[/img] ` : ''}${text}[/b]`
+      return `[*][b]${url ? `[img]${url}[/img] ` : ''}${text}${note}[/b]`
     })
 
     if (wrapper === 'quote') {
@@ -103,6 +109,13 @@ export function exportInventoryToBBCode(items, getCategoryFn, { categoryKeys, ge
     } else {
       categoryBlocks.push(`${header}\n[list]${lines.join('\n')}[/list]`)
     }
+  }
+
+  if (reserves.length) {
+    const header = `[color=${color}][size=18][b]Réserves[/b][/size][/color]`
+    const lines = reserves.map(reserve => `[*][b]${reserve.name} : ${reserve.items.map(item => `${item.quantity} ${item.name}`).join(', ')}[/b]`)
+    const list = `[list]${lines.join('\n')}[/list]`
+    categoryBlocks.push(`${header}\n${wrapper === 'quote' ? `[quote]${list}[/quote]` : list}`)
   }
 
   let body = categoryBlocks.join('\n\n')

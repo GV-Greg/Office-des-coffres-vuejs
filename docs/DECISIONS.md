@@ -57,8 +57,12 @@ cartes des pages légales à 18 px, leurs cartes hors `.page-card`, et la plume 
 registre ». Les niveaux de titres se corrigent **sans changer aucune taille** : la balise garde son aspect, `aria-level` dit
 son niveau. Le titre d'un menu de module n'est pas un titre de page (`.module-menu-title`).
 
-**Menu de l'Économie** (Greg, 16/12/2026, choisi à l'écran). Les liens sont en `yellow-800` (6,55 en clair, 5,53 en sombre, pour 4,5) ; les
-titres gardent `yellow-600`.
+**Menu de l'Économie** (Greg, 16/12/2026, choisi à l'écran). Les liens, d'abord en `yellow-800` (6,55 en clair, 5,53 en sombre, pour 4,5) et jugés
+trop bruns, passent en `yellow-700` : 4,71 en clair, 3,98 en sombre. Les titres gardent `yellow-600`, et les titres de catégorie du Bilan des stocks
+(12 px) prennent ce même jaune : 2,81 en clair, 2,37 en sombre, pour 4,5. **Deux écarts de contraste acceptés**, chacun avec son plancher dans
+`page-title.unit.test.js` : 3,9 pour les liens en sombre, 2,3 pour les titres de catégorie.
+
+**Petit tableau dans un cadre** (Greg, 16/12/2026) : en-tête gris, sans le dégradé des autres tableaux (`InventoryDiffTable`, au Registre des stocks).
 
 **Dates.** Une date en toutes lettres suit la langue de l'interface, export du bilan hebdomadaire des mines compris
 (`formatDateLong`) ; les nombres de ce bilan aussi.

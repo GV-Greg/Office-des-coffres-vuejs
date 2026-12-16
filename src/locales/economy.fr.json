@@ -17,5 +17,50 @@
       "DayValue": "{date} : {value}",
       "DayConsumption": "{date} : {stone} qtx de pierre, {iron} kg de fer"
     }
+  },
+  "EconomyReserves": {
+    "Title": "Réserves",
+    "New": "Nouvelle réserve",
+    "EditTitle": "Modifier la réserve",
+    "Empty": "Aucune réserve. Mettez des quantités de côté pour voir ce qui reste disponible.",
+    "Name": "Nom de la réserve",
+    "Item": "Article",
+    "Quantity": "Quantité",
+    "AddItem": "Ajouter un article",
+    "RemoveItem": "Retirer « {item} »",
+    "Save": "Enregistrer",
+    "Edit": "Modifier",
+    "Deactivate": "Désactiver",
+    "Reactivate": "Réactiver",
+    "Inactive": "Réserves désactivées ({n})",
+    "ItemLine": "réservé {reserved} · disponible {available}",
+    "Alert": "Le stock ne couvre plus vos réserves : {items}. Rien n'a été modifié.",
+    "ItemDetail": "{item} (réservé : {reserved}, en stock : {stock})",
+    "Refused": "Réserve non enregistrée : vos réserves actives dépasseraient le stock affiché pour {items}.",
+    "Malformed": "Donnez un nom à la réserve et au moins un article, avec une quantité entière d'au moins 1.",
+    "Saved": "Réserve « {name} » enregistrée.",
+    "Deactivated": "Réserve « {name} » désactivée.",
+    "Reactivated": "Réserve « {name} » réactivée.",
+    "LoadError": "Impossible de charger les réserves.",
+    "ExportWith": "Avec les réserves",
+    "ExportWithout": "Sans les réserves",
+    "RecordRefused": "Cet inventaire ne couvre pas vos réserves : {items}. Corrigez-les avant de l'inscrire au registre.",
+    "Help": "Avec un compte, crée une réserve pour mettre des quantités de côté, par exemple « Armée : 200 pains ». Chaque article réservé montre alors ce qui reste disponible. Une réserve ne peut pas dépasser le stock affiché ; quand elle ne sert plus, désactive-la.",
+    "Dated": {
+      "Title": "Réserves du {date}",
+      "Hint": "Notez les réserves de ce jour-là, ou laissez vide. Elles ne seront enregistrées qu'avec l'inscription au registre. Vos réserves actuelles ne changent pas.",
+      "Empty": "Aucune réserve notée pour cette date.",
+      "Restored": "Ces réserves viennent de l'inscription déjà faite à cette date.",
+      "Locked": "Une inscription antérieure à votre prise de fonction existe déjà à cette date : ses réserves ne peuvent pas être modifiées.",
+      "Remove": "Retirer",
+      "Confirm": "Valider",
+      "Refused": "Réserve non notée : les réserves de ce jour-là dépasseraient le stock affiché pour {items}.",
+      "NotCovered": "Cet inventaire ne couvre pas les réserves notées pour ce jour-là : {items}. Corrigez-les avant de l'inscrire au registre."
+    },
+    "Registry": {
+      "Title": "Réserves de ce jour-là",
+      "None": "Aucune réserve notée ce jour-là.",
+      "Unknown": "Cette inscription n'indique rien sur les réserves."
+    }
   }
 }

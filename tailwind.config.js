@@ -100,11 +100,27 @@ export default {
         // transitions courtes (120 à 200 ms) : à 200 ms et 800 ms, le signal ne se voyait pas (Greg, à l'écran, 14/12/2026).
         'character-name': 'character-name .6s ease-out 1 both',
         'character-halo': 'character-halo 1.8s ease-out 1 both',
+        // Même signal, en or, quand le Bilan des stocks change de niveau (Greg, 16/12/2026) : la page glisse du côté du bouton choisi, le halo s'éteint.
+        'level-from-right': 'level-from-right .45s ease-out 1 both',
+        'level-from-left': 'level-from-left .45s ease-out 1 both',
+        'level-halo': 'level-halo 1.8s ease-out 1 both',
       },
       keyframes: {
         'character-name': {
           from: { opacity: '0', transform: 'translateX(24px)' },
           to: { opacity: '1', transform: 'translateX(0)' },
+        },
+        'level-from-right': {
+          from: { opacity: '0', transform: 'translateX(24px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'level-from-left': {
+          from: { opacity: '0', transform: 'translateX(-24px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        'level-halo': {
+          from: { boxShadow: '0 0 0 4px rgba(251,191,36,.85), 0 0 18px 4px rgba(217,119,6,.8)' },
+          to: { boxShadow: '0 0 0 4px rgba(251,191,36,0), 0 0 18px 4px rgba(217,119,6,0)' },
         },
         'character-halo': {
           from: { boxShadow: '0 0 0 4px rgba(167,139,250,.75), 0 0 18px 4px rgba(139,92,246,.8)' },

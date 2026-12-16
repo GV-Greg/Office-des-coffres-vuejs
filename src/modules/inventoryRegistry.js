@@ -1,6 +1,6 @@
 // Lectures du Registre des stocks (PR 3b, 12). Logique PURE, sans dépendance Vue :
 // l'écran lui passe la réponse du serveur ; aucune règle du jeu n'est recodée ici — les repères du mandat (`mandate` : entrée en fonction,
-// mi-mandat, fin, début de la fenêtre « prédécesseurs ») viennent TOUS du serveur, ce module ne fait que des comparaisons de dates et le
+// mi-mandat, fin) viennent TOUS du serveur, ce module ne fait que des comparaisons de dates et le
 // calcul d'évolution avec le moteur de La Balance (`inventoryCompare.js`).
 //
 // Un inventaire est un INSTANTANÉ, pas un flux : le seul calcul qui a du sens est l'évolution entre deux photos.
@@ -8,7 +8,7 @@
 //               à défaut, la première inscription du mandat ;
 //   - ARRIVÉE = la dernière inscription datée STRICTEMENT AVANT la date du bilan (comme `reported_at < at` des mines), et après le départ ;
 //   - BILAN   = compareInventories(départ, arrivée). Avant la date du bilan : « disponible le JJ/MM, dans N jours », JAMAIS un bilan partiel.
-// Aucun score, aucun jugement : des faits (dates, périodes sans inscription).
+// Aucun score, aucun jugement : des faits.
 
 import { parseInventoryText, resolveItems } from '@/modules/inventoryParser'
 import { compareInventories } from '@/modules/inventoryCompare'
@@ -19,13 +19,6 @@ const toTime = iso => Date.parse(`${iso}T00:00:00Z`)
 
 /** Nombre de jours entiers de `from` à `to` (AAAA-MM-JJ) : positif si `to` est après `from`. */
 export const daysBetween = (from, to) => Math.round((toTime(to) - toTime(from)) / DAY_MS)
-
-/** `iso` décalé de `n` jours (AAAA-MM-JJ, dates pures, sans heure). */
-export function addDays(iso, n) {
-  const d = new Date(toTime(iso))
-  d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().slice(0, 10)
-}
 
 /** Un inventaire lu et fusionné par nom : { totalEcus, items }. */
 export function inventoryOf(raw) {
@@ -60,42 +53,4 @@ export function mandateBilans(snapshots, mandate, today) {
     if (!start || !end) return { kind, at, status: 'insufficient', missing: [...(!start ? ['start'] : []), ...(!end ? ['end'] : [])], start, end }
     return { kind, at, status: 'ready', start, end, result: compareInventories(inventoryOf(start.raw), inventoryOf(end.raw)) }
   })
-}
-
-/**
- * Les inscriptions des PRÉDÉCESSEURS : celles d'AUTRES que le lecteur (`by_me` faux), dans la fenêtre qui précède son entrée en fonction —
- * des estampilles déjà écrites, jamais « qui occupait le poste ». La fenêtre (`predecessor_from` → veille de l'entrée en fonction) vient du serveur.
- * Du plus récent au plus ancien ; personne n'est nommé.
- */
-export function predecessorEntries(snapshots, mandate) {
-  if (!mandate?.in_office_from || !mandate.predecessor_from) return []
-  return ascending(snapshots)
-    .filter(s => !s.by_me && s.taken_on >= mandate.predecessor_from && s.taken_on < mandate.in_office_from)
-    .reverse()
-}
-
-/**
- * Les jours SANS inscription depuis l'entrée en fonction jusqu'à HIER (aujourd'hui peut encore s'inscrire), en périodes consécutives : les
- * intervalles entre deux inscriptions, du début du mandat à la première, et de la dernière à hier. Un fait, jamais un jugement : aucun seuil,
- * aucune couleur — une inscription est un seul jour et le registre se remplit « sur demande » (brief §3.7).
- * @returns {{ days: number, periods: Array<{ from: string, to: string, days: number }> }|null} null sans mandat connu
- */
-export function emptyPeriods(snapshots, mandate, today) {
-  if (!mandate?.in_office_from || !today) return null
-  const last = addDays(today, -1)
-  const covered = new Set((snapshots ?? []).map(s => s.taken_on))
-  const periods = []
-  let open = null
-  for (let day = mandate.in_office_from; day <= last; day = addDays(day, 1)) {
-    if (covered.has(day)) {
-      if (open) { periods.push(open); open = null }
-    } else if (open) {
-      open.to = day
-      open.days += 1
-    } else {
-      open = { from: day, to: day, days: 1 }
-    }
-  }
-  if (open) periods.push(open)
-  return { days: periods.reduce((sum, p) => sum + p.days, 0), periods }
 }

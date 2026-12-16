@@ -63,9 +63,16 @@ describe('sans compte : tout reste dans le navigateur, comme avant', () => {
     const { store, cookies } = setup({ loggedIn: false })
     store.savePaste('personal', '596Miches de pain2980')
     expect(cookies.getComfortData('inventory_paste')).toBe('596Miches de pain2980')
-    expect(store.localPaste()).toBe('596Miches de pain2980')
+    expect(store.visitPaste('personal')).toBe('596Miches de pain2980')
     expect(await store.loadPaste('personal')).toBe('596Miches de pain2980')
     expect(http.put).not.toHaveBeenCalled()
+  })
+
+  it('le collage de la visite vit en mémoire : un personnage qui se connecte ne le voit pas, et le navigateur ne le rend pas au rechargement', () => {
+    const { store } = setup({ loggedIn: false })
+    store.savePaste('personal', '596Miches de pain2980')
+    store.reset()
+    expect(store.visitPaste('personal')).toBe('')
   })
 
   it('ni ville ni province : aucun autre niveau sans compte', async () => {

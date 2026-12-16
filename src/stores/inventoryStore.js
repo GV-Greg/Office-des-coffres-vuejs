@@ -95,7 +95,9 @@ export const useInventoryStore = defineStore('inventory', () => {
   const cityHistory = ref(null) // registre de la ville : { city, snapshots, can_write }
   const docs = reactive({}) // niveau → { data, version, status, saving, dirty, timer }
   const texts = reactive({}) // niveau → { raw, status, timer }
+  const visit = new Map() // niveau → le collage de la visite en cours, en mémoire seulement
   const imported = ref(false) // les réglages du navigateur viennent d'être repris en base
+  const reserves = reactive(new Map()) // niveau → { list, canWrite, status, writes }
 
   const serverMode = computed(() => auth.isLoggedIn && !!auth.activeCharacter)
   const characterId = computed(() => auth.activeCharacter?.id ?? null)
@@ -164,7 +166,7 @@ export const useInventoryStore = defineStore('inventory', () => {
     try {
       const data = await api.scopes(id)
       if (id === characterId.value) {
-        scopes.value = { personal: data.personal, city: data.city, province: data.province }
+        scopes.value = { personal: data.personal, city: data.city, province: data.province, reserves: data.reserves === true }
         scopesFailed.value = false
       }
     } catch (error) {
@@ -306,11 +308,12 @@ export const useInventoryStore = defineStore('inventory', () => {
     }
   }
 
-  /** Le collage gardé dans le navigateur, lu tout de suite (rendu initial sans compte). */
-  const localPaste = () => cookies.getComfortData(LOCAL.paste, '')
+  /** Le collage de la visite en cours, avec ou sans compte : il survit à un détour par une autre page ou un autre niveau, pas à un rechargement. */
+  const visitPaste = (level) => visit.get(level) ?? ''
 
   /** Mémorise le texte collé. Sans compte : le navigateur. Avec un compte : le serveur (personnel, ville), avec un délai ; jamais la province (son historique s'inscrit à la main), jamais un texte vide. */
   function savePaste(level, raw) {
+    visit.set(level, raw)
     if (!serverMode.value) {
       cookies.setComfortData(LOCAL.paste, raw)
       return
@@ -394,10 +397,60 @@ export const useInventoryStore = defineStore('inventory', () => {
    * LÈVE l'erreur du serveur — dont le 409 « un autre texte existe déjà ce jour-là » (`error.response.data.existing` nomme l'auteur de
    * l'inscription à remplacer) : l'appelant demande confirmation puis rappelle avec `confirmReplace`.
    */
-  async function recordRegistry(level, raw, confirmReplace = false, date = null) {
-    const result = await api.recordRegistry(characterId.value, level, raw, confirmReplace, date)
+  async function recordRegistry(level, raw, confirmReplace = false, date = null, dayReserves = null) {
+    const result = await api.recordRegistry(characterId.value, level, raw, confirmReplace, date, dayReserves)
     await loadRegistry(level, true)
     return result
+  }
+
+  // ─── Réserves : quantités mises de côté, avec un compte seulement ────────────
+  /** Le serveur propose-t-il les réserves ? Sinon (sans compte, serveur plus ancien) : ni bloc, ni appel, ni donnée. */
+  const reservesEnabled = computed(() => serverMode.value && scopes.value?.reserves === true)
+
+  /** Les réserves d'un niveau : { list (null tant qu'inconnues), canWrite, status }, ou null. */
+  const reservesOf = (level) => reserves.get(level) ?? null
+
+  function applyReserves(entry, data) {
+    entry.list = data.reserves
+    entry.canWrite = data.can_write === true
+    entry.status = 'ready'
+  }
+
+  /** Relit les réserves d'un niveau. Rend faux si elles n'ont pas pu être lues (l'appelant le dit) : la dernière liste connue reste. */
+  async function loadReserves(level) {
+    if (!reservesEnabled.value) return false
+    if (!reserves.has(level)) reserves.set(level, { list: null, canWrite: false, status: 'loading', writes: 0 })
+    const entry = reserves.get(level)
+    const { writes } = entry
+    try {
+      const data = await api.reserves(characterId.value, level)
+      if (reserves.get(level) !== entry) return false
+      // Une écriture a répondu pendant cette lecture : sa liste est plus récente.
+      if (entry.writes === writes) applyReserves(entry, data)
+      return true
+    } catch {
+      entry.status = 'error'
+      return false
+    }
+  }
+
+  /** Crée (`reserve` null) ou modifie une réserve. LÈVE l'erreur du serveur ; un 409 remplace d'abord notre liste par l'état courant. */
+  async function saveReserve(level, body, reserve = null) {
+    const entry = reserves.get(level)
+    const id = characterId.value
+    const written = (data) => {
+      if (!entry || reserves.get(level) !== entry) return
+      entry.writes++
+      applyReserves(entry, data)
+    }
+    try {
+      written(reserve
+        ? await api.updateReserve(id, level, reserve.id, { ...body, version: reserve.version })
+        : await api.createReserve(id, level, body))
+    } catch (error) {
+      if (error?.response?.status === 409 && error.response.data?.current) written(error.response.data.current)
+      throw error
+    }
   }
 
   // ─── Copie entre personnages ─────────────────────────────────────────────────
@@ -412,6 +465,8 @@ export const useInventoryStore = defineStore('inventory', () => {
     for (const entry of Object.values(texts)) clearTimeout(entry.timer)
     for (const key of Object.keys(docs)) delete docs[key]
     for (const key of Object.keys(texts)) delete texts[key]
+    reserves.clear()
+    visit.clear()
     scopes.value = null
     scopesFailed.value = false
     history.value = null
@@ -422,6 +477,7 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   return {
     scopes, scopesReady, history, cityHistory, imported, serverMode, characterId, availableLevels,
-    canWrite, doc, status, loadScopes, load, update, flush, localPaste, loadPaste, readLastPaste, savePaste, loadHistory, recordProvince, registryOf, loadRegistry, recordRegistry, copyPersonalTo, reset,
+    canWrite, doc, status, loadScopes, load, update, flush, visitPaste, loadPaste, readLastPaste, savePaste, loadHistory, recordProvince, registryOf, loadRegistry, recordRegistry, copyPersonalTo, reset,
+    reservesEnabled, reservesOf, loadReserves, saveReserve,
   }
 })

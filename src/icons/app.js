@@ -75,6 +75,9 @@ import {
   FaExternalLinkAlt,
   FaBars,
   FaCog,
+  FaUser,
+  FaChessRook,
+  FaFlag,
 } from 'oh-vue-icons/icons'
 
 export default [
@@ -147,4 +150,7 @@ export default [
   FaExternalLinkAlt,
   FaBars,
   FaCog,
+  FaUser,
+  FaChessRook,
+  FaFlag,
 ]

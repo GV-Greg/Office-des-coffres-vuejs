@@ -20,7 +20,7 @@ describe('Politique — Bilan des stocks', () => {
   it.each(['fr', 'en'])('%s : les insertions existent (§3, §5, §6)', (lang) => {
     const { Section3, Section5, Section6 } = locale(lang).Legal.Privacy
     expect(Section3.InventoryIntro).toBeTruthy()
-    expect(Section3.InventoryFields).toHaveLength(5)
+    expect(Section3.InventoryFields).toHaveLength(6)
     expect(Section3.InventoryNote).toBeTruthy()
     expect(Section5.Inventory).toBeTruthy()
     expect(Section6.InventoryHolders).toBeTruthy()
@@ -64,8 +64,8 @@ describe('Politique — Bilan des stocks', () => {
   })
 
   it.each([
-    ['fr', 'Aucune interface d\'administration du site ne permet de consulter vos inventaires ni vos réglages', 'vérifiée automatiquement', 'accès technique à l\'hébergement', 's\'engage à ne pas l\'utiliser'],
-    ['en', 'No site administration interface lets anyone view your inventories or your settings', 'checked automatically', 'technical access to the hosting', 'undertakes not to use it'],
+    ['fr', 'Aucune interface d\'administration du site ne permet de consulter vos inventaires, vos réserves ni vos réglages', 'vérifiée automatiquement', 'accès technique à l\'hébergement', 's\'engage à ne pas l\'utiliser'],
+    ['en', 'No site administration interface lets anyone view your inventories, your reserves or your settings', 'checked automatically', 'technical access to the hosting', 'undertakes not to use it'],
   ])('%s : la phrase d\'accès de l\'éditeur est la formulation retenue (§5bis), jamais « impossible techniquement »', (lang, ...terms) => {
     const note = locale(lang).Legal.Privacy.Section3.InventoryNote
     for (const term of terms) expect(note).toContain(term)
