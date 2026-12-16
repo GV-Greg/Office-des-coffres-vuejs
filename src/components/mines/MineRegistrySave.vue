@@ -117,7 +117,7 @@
   <section v-if="visible" class="registry-plate relative mx-auto mt-10 w-full max-w-[15rem] rounded-2xl px-4 py-5 text-center"
            aria-labelledby="mine-registry-title" data-testid="mine-registry">
     <!-- Aide : même icône que celle du Bilan (fa-info-circle, MainEconomy), en coin de plaque. -->
-    <button type="button" class="plate-help absolute right-2 top-2" :aria-label="t('EconomyMines.Registry.HelpButton')"
+    <button type="button" class="plate-help help-btn absolute right-2 top-2" :aria-label="t('EconomyMines.Registry.HelpButton')"
             :title="t('EconomyMines.Registry.HelpButton')" data-testid="mine-registry-help" @click="showHelp = true">
       <v-icon name="fa-info-circle" scale="0.9" />
     </button>
@@ -125,7 +125,7 @@
       <span class="odc-dot odc-dot--md odc--gold shrink-0" aria-hidden="true">
         <v-icon name="gi-scroll-unfurled" />
       </span>
-      <h3 id="mine-registry-title" class="min-w-0 !mb-0 leading-tight">
+      <h3 id="mine-registry-title" aria-level="2" class="min-w-0 !mb-0 leading-tight">
         <span class="plate-kicker block text-sm font-normal">{{ t('EconomyMines.Registry.Title') }}</span>{{ ' ' }}
         <span class="plate-title block break-words text-xl font-bold">{{ province }}</span>
       </h3>
@@ -164,7 +164,7 @@
       </div>
     </div>
     <button v-else type="button" class="mt-4 w-full odc-btn odc-btn--soft odc--green" :disabled="sending" :aria-busy="sending" data-testid="mine-registry-save" @click="save(false)">
-      <v-icon v-if="sending" name="gi-tied-scroll" aria-hidden="true" />
+      <v-icon :name="sending ? 'gi-tied-scroll' : 'gi-quill'" aria-hidden="true" />
       {{ sending ? t('EconomyMines.Registry.Sealing') : t('EconomyMines.Registry.Save') }}
     </button>
     <!-- Résultat : le parchemin noué se pose, la coche confirme. Annonce unique (role=status) ; le toast reste. -->

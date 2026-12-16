@@ -180,6 +180,8 @@
 /* chevron de menu déroulant, placé après le libellé */
 .odc-btn > svg.odc-caret { width: .9em; height: .9em; margin-left: -.1em; opacity: .9; }
 .odc-btn--sm { --h: 34px; --d: 2px; --inset: 3px; padding: 0 1.1em; font-size: 13px; }
+/* Téléphone et tablette : 44 px, comme toute cible (Greg, 15/12/2026). Le texte garde sa taille. */
+@media (max-width: 1023px) { .odc-btn--sm { --h: 44px; } }
 .odc-btn--lg { --h: 54px; --d: 4px; --inset: 5px; padding: 0 1.8em; font-size: 18px; }
 .odc-btn--rect.odc-btn--sm { --inset: 2px; }
 .odc-btn--rect.odc-btn--lg { --inset: 3px; }

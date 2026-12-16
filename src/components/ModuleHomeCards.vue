@@ -20,6 +20,7 @@
     items: { type: Array, required: true },
     accent: { type: String, default: 'teal', validator: v => ['teal', 'gold', 'rose', 'violet', 'slate'].includes(v) },
     testid: { type: String, default: 'module-cards' },
+    headingLevel: { type: Number, default: 3 }, // niveau annoncé des titres de cartes : 2 quand ils suivent directement le h1 de la page
     // `single` : une seule colonne de cartes ; `duo` : deux colonnes (un groupe qui vit lui-même dans une colonne, ex. la Salle des comptes) ; `auto` : 2 puis 3 colonnes.
     layout: { type: String, default: 'auto', validator: v => ['auto', 'single', 'duo'].includes(v) },
   })
@@ -43,7 +44,7 @@
           <div v-if="$slots[`visual-${item.key}`]" class="shrink-0" :data-testid="`card-visual-${item.key}`">
             <slot :name="`visual-${item.key}`" :item="item" />
           </div>
-          <h3 class="!m-0 min-w-0 text-lg font-extrabold leading-tight text-slate-800 dark:text-slate-800">{{ item.title }}</h3>
+          <h3 :aria-level="headingLevel" class="!m-0 min-w-0 text-lg font-extrabold leading-tight text-slate-800 dark:text-slate-800">{{ item.title }}</h3>
         </div>
         <p class="mt-3 flex-1 text-xs leading-relaxed text-justify hyphens-auto text-slate-700 dark:text-slate-700">{{ item.description }}</p>
         <RouterLink :to="item.to" class="mt-4 self-center odc-btn odc-btn--soft odc-btn--sm" :class="`odc--${accent}`" :data-testid="`card-link-${item.key}`">

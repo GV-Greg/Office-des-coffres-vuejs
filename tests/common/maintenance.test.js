@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { watch } from 'vue'
 import fs from 'node:fs'
 import { resolve } from 'node:path'
 import { http } from '../../src/api.js'
@@ -13,7 +12,7 @@ import MaintenanceNotice from '../../src/components/MaintenanceNotice.vue'
 import LoadingOverlay from '../../src/components/LoadingOverlay.vue'
 import GateIllustration from '../../src/components/loading/GateIllustration.vue'
 import useNavigationLoading from '../../src/use/useNavigationLoading.js'
-import { PROBE_TIMEOUT_MS, TRY_BYPASS_TIMEOUT_MS, probeMaintenance, tryBypass } from '../../src/use/maintenanceProbe.js'
+import { PROBE_TIMEOUT_MS, TRY_BYPASS_TIMEOUT_MS, coverArrival, probeMaintenance, tryBypass } from '../../src/use/maintenanceProbe.js'
 
 // Mode maintenance (18/11/2026).
 
@@ -136,9 +135,9 @@ describe('MaintenanceNotice', () => {
     expect(wrapper.find('[data-testid="maintenance-bypass-banner"]').exists()).toBe(false)
   })
 
-  it('le portique de la page de maintenance est violet, comme les autres loaders globaux', () => {
+  it('le portique de la page de maintenance est orange : la fermeture est l\'affaire de l\'Office entier', () => {
     state.isMaintenance.value = true
-    expect(mountNotice().findComponent(GateIllustration).props('accent')).toBe('violet')
+    expect(mountNotice().findComponent(GateIllustration).props('accent')).toBe('orange')
   })
 
   it('affiche la page, en français puis en anglais, sans lien ni navigation', async () => {
@@ -269,16 +268,26 @@ describe('sonde de démarrage', () => {
     expect(state.isMaintenance.value).toBe(false)
   })
 
-  it('arrivée sur le portail d\'accueil (cover: false) : aucun loader, mais la maintenance est bien détectée', async () => {
-    http.defaults.adapter = answer(503, { success: false, message: 'maintenance', retry_after: 300 })
-    const seen = []
-    const stop = watch(state.isChecking, v => seen.push(v), { flush: 'sync' })
+  it.each([
+    ['portail d\'accueil : 150 ms après le montage, sans attendre le serveur', true],
+    ['autre page : jusqu\'à la réponse du serveur', false],
+  ])('l\'arrivée a son portique — %s', async (_label, atGate) => {
+    vi.useFakeTimers()
+    let answered
+    const mountedAt = coverArrival({ probe: new Promise((resolve) => { answered = resolve }), atGate })
+    await vi.advanceTimersByTimeAsync(1000) // les textes tardent : rien n'est encore à l'écran, le portique attend
+    expect(state.isChecking.value).toBe(true)
 
-    await probeMaintenance({ cover: false })
-    stop()
+    mountedAt()
+    await vi.advanceTimersByTimeAsync(149)
+    expect(state.isChecking.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(state.isChecking.value).toBe(!atGate)
 
-    expect(seen).not.toContain(true)
-    expect(state.isMaintenance.value).toBe(true)
+    answered()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state.isChecking.value).toBe(false)
+    vi.useRealTimers()
   })
 
   it('le loader global couvre le site pendant la vérification, puis se retire', async () => {
@@ -293,13 +302,14 @@ describe('sonde de démarrage', () => {
       release = () => resolve({ data: {}, status: 401, statusText: '', headers: {}, config })
     })
     const probing = probeMaintenance()
+    const arrived = coverArrival({ probe: probing, atGate: false })()
     await flushPromises()
 
     expect(wrapper.get('[role="status"]').text()).toContain('Vous entrez dans l\'Office')
     expect(wrapper.get('[role="status"]').text()).not.toContain('la salle')
 
     release()
-    await probing
+    await arrived
     await flushPromises()
 
     expect(state.isChecking.value).toBe(false)
@@ -307,29 +317,27 @@ describe('sonde de démarrage', () => {
 })
 
 describe('loader de la vérification de démarrage', () => {
-  it('garde le halo orange de l\'Office, même si la page d\'arrivée est un module coloré', async () => {
+  it('couvre l\'arrivée avec le portique de la page demandée : sa couleur et « la salle » pour un module', async () => {
     const navigation = useNavigationLoading()
     const wrapper = mount(LoadingOverlay, {
       global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages })] },
     })
     mounted.push(wrapper)
 
-    // Navigation vers Animation en cours (sarcelle) pendant la vérification.
     vi.useFakeTimers()
-    navigation.startNavigationLoading('chest', { accent: 'teal' })
-    vi.advanceTimersByTime(150)
+    navigation.startNavigationLoading('room', { accent: 'teal' })
     state.isChecking.value = true
     await flushPromises()
+    expect(wrapper.findComponent(GateIllustration).props('accent')).toBe('teal')
+    expect(wrapper.get('[role="status"]').text()).toContain('Vous entrez dans la salle')
 
-    expect(wrapper.findComponent(GateIllustration).props('accent')).toBe('orange')
-    expect(wrapper.get('[role="status"]').text()).toContain('Vous entrez dans l\'Office')
-
-    // Sans vérification, la navigation reprend la couleur de son module.
+    // La page est prête avant la réponse : l'écran reste, tant que la vérification n'a pas fini.
+    navigation.stopNavigationLoading({ now: true })
+    await flushPromises()
+    expect(wrapper.find('[role="status"]').exists()).toBe(true)
     state.isChecking.value = false
     await flushPromises()
-    expect(wrapper.findComponent(GateIllustration).props('accent')).toBe('teal')
-
-    navigation.stopNavigationLoading()
+    expect(navigation.isNavigationLoading.value).toBe(false)
   })
 })
 

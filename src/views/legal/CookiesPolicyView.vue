@@ -15,7 +15,7 @@
 
   // Date de dernière publication du contenu de cette politique — à mettre à jour manuellement
   // à chaque modification substantielle (Legal.Cookies.Section8 / draft).
-  const LAST_UPDATED = '2026-12-14'
+  const LAST_UPDATED = '2026-12-16'
   const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 
   // Liste "Ce que nous ne faisons pas" : tableau i18n plutôt que 5 clés numérotées. tm() renvoie
@@ -53,19 +53,19 @@
                 <RouterLink
                   :to="{ name: 'legal-privacy' }"
                   data-testid="privacy-policy-link"
-                  class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  class="underline text-blue-600 dark:text-blue-400"
                 >{{ t('Legal.Cookies.PrivacyPolicyLink') }}</RouterLink>
               </template>
             </i18n-t>
           </p>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section1.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section1.Title') }}</h3>
             <p>{{ t('Legal.Cookies.Section1.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section2.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section2.Title') }}</h3>
             <ul class="list-none space-y-1">
               <li><strong>{{ t('Legal.Common.Contact.NameLabel') }}</strong> : {{ t('Legal.Common.Contact.Name') }}</li>
               <li><strong>{{ t('Legal.Common.Contact.AddressLabel') }}</strong> : {{ t('Legal.Common.Contact.Address') }}</li>
@@ -77,7 +77,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section3.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section3.Title') }}</h3>
             <p>{{ t('Legal.Cookies.Section3.Intro') }}</p>
 
             <div class="mt-4 space-y-4">
@@ -86,7 +86,7 @@
                 :key="key"
                 class="border border-slate-200 dark:border-slate-600 rounded-md p-4"
               >
-                <h4 class="text-lg">{{ t(`Legal.Cookies.Section3.${key}.Title`) }}</h4>
+                <h4 aria-level="3" class="text-lg">{{ t(`Legal.Cookies.Section3.${key}.Title`) }}</h4>
                 <ul class="list-none space-y-1 mt-2">
                   <li><strong>{{ t('Legal.Cookies.Fields.Purpose') }}</strong> : {{ t(`Legal.Cookies.Section3.${key}.Purpose`) }}</li>
                   <li><strong>{{ t('Legal.Cookies.Fields.Data') }}</strong> : {{ t(`Legal.Cookies.Section3.${key}.Data`) }}</li>
@@ -99,20 +99,20 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section4.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section4.Title') }}</h3>
             <ul class="list-disc list-inside space-y-1">
               <li v-for="(item, index) in section4Items" :key="index">{{ rt(item) }}</li>
             </ul>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section5.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section5.Title') }}</h3>
             <p>{{ t('Legal.Cookies.Section5.Content') }}</p>
             <p class="mt-2">{{ t('Legal.Cookies.Section5.Exception') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section6.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section6.Title') }}</h3>
             <ul class="list-disc list-inside space-y-2">
               <li>{{ t('Legal.Cookies.Section6.Anonymous') }}</li>
               <li>
@@ -121,7 +121,7 @@
                     <RouterLink
                       :to="{ name: 'legal-privacy' }"
                       data-testid="privacy-policy-link"
-                      class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                      class="underline text-blue-600 dark:text-blue-400"
                     >{{ t('Legal.Cookies.PrivacyPolicyLink') }}</RouterLink>
                   </template>
                 </i18n-t>
@@ -130,7 +130,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section7.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section7.Title') }}</h3>
             <ul class="list-disc list-inside space-y-2">
               <li>{{ t('Legal.Cookies.Section7.Withdraw') }}</li>
               <li>{{ t('Legal.Cookies.Section7.Erase') }}</li>
@@ -150,12 +150,12 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section8.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section8.Title') }}</h3>
             <p>{{ t('Legal.Cookies.Section8.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Cookies.Section9.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Cookies.Section9.Title') }}</h3>
             <p>
               <i18n-t keypath="Legal.Cookies.Section9.Content" scope="global">
                 <template #emailLink>

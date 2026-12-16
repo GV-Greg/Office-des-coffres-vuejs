@@ -133,15 +133,22 @@ describe('Table des douanes — un bloc par ville', () => {
     expect(find(later, 'table-totals').exists()).toBe(false) // les villes cachées ne comptent pas dans la synthèse
   })
 
-  it('la plaque signale ce qui demande l\'attention : pseudos sur la liste ROUGE et groupes à surveiller de CETTE ville', async () => {
+  it('la plaque signale ce qui demande l\'attention : les personnages de la liste ROUGE de CETTE ville, en rouge, chacun une fois', async () => {
     const w = await mountPage()
 
-    expect(block(w, 1).find('[data-testid="table-alert"]').text()).toContain('2') // Gregor. (rouge) + le groupe de Sefrian
-    expect(block(w, 2).find('[data-testid="table-alert"]').text()).toContain('1') // Gregor. croisé en chemin
+    const red = (wrapper, id) => block(wrapper, id).find('[data-testid="table-red"]')
+    expect(red(w, 1).text()).toBe('1 liste rouge') // Gregor. ; le « Groupe de » Sefrian ne compte pas par lui-même
+    expect(red(w, 1).classes()).toContain('bg-red-100')
+    expect(red(w, 2).text()).toBe('1 liste rouge') // Gregor. croisé en chemin
+    const twice = PROVINCE()
+    twice.marks.push({ ...twice.marks[0], pseudo: 'gregor.', as: 'group_member' })
+    const w2 = await mountPage({ province: twice })
+    expect(red(w2, 1).text()).toBe('1 liste rouge')
+    expect(find(block(w2, 1), 'table-marks').findAll('[data-testid="table-mark"]')).toHaveLength(3) // le tableau garde ses deux lignes
     const calm = PROVINCE()
     calm.marks = []
     calm.groups = []
-    expect(block(await mountPage({ province: calm }), 1).find('[data-testid="table-alert"]').exists()).toBe(false)
+    expect(red(await mountPage({ province: calm }), 1).exists()).toBe(false)
   })
 
   it('plus de bouton « Ouvrir dans le Registre de douane » dans les blocs', async () => {
@@ -152,7 +159,7 @@ describe('Table des douanes — un bloc par ville', () => {
   })
 })
 
-describe('Table des douanes — un bilan se VOIT même quand rien n\'est à surveiller', () => {
+describe('Table des douanes — un bilan se VOIT même sans aucune marque', () => {
   it('la plaque dit ce que contient le bilan : le nombre d\'habitants et de groupes (jamais leur détail)', async () => {
     const w = await mountPage()
 
@@ -276,20 +283,15 @@ describe('Table des douanes — le contenu d\'un bloc', () => {
     const watch = find(block(w, 1), 'table-groups')
     const armies = find(block(w, 1), 'table-armies')
 
-    // TOUS les groupes (Greg, 24/11/2026), en LISTE de phrases ; seul « Groupe composé de … » est mis en exergue, en tête ; le détail d'un groupe n'est pas montré
+    // TOUS les groupes (Greg, 24/11/2026), en LISTE de phrases ; celui qui contient un pseudo de la liste rouge en tête, sans être signalé lui-même (16/12/2026) ; le détail d'un groupe n'est pas montré
     const rows = watch.findAll('[data-testid="table-group"]')
     expect(watch.find('table').exists()).toBe(false)
     expect(rows).toHaveLength(2)
-    expect(rows[0].attributes('data-alert')).toBe('true')
     expect(rows[0].find('[data-testid="table-group-lead"]').text()).toBe('Groupe composé de')
     expect(rows[0].text()).toContain('Sefrian')
-    expect(rows[0].classes()).toContain('bg-orange-100')
-    expect(rows[0].find('[data-testid="table-group-alert"]').exists()).toBe(true)
-    expect(rows[1].attributes('data-alert')).toBe('false')
+    expect(rows[0].classes()).toEqual(rows[1].classes())
     expect(rows[1].find('[data-testid="table-group-lead"]').text()).toBe("Corps d'armes composé de")
     expect(rows[1].text()).toContain('Damonkael')
-    expect(rows[1].classes()).not.toContain('bg-orange-100')
-    expect(rows[1].find('[data-testid="table-group-alert"]').exists()).toBe(false)
     // le jour du bilan est sur la plaque : pas de jour à côté des groupes quand ils viennent tous de ce bilan
     expect(watch.find('[data-testid="table-group-day"]').exists()).toBe(false)
     expect(armies.findAll('[data-testid="table-army"]')).toHaveLength(1)
@@ -336,7 +338,7 @@ describe('Table des douanes — voir tout d\'un coup ou se concentrer sur une vi
     const w = await mountPage()
     const totals = w.findAll('[data-testid="table-totals"] li').map(li => `${li.attributes('data-tone')}: ${li.text()}`)
 
-    expect(totals).toEqual(['red: 2 sur liste rouge', 'green: 1 sur liste verte', 'alert: 1 groupe à surveiller'])
+    expect(totals).toEqual(['red: 2 sur liste rouge', 'green: 1 sur liste verte'])
 
     const calm = PROVINCE()
     calm.marks = []
@@ -517,7 +519,7 @@ describe('Table des douanes — les phrases des groupes', () => {
       .concat([{ type: 'milice', alert: false, members: [], city: arras, day: '2026-05-26' }])
     const leads = async locale => (await mountPage({ province, locale })).findAll('[data-testid="table-group-lead"]').map(l => l.text())
 
-    expect(await leads('fr')).toEqual(['Groupe composé de', 'Lance composée de', "Corps d'armes composé de", 'Groupe de maréchaux composé de', 'Milice'])
-    expect(await leads('en')).toEqual(['Group made up of', 'Armed Retinue made up of', 'Armed Mob made up of', 'Marshal group made up of', 'Militia'])
+    expect(await leads('fr')).toEqual(['Lance composée de', "Corps d'armes composé de", 'Groupe de maréchaux composé de', 'Groupe composé de', 'Milice'])
+    expect(await leads('en')).toEqual(['Armed Retinue made up of', 'Armed Mob made up of', 'Marshal group made up of', 'Group made up of', 'Militia'])
   })
 })

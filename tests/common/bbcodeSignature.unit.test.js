@@ -6,6 +6,7 @@ import { exportInventoryToBBCode } from '@/modules/inventoryBBcode'
 import { exportBalanceToBBCode } from '@/modules/inventoryBalanceBBcode'
 import { customsReportToBBCode } from '@/modules/customsBBcode'
 import { provinceHistoryToBBcode } from '@/modules/provinceBBcode'
+import { translator } from '../helpers/translator.js'
 import { exportResults, exportRules } from '@/modules/rewardsBBcode'
 
 // La fin des exports BBCode : le collage reconnu replié en spoiler, puis la signature (« Organisé » pour l'Animation).
@@ -56,7 +57,7 @@ describe('chaque export est signé', () => {
     'bilan des mines': sources => bilanToBBcode(bilan, { title: 'T', week: 'S', t: key => key, sources }),
     'inventaire': sources => exportInventoryToBBCode([{ name: 'Pain', quantity: 1 }], () => 'divers', { ...categories, sources }),
     'balance et registre des stocks': sources => exportBalanceToBBCode([], [], () => 'divers', { ...categories, sources }),
-    'relevé de guet': sources => customsReportToBBCode({ sections: {} }, { cityName: '', dayLabel: '01/01/1474', sources }),
+    'relevé de guet': sources => customsReportToBBCode({ sections: {} }, { t: translator('fr'), cityName: '', dayLabel: '01/01/1474', sources }),
   }
 
   for (const [label, build] of Object.entries(exports)) {
@@ -77,7 +78,7 @@ describe('chaque export est signé', () => {
   })
 
   it('historique des postes : signé, sans collage', () => {
-    const out = provinceHistoryToBBcode({ province: { name: 'Artois' }, offices: [], mayors: [], cities_without_mandate: [] })
+    const out = provinceHistoryToBBcode({ province: { name: 'Artois' }, offices: [], mayors: [], cities_without_mandate: [] }, { t: translator('fr') })
     expect(out.endsWith(SIGNATURES.fr)).toBe(true)
     expect(out).not.toContain('[spoiler]')
   })

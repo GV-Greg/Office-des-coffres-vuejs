@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { customsReportToBBCode, CUSTOMS_EXPORT_DEFAULTS, CUSTOMS_COLORS } from '../../src/modules/customsBBcode.js'
+import { translator } from '../helpers/translator.js'
 import { SIGNATURES } from '../../src/modules/bbcodeSignature.js'
 
 /*
-  Export BBCode d'un bilan de défense (brief §7). Français fixe, dates en année du jeu, le SIGNE porte l'information (la couleur n'est qu'un repère),
-  « groupe à surveiller » jamais « brigand », l'auteur jamais nommé, aucun crochet libre ne peut ouvrir une balise.
+  Export BBCode d'un bilan de défense (brief §7). Le message français ; dates en année du jeu, le SIGNE porte l'information (la couleur n'est qu'un repère),
+  aucun groupe signalé lui-même, jamais « brigand », l'auteur jamais nommé, aucun crochet libre ne peut ouvrir une balise.
 */
 const REPORT = {
   id: 5, city_id: 1, reported_on: '2026-11-22', by_me: true,
@@ -27,11 +28,12 @@ const REPORT = {
     },
   },
 }
-const ctx = (options) => ({ cityName: 'Arras', dayLabel: '22/11/1474', nightFromLabel: '21/11/1474', options })
+const t = translator('fr')
+const ctx = (options) => ({ t, cityName: 'Arras', dayLabel: '22/11/1474', nightFromLabel: '21/11/1474', options })
 const bb = options => customsReportToBBCode(REPORT, ctx(options))
 
 describe('export BBCode d\'un bilan', () => {
-  it('le titre dit le jour en année du jeu et la ville, en français fixe', () => {
+  it('le titre dit le jour en année du jeu et la ville, en français', () => {
     expect(bb().split('\n')[0]).toBe('[b][size=20]Relevé de défense de la nuit du 21/11/1474 au 22/11/1474 - Ville : Arras[/size][/b]')
   })
 
@@ -45,7 +47,7 @@ describe('export BBCode d\'un bilan', () => {
 
   it('le SIGNE porte la couleur : ⚠ pour la liste rouge, ✔ pour la verte, la couleur n\'est qu\'un repère', () => {
     const text = bb()
-    expect(text).toContain(`[color=${CUSTOMS_COLORS.red}]⚠ [char]Brigand_x[/char][/color]`)
+    expect(text).toContain(`[color=${CUSTOMS_COLORS.red}][b]⚠ [char]Brigand_x[/char][/b][/color]`)
     expect(text).toContain(`[color=${CUSTOMS_COLORS.green}]✔ [char]Parti[/char][/color]`)
     expect(text).toContain('Elyas')
   })
@@ -61,21 +63,21 @@ describe('export BBCode d\'un bilan', () => {
   it('la liste complète des habitants n\'est donnée que sur demande ; le total figure toujours', () => {
     expect(bb()).toContain('Habitants (3)')
     expect(bb()).not.toContain('Emmie....')
-    expect(bb({ villagers: true })).toContain('[quote][color=#dc2626]⚠ [char]Gregor.[/char][/color]')
+    expect(bb({ villagers: true })).toContain('[quote][color=#dc2626][b]⚠ [char]Gregor.[/char][/b][/color]')
     expect(bb({ villagers: true })).toContain('[char]Emmie....[/char]')
   })
 
   it('les visions : pseudos et groupes sur une ligne, colorés', () => {
     expect(bb()).toContain('Visions en chemin (la nuit précédente)')
-    expect(bb()).toContain('[char]Elyas[/char], [color=#dc2626]⚠ [char]Gregor.[/char][/color], un groupe : [char]Qao[/char], [char]Zorah[/char]')
+    expect(bb()).toContain('[char]Elyas[/char], [color=#dc2626][b]⚠ [char]Gregor.[/char][/b][/color], un groupe : [char]Qao[/char], [char]Zorah[/char]')
     expect(bb({ visions: false })).not.toContain('Visions en chemin')
   })
 
-  it('armées (un chef), groupes (tous les membres), seul « Groupe à surveiller » alerte, la milice n\'a aucun pseudo', () => {
+  it('armées (un chef), groupes (tous les membres), aucun groupe signalé lui-même, la milice n\'a aucun pseudo', () => {
     const text = bb()
     expect(text).toContain("[b]Legio Aurea[/b] — chef d'armée : [char]Lucas_[/char] — L'armée est aux portes — Ne recrute pas")
-    expect(text).toContain('⚠ Groupe à surveiller')
-    expect(text.match(/Groupe à surveiller/g)).toHaveLength(1)
+    expect(text).toContain('\n[b]Groupe[/b] : [char]Sefrian[/char]\n')
+    expect(text).not.toMatch(/surveiller/i)
     // Le détail d'un groupe n'est PAS exporté (Greg, 23/11/2026), même quand un ancien bilan le porte.
     expect(text).toMatch(/\[b\]Corps d'armes\[\/b\] : \[char\]Damonkael\[\/char\], \[char\]Thymotee_bilal\[\/char\]\n/)
     expect(text).not.toContain('Fermé')
@@ -125,7 +127,7 @@ describe('export BBCode d\'un bilan', () => {
 
   // Relevé unique (PR 3-2) : le relevé d'un joueur SANS titre de sécurité n'a ni ville ni bilan antérieur.
   it('sans ville : le titre ne dit pas « Ville : »', () => {
-    const text = customsReportToBBCode({ sections: {} }, { cityName: '', dayLabel: '22/11/1474', nightFromLabel: '21/11/1474', options: {} })
+    const text = customsReportToBBCode({ sections: {} }, { t, cityName: '', dayLabel: '22/11/1474', nightFromLabel: '21/11/1474', options: {} })
 
     expect(text).toBe(`[b][size=20]Relevé de défense de la nuit du 21/11/1474 au 22/11/1474[/size][/b]\n\n${SIGNATURES.fr}`)
   })

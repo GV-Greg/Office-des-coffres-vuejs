@@ -162,12 +162,13 @@ describe('Registre de douane — lecture du bilan', () => {
     expect(find(w, 'total-mismatch').text()).toContain('44')
   })
 
-  it('seul « Groupe de » alerte (« groupe à surveiller »), tous les membres d\'un groupe sont lus, la milice n\'a aucun pseudo', async () => {
+  it('aucun groupe n\'est signalé, tous les membres d\'un groupe sont lus, la milice n\'a aucun pseudo', async () => {
     const w = await mountPage()
-    const groups = w.findAll('[data-testid="report-armies-groups"] li[data-alert]')
+    const groups = w.findAll('[data-testid="report-armies-groups"] [data-testid="report-group"]')
 
-    expect(w.findAll('[data-testid="group-alert"]')).toHaveLength(1)
-    expect(groups[0].text()).toContain('Groupe à surveiller')
+    // Le serveur envoie encore `alert: true` pour « Groupe de … » : le site ne le lit plus (Greg, 16/12/2026).
+    expect(w.text()).not.toContain('surveiller')
+    expect(groups[0].text()).toContain('Sefrian')
     expect(groups[1].text()).toContain('Damonkael')
     expect(groups[1].text()).toContain('Thymotee_bilal')
     expect(groups[2].find('[data-testid="customs-pseudo"]').exists()).toBe(false)
@@ -291,24 +292,23 @@ describe('Registre de douane — listes rouge et verte', () => {
 })
 
 describe('Registre de douane — la mise en page du bilan (passe de design, 23/11/2026)', () => {
-  it('une ligne de synthèse : seuls les pseudos marqués et les groupes à surveiller prennent une couleur', async () => {
+  it('une ligne de synthèse : seuls les pseudos marqués prennent le rouge et le vert', async () => {
     const w = await mountPage()
     const chips = w.findAll('[data-testid="report-summary"] li').map(li => ({ text: li.text(), tone: li.attributes('data-tone') }))
 
     expect(chips.find(c => c.tone === 'red').text).toBe('1 sur liste rouge')
     expect(chips.find(c => c.tone === 'green').text).toBe('1 sur liste verte')
-    expect(chips.find(c => c.tone === 'alert').text).toBe('1 groupe à surveiller')
-    // les autres badges ont chacun leur teinte (bleu, sarcelle, violet, rose) ; rouge, vert et orange gardent leur sens de marque et d'alerte
+    // les autres badges ont chacun leur teinte (bleu, sarcelle, violet, rose) ; rouge et vert gardent leur sens de marque
+    expect(chips).toHaveLength(6)
     expect(chips.filter(c => ['blue', 'teal', 'violet', 'rose'].includes(c.tone)).map(c => `${c.tone}: ${c.text}`)).toEqual(['blue: 3 habitants', 'teal: 1 arrivée', 'violet: 1 départ', 'rose: 3 groupes'])
   })
 
-  it('aucune marque ni groupe à surveiller : aucun badge rouge, vert ni orange', async () => {
+  it('aucune marque : aucun badge rouge ni vert', async () => {
     const calm = REPORT()
     calm.sections.guet.villagers.forEach(v => { v.colour = null })
-    calm.sections.armies_groups.groups.forEach(g => { g.alert = false })
     const w = await mountPage({ report: calm })
 
-    expect(w.findAll('[data-testid="report-summary"] li').every(li => !['red', 'green', 'alert'].includes(li.attributes('data-tone')))).toBe(true)
+    expect(w.findAll('[data-testid="report-summary"] li').every(li => !['red', 'green'].includes(li.attributes('data-tone')))).toBe(true)
   })
 
   it('une section non inscrite se VOIT : une carte grisée dit « Non inscrit » (visions, armées, groupes, zone)', async () => {
@@ -334,23 +334,51 @@ describe('Registre de douane — la mise en page du bilan (passe de design, 23/1
     const w = await mountPage()
 
     expect(find(w, 'report-armies-groups').find('details').exists()).toBe(false)
-    expect(find(w, 'report-armies-groups').findAll('li[data-alert]')).toHaveLength(3)
+    expect(find(w, 'report-armies-groups').findAll('[data-testid="report-group"]')).toHaveLength(3)
   })
 
-  it('plus de trois groupes : seuls les groupes à surveiller restent visibles, les autres sont dans « Voir tous les groupes », comme les habitants', async () => {
+  it('plus de trois groupes : seuls ceux qui contiennent un pseudo de la liste rouge restent visibles, quel que soit leur type ; les autres sont dans « Voir tous les groupes »', async () => {
     const many = REPORT()
     many.sections.armies_groups.groups = [
       { type: 'groupe', alert: true, members: [{ pseudo: 'Sefrian', colour: null }], status: '' },
-      ...['Aldric', 'Brune', 'Cyrille', 'Doran'].map(pseudo => ({ type: 'lance', alert: false, members: [{ pseudo, colour: null }], status: '' })),
+      ...['Aldric', 'Brune', 'Cyrille', 'Doran'].map(pseudo => ({ type: 'lance', alert: false, members: [{ pseudo, colour: pseudo === 'Cyrille' ? 'red' : pseudo === 'Brune' ? 'green' : null }], status: '' })),
     ]
     const w = await mountPage({ report: many })
     const card = find(w, 'report-armies-groups')
 
     expect(card.find('details summary').text()).toBe('Voir tous les groupes (5)')
-    expect(card.find('details').findAll('li[data-alert]')).toHaveLength(5)
-    const visible = card.findAll('li[data-alert]').filter(li => !li.element.closest('details'))
+    expect(card.find('details').findAll('[data-testid="report-group"]')).toHaveLength(5)
+    const visible = card.findAll('[data-testid="report-group"]').filter(li => !li.element.closest('details'))
     expect(visible).toHaveLength(1)
-    expect(visible[0].attributes('data-alert')).toBe('true')
+    expect(visible[0].text()).toContain('Lance')
+    expect(visible[0].text()).toContain('Cyrille')
+
+    many.sections.armies_groups.groups.forEach(g => g.members.forEach(m => { m.colour = null }))
+    const calm = find(await mountPage({ report: many }), 'report-armies-groups')
+    expect(calm.findAll('[data-testid="report-group"]').every(li => li.element.closest('details'))).toBe(true) // « Groupe de … » compris
+  })
+
+  it('les compteurs des listes : habitants, visions, groupes et armées, chaque personnage une fois, sans tenir compte de la casse', async () => {
+    const report = REPORT()
+    const p = (pseudo, colour) => ({ pseudo, colour })
+    report.sections.guet.villagers = [p('Rouge', 'red'), p('Vert', 'green'), p('Neutre', null)]
+    report.sections.visions = { other_days: 0, entries: [{ singles: [p('Vision', 'red')], groups: [[p('VisionGroupe', 'red'), p('Vert', 'green')]] }] }
+    report.sections.armies_groups.groups = [{ type: 'lance', alert: false, members: [p('rouge', 'red'), p('Lancier', 'red'), p('Ami', 'green')], status: '' }]
+    report.sections.armies_groups.armies = [{ name: 'Legio', commander: p('Chef', 'red'), status: '' }]
+    const w = await mountPage({ report })
+    const chip = tone => w.find(`[data-testid="report-summary"] li[data-tone="${tone}"]`).text()
+
+    expect(chip('red')).toBe('5 sur liste rouge')
+    expect(chip('green')).toBe('2 sur liste verte')
+  })
+
+  it('un pseudo de la liste rouge est en gras, les autres non', async () => {
+    const w = await mountPage()
+    const shown = colour => w.findAll(`[data-testid="customs-pseudo"][data-colour="${colour}"]`)
+
+    expect(shown('red').length).toBeGreaterThan(0)
+    expect(shown('red').every(el => el.classes().includes('font-bold'))).toBe(true)
+    expect([...shown('green'), ...shown('none')].some(el => el.classes().includes('font-bold'))).toBe(false)
   })
 
   it('armées et contrôle de la zone sont sous les groupes, dans la même colonne', async () => {
@@ -362,10 +390,10 @@ describe('Registre de douane — la mise en page du bilan (passe de design, 23/1
     expect(find(w, 'report-guet').element.parentElement).not.toBe(column)
   })
 
-  it('la carte des groupes passe à l\'alerte (liseré orange) quand un groupe est à surveiller', async () => {
+  it('la carte des groupes garde sa teinte rose, même avec un « Groupe de … »', async () => {
     const w = await mountPage()
 
-    expect(find(w, 'report-armies-groups').attributes('data-tone')).toBe('alert')
+    expect(find(w, 'report-armies-groups').attributes('data-tone')).toBe('rose')
   })
 })
 

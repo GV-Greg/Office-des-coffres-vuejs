@@ -8,6 +8,7 @@
   import DefaultSubmitButton from '@/components/buttons/DefaultSubmitButton.vue'
   import SelectorMenu from '@/components/SelectorMenu.vue'
   import CityCascadeSelect from '@/components/forms/CityCascadeSelect.vue'
+  import InnerPageLoader from '@/components/loading/InnerPageLoader.vue'
   import { useAuthStore } from '@/stores/authStore'
   import useNavigationLoading from '@/use/useNavigationLoading'
   import validation from '@/directives/validation'
@@ -50,7 +51,7 @@
       <SelectorMenu />
     </div>
     <h1>{{ t('Common.SiteName') }}</h1>
-    <div class="page-content grid grid-cols-3 gap-0 justify-items-center">
+    <InnerPageLoader accent="slate" block-class="rounded-xl bg-slate-50" class="page-content grid grid-cols-3 gap-0 justify-items-center">
       <div class="w-full col-start-2 col-span-1">
         <!-- Bouton retour -->
         <div class="w-full flex justify-center mb-1">
@@ -70,13 +71,13 @@
                 <input v-model="pseudo" type="text" :placeholder="t('Auth.UsernamePlaceholder')" class="form-field" :class="{ 'border-green-500': pseudo, 'border-red-300': !pseudo }" />
               </div>
 
-              <CityCascadeSelect v-model="selectedCityId" />
+              <CityCascadeSelect v-model="selectedCityId" accent="slate" />
 
               <DefaultSubmitButton :text="t('AddCharacter.SubmitButton')" />
             </form>
           </div>
         </div>
       </div>
-    </div>
+    </InnerPageLoader>
   </div>
 </template>

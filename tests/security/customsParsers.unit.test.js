@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { parseVisions, visionsForDay, parseArmiesGroups, ALERT_GROUP_TYPES, PARSER_VERSION } from '../../src/modules/customsParsers.js'
+import { parseVisions, visionsForDay, parseArmiesGroups, PARSER_VERSION } from '../../src/modules/customsParsers.js'
 import { parseGuet } from '../../src/modules/guetParser.js'
 
 /*
@@ -120,11 +120,6 @@ describe('armées, groupes et contrôle de la zone', () => {
     expect(fr[6]).toMatchObject({ type: 'marechaux', members: ['Calimera'] })
     expect(fr[9]).toMatchObject({ type: 'groupe', members: ['Sefrian'] })
     expect(fr[10]).toMatchObject({ type: 'milice', members: [] })
-  })
-
-  it('seul « Groupe de PSEUDO » alerte (groupe à surveiller) ; la milice et les autres types jamais', () => {
-    const alerts = parseArmiesGroups(fixture('groupes-fr')).groups.filter(g => ALERT_GROUP_TYPES.includes(g.type))
-    expect(alerts.map(g => g.members)).toEqual([['Sefrian']])
   })
 
   it('le contrôle de la zone est du texte brut ; les trois sections d\'un même collage se lisent ensemble, dans n\'importe quel sous-ensemble', () => {

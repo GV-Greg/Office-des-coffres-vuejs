@@ -2,7 +2,7 @@
 /*
  imports
 */
-  import { ref, computed, onMounted } from 'vue'
+  import { ref, computed } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { RouterLink, useRouter } from 'vue-router'
   import NavMenu from '@/components/NavMenu.vue'
@@ -10,8 +10,8 @@
   import DeleteAccountModal from '@/components/DeleteAccountModal.vue'
   import ChangeEmailModal from '@/components/ChangeEmailModal.vue'
   import ChangePasswordModal from '@/components/ChangePasswordModal.vue'
-  import CharacterMandates from '@/components/mandates/CharacterMandates.vue'
-  import CharacterCustoms from '@/components/customs/CharacterCustoms.vue'
+  import CharacterPosts from '@/components/mandates/CharacterPosts.vue'
+  import InnerPageLoader from '@/components/loading/InnerPageLoader.vue'
   import { useMandateStore } from '@/stores/mandateStore'
   import { useAuthStore } from '@/stores/authStore'
   import useNavigationLoading from '@/use/useNavigationLoading'
@@ -31,11 +31,23 @@
   mandats (lot 2) : chargés une fois au montage ; chaque geste les recharge.
 */
   const mandateStore = useMandateStore()
-  onMounted(() => {
-    if (authStore.hasCharacters) {
-      Promise.resolve(mandateStore.fetchAll()).catch(() => push.error(t('Profil.Mandates.LoadError')))
+  // Tant que la liste n'est pas là, « aucun poste » serait une erreur : la zone des postes attend derrière le coffre.
+  const postsLoading = ref(false)
+  const postsError = ref('')
+  const loadPosts = async () => {
+    if (!authStore.hasCharacters) return
+    postsLoading.value = !mandateStore.loaded
+    postsError.value = ''
+    try {
+      await mandateStore.fetchAll()
+    } catch {
+      if (mandateStore.loaded) push.error(t('Profil.Mandates.LoadError')) // la liste déjà lue reste à l'écran
+      else postsError.value = t('Profil.Mandates.LoadError')
+    } finally {
+      postsLoading.value = false
     }
-  })
+  }
+  loadPosts()
 
 /*
   édition de la résidence
@@ -157,7 +169,7 @@
          mobile, tout reste empilé, personnages d'abord. -->
     <!-- Revu le 22/11/2026 (gain de place, sans défilement pour voir le menu du bas) : toute la largeur, titre et « Ajouter un personnage » sur la
          MÊME ligne, personnages côte à côte sur grand écran (deux colonnes dès 1500 px, identité au-dessus des postes), compte en colonne fixe à droite. -->
-    <div class="w-full max-w-[1600px] flex flex-col flex-grow">
+    <InnerPageLoader accent="slate" class="w-full max-w-[1600px] flex flex-col flex-grow">
       <div class="grid grid-cols-1 tablet:grid-cols-3 items-center gap-2 mb-4">
         <div class="flex justify-start">
           <RouterLink to="/app/character/new" class="odc-btn odc-btn--soft odc-btn--sm odc--orange">
@@ -292,9 +304,8 @@
 
             <!-- Zone de droite : postes (mandats, lot 2 : demande, suivi, renouvellement, déclaration de poste), puis le rôle de douanier
                  (module Sécurité : on le DEMANDE ici, comme un poste ; Greg, 22/11/2026). -->
-            <div class="laptop:col-span-3 min-[1500px]:col-span-1 p-4 bg-slate-50 border-t laptop:border-t-0 laptop:border-l min-[1500px]:border-t min-[1500px]:border-l-0 border-slate-200 space-y-2">
-              <CharacterMandates :character="character" />
-              <CharacterCustoms :character="character" />
+            <div class="laptop:col-span-3 min-[1500px]:col-span-1 p-4 bg-slate-50 border-t laptop:border-t-0 laptop:border-l min-[1500px]:border-t min-[1500px]:border-l-0 border-slate-200">
+              <CharacterPosts :character="character" :loading="postsLoading" :error="postsError" @retry="loadPosts" />
             </div>
             </div>
           </article>
@@ -419,7 +430,7 @@
           </details>
         </div>
       </div>
-    </div>
+    </InnerPageLoader>
 
     <ChangeEmailModal
       :show="isChangeEmailOpen"

@@ -10,7 +10,7 @@ import App from './App.vue'
 import router from './router'
 import i18n, { setLocale, DEFAULT_LOCALE } from '@/i18n/index'
 import { useCookieStore } from '@/stores/cookieStore'
-import { probeMaintenance } from '@/use/maintenanceProbe'
+import { coverArrival, probeMaintenance } from '@/use/maintenanceProbe'
 import { createNotivue } from 'notivue'
 
 // Importez le style de Notivue
@@ -71,8 +71,11 @@ cookieStore.initializeCookies()
 
 // Mode maintenance : l'API est interrogée dès maintenant, en parallèle du chargement de la langue.
 // Le loader global couvre le site jusqu'à sa réponse (use/maintenanceProbe.js).
-// Arrivée sur le portail (`/`) : pas de loader « Vous entrez dans l'Office » avant même d'être entré — la sonde tourne sans recouvrir.
-probeMaintenance({ cover: window.location.pathname !== '/' })
+// Sur le portail (`/`), le loader ne l'attend pas.
+const arrivalShown = coverArrival({ probe: probeMaintenance(), atGate: window.location.pathname === '/' })
 
 setLocale(cookieStore.getComfortData('locale', DEFAULT_LOCALE))
-  .finally(() => app.mount('#app'))
+  .finally(() => {
+    app.mount('#app')
+    arrivalShown()
+  })

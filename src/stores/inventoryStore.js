@@ -90,6 +90,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   const api = inventoryApi()
 
   const scopes = ref(null) // { personal, city, province } — null tant que non chargé, ou sans compte
+  const scopesFailed = ref(false) // la demande des niveaux a échoué : connus quand même (rien de plus que le personnel)
   const history = ref(null) // registre de la province : { province, snapshots, can_write }
   const cityHistory = ref(null) // registre de la ville : { city, snapshots, can_write }
   const docs = reactive({}) // niveau → { data, version, status, saving, dirty, timer }
@@ -98,6 +99,9 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   const serverMode = computed(() => auth.isLoggedIn && !!auth.activeCharacter)
   const characterId = computed(() => auth.activeCharacter?.id ?? null)
+
+  /** Les niveaux sont-ils CONNUS, succès ou échec ? Sans compte, tout de suite. Ce qui en dépend l'attend avant de s'afficher. */
+  const scopesReady = computed(() => !serverMode.value || scopes.value !== null || scopesFailed.value)
 
   /** Les niveaux que le personnage peut ouvrir MAINTENANT : le personnel toujours, la ville et la province selon son poste. */
   const availableLevels = computed(() => {
@@ -159,8 +163,12 @@ export const useInventoryStore = defineStore('inventory', () => {
     const id = characterId.value
     try {
       const data = await api.scopes(id)
-      if (id === characterId.value) scopes.value = { personal: data.personal, city: data.city, province: data.province }
+      if (id === characterId.value) {
+        scopes.value = { personal: data.personal, city: data.city, province: data.province }
+        scopesFailed.value = false
+      }
     } catch (error) {
+      if (id === characterId.value) scopesFailed.value = true
       push.error(apiMessage(error, locale(), t('MonBureau.SettingsLoadError')))
     }
   }
@@ -405,6 +413,7 @@ export const useInventoryStore = defineStore('inventory', () => {
     for (const key of Object.keys(docs)) delete docs[key]
     for (const key of Object.keys(texts)) delete texts[key]
     scopes.value = null
+    scopesFailed.value = false
     history.value = null
     cityHistory.value = null
     imported.value = false
@@ -412,7 +421,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   watch([characterId, serverMode], reset)
 
   return {
-    scopes, history, cityHistory, imported, serverMode, characterId, availableLevels,
+    scopes, scopesReady, history, cityHistory, imported, serverMode, characterId, availableLevels,
     canWrite, doc, status, loadScopes, load, update, flush, localPaste, loadPaste, readLastPaste, savePaste, loadHistory, recordProvince, registryOf, loadRegistry, recordRegistry, copyPersonalTo, reset,
   }
 })

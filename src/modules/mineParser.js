@@ -529,3 +529,15 @@ export function formatDateFr(dateIso) {
   const [y, m, d] = dateIso.split('-').map(Number)
   return `${d} ${FRENCH_MONTHS[m - 1]} ${y}`
 }
+
+const ENGLISH_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+/** La même date dans la langue de l'interface : "3 août 2026" ou "3 August 2026". */
+export function formatDateLong(dateIso, locale) {
+  if (locale !== 'en') return formatDateFr(dateIso)
+  const [y, m, d] = dateIso.split('-').map(Number)
+  return `${d} ${ENGLISH_MONTHS[m - 1]} ${y}`
+}

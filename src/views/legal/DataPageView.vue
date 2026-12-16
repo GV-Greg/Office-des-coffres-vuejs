@@ -75,7 +75,7 @@
           </p>
 
           <nav aria-labelledby="data-toc-title" data-testid="data-toc">
-            <h3 id="data-toc-title">{{ t('Legal.Data.TocTitle') }}</h3>
+            <h3 id="data-toc-title" aria-level="2">{{ t('Legal.Data.TocTitle') }}</h3>
             <ul class="list-disc list-inside space-y-1">
               <li v-for="section in DATA_PAGE_SECTIONS" :key="section.id">
                 <a :href="`#${section.id}`" class="underline text-blue-600 dark:text-blue-400">{{ t(`Legal.Data.${section.key}.Title`) }}</a>
@@ -85,7 +85,7 @@
 
           <section v-for="section in DATA_PAGE_SECTIONS" :id="section.id" :key="section.id" class="scroll-mt-6">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
-              <h3 class="!mb-0">{{ t(`Legal.Data.${section.key}.Title`) }}</h3>
+              <h3 aria-level="2" class="!mb-0">{{ t(`Legal.Data.${section.key}.Title`) }}</h3>
               <span
                 :class="['inline-block rounded-full border px-2 py-0.5 text-xs font-semibold', BADGE_CLASSES[section.access]]"
                 data-testid="access-badge"

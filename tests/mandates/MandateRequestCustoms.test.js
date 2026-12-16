@@ -5,7 +5,7 @@ import { createI18n } from 'vue-i18n'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import CharacterMandates from '../../src/components/mandates/CharacterMandates.vue'
+import CharacterPosts from '../../src/components/mandates/CharacterPosts.vue'
 import MandateRequestModal from '../../src/components/mandates/MandateRequestModal.vue'
 import CityCascadeSelect from '../../src/components/forms/CityCascadeSelect.vue'
 import { useMandateStore } from '../../src/stores/mandateStore'
@@ -50,7 +50,7 @@ function setup({ customs = OPEN, requestable = BOTH, locale = 'fr' } = {}) {
 
 const mountBlock = async (options) => {
   const { pinia, i18n } = setup(options)
-  const wrapper = mount(CharacterMandates, { props: { character }, global: { plugins: [pinia, i18n], stubs: { CityCascadeSelect: true, 'v-icon': true } }, attachTo: document.body })
+  const wrapper = mount(CharacterPosts, { props: { character }, global: { plugins: [pinia, i18n], stubs: { CharacterCustoms: true, CityCascadeSelect: true, 'v-icon': true } }, attachTo: document.body })
   await flushPromises()
   return wrapper
 }
@@ -176,7 +176,7 @@ describe('Profil — le bouton « Demander un poste » et le douanier', () => {
   it('une panne de l\'API des douaniers ne bloque pas la demande de poste', async () => {
     const { pinia, i18n } = setup({ requestable: BOTH })
     http.get.mockImplementation(url => (url.endsWith('/customs') ? Promise.reject(new Error('panne')) : ok({})))
-    const w = mount(CharacterMandates, { props: { character }, global: { plugins: [pinia, i18n], stubs: { CityCascadeSelect: true, 'v-icon': true } }, attachTo: document.body })
+    const w = mount(CharacterPosts, { props: { character }, global: { plugins: [pinia, i18n], stubs: { CharacterCustoms: true, CityCascadeSelect: true, 'v-icon': true } }, attachTo: document.body })
     await flushPromises()
 
     expect(w.find('[data-testid="request-office"]').exists()).toBe(true)

@@ -46,15 +46,16 @@ describe('Menu de la Sécurité', () => {
 
   it('même gabarit que les menus d\'Économie et d\'Animation : colonne de gauche de 13 rem fixes, contenu qui prend le reste, titre centré', async () => {
     const w = await mountMenu()
-    const menu = w.find('h3').element.parentElement
+    const title = w.find('.module-menu-title')
+    const menu = title.element.parentElement
     const content = menu.nextElementSibling
 
     expect(menu.className).toContain('laptop:w-52')
     expect(menu.className).toContain('laptop:shrink-0')
     expect(content.className).toContain('laptop:flex-1')
     expect(content.className).toContain('laptop:min-w-0')
-    expect(w.find('h3').classes()).toContain('text-center')
-    expect(w.find('h3').text()).toBe('Coffres Sécurité')
+    expect(title.text()).toBe('Coffres Sécurité')
+    expect(w.find('h1, h2, h3').exists()).toBe(false) // le premier titre de la page est celui de son contenu
   })
 
   it('« Table des douanes » : seulement si le serveur dit AU MOINS DEUX villes lisibles', async () => {

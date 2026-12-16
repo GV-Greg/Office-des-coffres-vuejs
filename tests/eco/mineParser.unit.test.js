@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   detectResource, parseMinesText, mergeMinesData, computeBilan,
   mostRecentDate, filterToDate, getWeekBounds, checkWeekCompleteness,
-  parseMineStates, formatDateFr, filterToWeek, shiftWeek, todayIso,
+  parseMineStates, formatDateFr, formatDateLong, filterToWeek, shiftWeek, todayIso,
   defaultWeek, thresholdAlert,
 } from '../../src/modules/mineParser'
 
@@ -439,6 +439,11 @@ Date	Heures
 describe('formatDateFr', () => {
   it('formate une date ISO en français', () => {
     expect(formatDateFr('2026-08-03')).toBe('3 août 2026')
+  })
+
+  it('suit la langue de l\'interface', () => {
+    expect(formatDateLong('1474-11-23', 'fr')).toBe('23 novembre 1474')
+    expect(formatDateLong('1474-11-23', 'en')).toBe('23 November 1474')
   })
 })
 

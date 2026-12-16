@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale, readSecurityLocale } from '../helpers/readLocale.js'
+import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale, readSecurityLocale, readEconomyLocale, readDeskLocale } from '../helpers/readLocale.js'
 import { entryFiles } from '../helpers/entryGraph.js'
 
 /*
@@ -57,6 +57,8 @@ describe('Parité des locales FR / EN', () => {
       ['legal.fr.json', readLegalLocale('fr')], ['legal.en.json', readLegalLocale('en')],
       ['animation.fr.json', readAnimationLocale('fr')], ['animation.en.json', readAnimationLocale('en')],
       ['security.fr.json', readSecurityLocale('fr')], ['security.en.json', readSecurityLocale('en')],
+      ['economy.fr.json', readEconomyLocale('fr')], ['economy.en.json', readEconomyLocale('en')],
+      ['desk.fr.json', readDeskLocale('fr')], ['desk.en.json', readDeskLocale('en')],
     ]) {
       const parcourir = (obj, prefix = '') => {
         for (const [key, value] of Object.entries(obj)) {
@@ -148,25 +150,25 @@ describe('Textes d\'Animation chargés à la demande — le découpage tient', (
   })
 })
 
-describe('Textes de Sécurité chargés à la demande (bloc SecurityWatch, 14/12/2026) — le découpage tient', () => {
+describe('Textes de Sécurité chargés à la demande (blocs SecurityExport, SecurityHome et SecurityWatch) — le découpage tient', () => {
   const src = resolve(localesDir, '..')
   const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
     if (e.isDirectory()) return fichiers(join(dossier, e.name))
     return /\.(vue|js)$/.test(e.name) ? [join(dossier, e.name)] : []
   })
   const relatif = (fichier) => fichier.slice(src.length + 1)
-  // Les pages du module (derrière `securityPage`) et la fenêtre de confirmation, qui n'est montée que par elles.
-  const ZONE = [/^views\/modules\/security\//, /^components\/customs\/CustomsRemovalConfirm\.vue$/]
+  // Les pages du module (derrière `securityPage`), la fenêtre de confirmation et le message du forum, employés par elles seules.
+  const ZONE = [/^views\/modules\/security\//, /^components\/customs\/CustomsRemovalConfirm\.vue$/, /^modules\/customsBBcode\.js$/]
   const dansLaZone = (nom) => ZONE.some((motif) => motif.test(nom))
 
-  it.each(['fr', 'en'])('%s : le fichier de Sécurité ne contient que le bloc SecurityWatch, absent du fichier principal', (lang) => {
-    expect(Object.keys(readSecurityLocale(lang))).toEqual(['SecurityWatch'])
-    expect(Object.keys(readMainLocale(lang))).not.toContain('SecurityWatch')
+  it.each(['fr', 'en'])('%s : le fichier de Sécurité ne contient que ses trois blocs, absents du fichier principal', (lang) => {
+    expect(Object.keys(readSecurityLocale(lang))).toEqual(['SecurityExport', 'SecurityHome', 'SecurityWatch'])
+    for (const bloc of ['SecurityExport', 'SecurityHome', 'SecurityWatch']) expect(Object.keys(readMainLocale(lang))).not.toContain(bloc)
   })
 
-  it('aucun texte SecurityWatch.* n\'est lu hors des pages du module Sécurité', () => {
+  it('aucun texte de ces blocs n\'est lu hors des pages du module Sécurité', () => {
     // Lu ailleurs, il s'afficherait en clé brute tant qu'aucune page de Sécurité n'a été ouverte.
-    const lecteurs = fichiers(src).map(relatif).filter((nom) => /['"`]SecurityWatch\./.test(readFileSync(join(src, nom), 'utf-8')))
+    const lecteurs = fichiers(src).map(relatif).filter((nom) => /['"`]Security(Export|Home|Watch)\./.test(readFileSync(join(src, nom), 'utf-8')))
     expect(lecteurs.some(dansLaZone), 'le motif ne trouve plus aucun lecteur : test à revoir').toBe(true)
     expect(lecteurs.filter((nom) => !dansLaZone(nom))).toEqual([])
   })
@@ -179,5 +181,38 @@ describe('Textes de Sécurité chargés à la demande (bloc SecurityWatch, 14/12
 
   it('le routeur enveloppe le cadre du module', () => {
     expect(readFileSync(join(src, 'router/index.js'), 'utf-8')).toContain('securityPage(() => import(\'@/views/modules/security/MainSecurity.vue\'))')
+  })
+})
+
+describe('Textes de l\'Économie et de Mon bureau chargés à la demande (15/12/2026) — le découpage tient', () => {
+  const src = resolve(localesDir, '..')
+  const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return fichiers(join(dossier, e.name))
+    return /\.(vue|js)$/.test(e.name) ? [join(dossier, e.name)] : []
+  })
+  const contenus = fichiers(src).map((f) => [f.slice(src.length + 1), readFileSync(f, 'utf-8')])
+
+  it.each([
+    // Les deux modules d'export, employés par les seules pages de l'Économie (derrière `economyPage`).
+    ['EconomyExport', readEconomyLocale, /^modules\/mine(Day)?BBcode\.js$/, /mine(Day)?BBcode'/, /^(views\/modules\/economy|components\/mines|modules\/mineDayBBcode)/],
+    // ProvinceView n'est plus reliée à aucune route.
+    ['DeskExport', readDeskLocale, /^modules\/provinceBBcode\.js$/, /provinceBBcode'/, /^views\/(MonBureauView|ProvinceView)\.vue$/],
+  ])('%s : seul bloc de son fichier, lu par son export, lui-même employé par son module', (bloc, lire, lecteur, importe, zone) => {
+    for (const lang of ['fr', 'en']) {
+      expect(Object.keys(lire(lang))).toEqual([bloc])
+      expect(Object.keys(readMainLocale(lang))).not.toContain(bloc)
+    }
+    const lecteurs = contenus.filter(([, code]) => new RegExp(`['"\`]${bloc}\\.`).test(code)).map(([nom]) => nom)
+    expect(lecteurs.length).toBeGreaterThan(0)
+    expect(lecteurs.filter((nom) => !lecteur.test(nom))).toEqual([])
+    const importeurs = contenus.filter(([, code]) => importe.test(code)).map(([nom]) => nom)
+    expect(importeurs.length).toBeGreaterThan(0)
+    expect(importeurs.filter((nom) => !zone.test(nom))).toEqual([])
+  })
+
+  it('le routeur enveloppe le cadre de l\'Économie et Mon bureau', () => {
+    const routeur = readFileSync(join(src, 'router/index.js'), 'utf-8')
+    expect(routeur).toContain('economyPage(() => import(\'@/views/modules/economy/MainEconomy.vue\'))')
+    expect(routeur).toContain('deskPage(() => import(\'@/views/MonBureauView.vue\'))')
   })
 })

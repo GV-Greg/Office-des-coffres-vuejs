@@ -10,11 +10,12 @@
   import AccessDenied from '@/components/loading/AccessDenied.vue'
   import AccessLoader from '@/components/loading/AccessLoader.vue'
   import CustomsPseudo from '@/components/customs/CustomsPseudo.vue'
+  import { countMarked, hasRedMember } from '@/modules/customsMarks'
 
   /*
     La Table des douanes (module Sécurité, « La Salle des gardes » ; PR 5) : la table de commandement où
     le trio étale les registres de la province. Pour CHAQUE ville lisible, le dernier bilan en résumé — arrivées et départs (les pseudos), pseudos des listes
-    rouge et verte avec leur rôle, groupes à surveiller, armées — dans un bloc dépliable ; les villes sans bilan en bas, grisées. LECTURE SEULE : un Registre de
+    rouge et verte avec leur rôle, groupes, armées — dans un bloc dépliable ; les villes sans bilan en bas, grisées. LECTURE SEULE : un Registre de
     douane étendu, les mêmes données présentées ensemble.
 
     🔴 Chaque ligne porte le jour de SON bilan, JAMAIS de différentiel entre villes : un pseudo vu dans deux villes apparaît deux fois, chacune avec sa ville
@@ -72,14 +73,14 @@
   const withoutReport = computed(() => (overview.value?.cities ?? []).filter(c => !hasReportOn(c)))
   const of = (list, city) => (list ?? []).filter(item => item.city.id === city.id)
   const marksOf = city => of(overview.value?.marks, city)
-  // TOUS les groupes de la ville (Greg, 24/11/2026), ceux à surveiller en tête.
-  const groupsOf = city => [...of(overview.value?.groups, city)].sort((a, b) => Number(b.alert) - Number(a.alert))
+  // TOUS les groupes de la ville (Greg, 24/11/2026), ceux qui contiennent un pseudo de la liste rouge en tête (16/12/2026).
+  const groupsOf = city => [...of(overview.value?.groups, city)].sort((a, b) => Number(hasRedMember(b)) - Number(hasRedMember(a)))
   // La plaque dit déjà la date du dernier bilan : la colonne « Bilan » d'une rubrique n'apparaît que si une de ses lignes vient d'un AUTRE bilan, plus ancien.
   const showDay = (rows, city) => rows.some(row => row.day !== city.last_report_day)
   const armiesOf = city => of(overview.value?.armies, city)
   // Les habitants de l'accordéon : SANS ceux qui figurent déjà dans le tableau des listes, juste au-dessus (Greg, 24/11/2026).
   const unlistedOf = city => (city.villagers ?? []).filter(v => !v.colour)
-  // Ce que contient le bilan, même quand rien n'est à surveiller : habitants, groupes (jamais leur détail), arrivées et départs — un bilan se VOIT.
+  // Ce que contient le bilan, même sans aucune marque : habitants, groupes (jamais leur détail), arrivées et départs — un bilan se VOIT.
   const countsOf = (city) => [
     city.inhabitants !== null && city.inhabitants !== undefined ? t('SecurityCustoms.Report.Summary.Inhabitants', { count: city.inhabitants }, city.inhabitants) : null,
     city.groups !== null && city.groups !== undefined ? t('SecurityCustoms.Report.Summary.Groups', { count: city.groups }, city.groups) : null,
@@ -87,16 +88,15 @@
     city.arrivals?.length ? t('SecurityCustoms.Report.Summary.Arrivals', { count: city.arrivals.length }, city.arrivals.length) : null,
     city.departures?.length ? t('SecurityCustoms.Report.Summary.Departures', { count: city.departures.length }, city.departures.length) : null,
   ].filter(Boolean).join(' · ')
-  // Ce qui demande l'attention d'une ville : pseudos sur la liste ROUGE et groupes à surveiller.
-  const alertsOf = city => marksOf(city).filter(m => m.colour === 'red').length + groupsOf(city).filter(g => g.alert).length
+  // Ce qui demande l'attention d'une ville : ses personnages de la liste ROUGE. Chacun compte une fois par ville, même vu à deux titres (le tableau
+  // des marques, lui, garde ses deux lignes).
+  const redOf = city => countMarked(marksOf(city), 'red')
 
   // Synthèse de la province : seulement ce qui compte pour la sécurité, et seulement s'il y en a.
   // Seulement les villes affichées : une ville sans bilan ce jour-là n'apporte rien.
-  const shown = id => withReport.value.some(c => c.id === id)
   const totals = computed(() => ({
-    red: (overview.value?.marks ?? []).filter(m => shown(m.city.id) && m.colour === 'red').length,
-    green: (overview.value?.marks ?? []).filter(m => shown(m.city.id) && m.colour === 'green').length,
-    watch: (overview.value?.groups ?? []).filter(g => shown(g.city.id) && g.alert).length,
+    red: withReport.value.reduce((sum, city) => sum + redOf(city), 0),
+    green: withReport.value.reduce((sum, city) => sum + countMarked(marksOf(city), 'green'), 0),
   }))
 
   // Tout voir d'un coup, ou se concentrer sur une ville : un état par ville (ouvert par défaut).
@@ -143,10 +143,9 @@
               <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--slate" :disabled="isToday || loading" data-testid="table-today" @click="go(null)">{{ t('SecurityCustoms.Today') }}</button>
             </div>
             <p class="!my-0 text-sm text-slate-700 dark:text-slate-700" data-testid="table-note">{{ t('SecurityCustomsTable.Note') }}</p>
-            <ul v-if="totals.red || totals.green || totals.watch" class="flex flex-wrap gap-2" data-testid="table-totals">
+            <ul v-if="totals.red || totals.green" class="flex flex-wrap gap-2" data-testid="table-totals">
               <li v-if="totals.red" class="rounded-full border border-red-500 bg-red-100 px-3 py-0.5 text-sm font-semibold text-red-900" data-tone="red">{{ t('SecurityCustoms.Report.Summary.RedMarks', { count: totals.red }) }}</li>
               <li v-if="totals.green" class="rounded-full border border-green-600 bg-green-100 px-3 py-0.5 text-sm font-semibold text-green-900" data-tone="green">{{ t('SecurityCustoms.Report.Summary.GreenMarks', { count: totals.green }) }}</li>
-              <li v-if="totals.watch" class="rounded-full border border-orange-600 bg-orange-100 px-3 py-0.5 text-sm font-semibold text-orange-900" data-tone="alert">{{ t('SecurityCustoms.Report.Summary.GroupsToWatch', { count: totals.watch }, totals.watch) }}</li>
             </ul>
             <span class="flex-1"></span>
             <div v-if="withReport.length" class="flex gap-2">
@@ -180,8 +179,8 @@
                   <v-icon name="gi-tower-flag" scale="1.2" class="plate-kicker shrink-0" aria-hidden="true" />
                   <span class="plate-title text-lg font-bold" data-testid="table-city-name">{{ city.name }}</span>
                   <span v-if="countsOf(city)" class="plate-note text-sm" data-testid="table-counts">{{ countsOf(city) }}</span>
-                  <span v-if="alertsOf(city)" class="rounded-full border border-orange-300 bg-orange-100 px-2 text-xs font-bold text-orange-900" data-testid="table-alert">
-                    <v-icon name="fa-exclamation-triangle" scale="0.7" aria-hidden="true" /> {{ alertsOf(city) }}
+                  <span v-if="redOf(city)" class="rounded-full border border-red-500 bg-red-100 px-2 text-xs font-bold text-red-900" data-testid="table-red">
+                    <v-icon name="fa-exclamation-triangle" scale="0.7" aria-hidden="true" /> {{ redOf(city) }} <span class="sr-only">{{ t('SecurityCustoms.List.Red') }}</span>
                   </span>
                   <span class="flex-1"></span>
                 </summary>
@@ -241,22 +240,13 @@
                     </details>
                   </section>
 
-                  <!-- Groupes : TOUS (Greg, 24/11/2026) ; seul « Groupe de … » alerte (« groupe à surveiller », jamais « brigand »). Le détail d'un groupe n'est pas montré. -->
+                  <!-- Groupes : TOUS (Greg, 24/11/2026), aucun n'est signalé (16/12/2026) : seuls les pseudos des listes le sont. Le détail d'un groupe n'est pas montré. -->
                   <section data-testid="table-groups">
                     <h4 class="section-title"><v-icon name="gi-swords-emblem" scale="0.9" aria-hidden="true" />{{ t('SecurityCustoms.Report.Groups') }}</h4>
-                    <!-- Une LISTE de phrases (Greg, 24/11/2026) : « Lance composée de … », « Groupe de maréchaux composé de … ». Seul « Groupe composé de … » est mis en exergue. -->
+                    <!-- Une LISTE de phrases (Greg, 24/11/2026) : « Lance composée de … », « Groupe de maréchaux composé de … ». -->
                     <ul v-if="groupsOf(city).length" class="list-disc space-y-1 pl-5 text-sm text-slate-800 marker:text-slate-600 dark:text-slate-800">
-                      <li
-                        v-for="(group, index) in groupsOf(city)"
-                        :key="index"
-                        class="rounded py-0.5 pl-1 pr-2"
-                        :class="group.alert ? 'bg-orange-100 font-semibold text-orange-950 marker:text-orange-700 dark:text-orange-950' : ''"
-                        data-testid="table-group"
-                        :data-alert="group.alert ? 'true' : 'false'"
-                      >
-                        <span class="mr-1" :class="group.alert ? 'font-bold' : ''" data-testid="table-group-lead">
-                          <v-icon v-if="group.alert" name="fa-exclamation-triangle" scale="0.8" class="mr-1" aria-hidden="true" data-testid="table-group-alert" />{{ t(`SecurityCustomsTable.Groups.Lead.${group.type}`) }}
-                        </span>
+                      <li v-for="(group, index) in groupsOf(city)" :key="index" class="rounded py-0.5 pl-1 pr-2" data-testid="table-group">
+                        <span class="mr-1" data-testid="table-group-lead">{{ t(`SecurityCustomsTable.Groups.Lead.${group.type}`) }}</span>
                         <span v-if="group.members.length" class="pseudo-list"><CustomsPseudo plain v-for="member in group.members" :key="member.pseudo" :pseudo="member.pseudo" :colour="member.colour" /></span>
                         <span v-if="showDay(groupsOf(city), city)" class="ml-1 tabular-nums text-slate-600 dark:text-slate-600" data-testid="table-group-day">({{ dayLabel(group.day) }})</span>
                       </li>

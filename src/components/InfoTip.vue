@@ -37,7 +37,7 @@
     <button
       ref="button"
       type="button"
-      class="inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+      class="inline-flex h-11 w-11 laptop:h-7 laptop:w-7 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100"
       :aria-label="label"
       :aria-expanded="open"
       :aria-describedby="id"

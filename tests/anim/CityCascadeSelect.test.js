@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { readLocale } from '../helpers/readLocale.js'
+import { http } from '../../src/api.js'
+import { push } from 'notivue'
 import CityCascadeSelect from '../../src/components/forms/CityCascadeSelect.vue'
 
 // La résidence du personnage préremplit la cascade, quel que soit le niveau où elle s'arrête : la ville, elle, reste à choisir.
@@ -38,5 +40,19 @@ describe('CityCascadeSelect — résidence proposée', () => {
 
     expect(w.find('select').element.value).toBe('2')
     expect(w.emitted('update:modelValue')[0][0]).toBe(2)
+  })
+})
+
+describe('CityCascadeSelect — panne de la carte', () => {
+  it('avec une couleur de module : le coffre le dit et « Réessayer » ramène les listes', async () => {
+    http.get.mockRejectedValueOnce(new Error('panne'))
+    const w = await mountCascade({ accent: 'slate' })
+    expect(w.find('[data-testid="chest-error"]').text()).toBe(fr.AddCharacter.MapError)
+    expect(w.find('select').exists()).toBe(false)
+    expect(push.error).not.toHaveBeenCalled()
+
+    await w.find('[data-testid="chest-retry"]').trigger('click')
+    await flushPromises()
+    expect(w.findAll('select')).toHaveLength(3)
   })
 })

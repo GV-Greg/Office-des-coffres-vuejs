@@ -1,0 +1,21 @@
+{
+  "EconomyExport": {
+    "Node": "Noeud {number}",
+    "Day": {
+      "Title": "Rapport sur les Mines",
+      "TitleWithDate": "Rapport sur les Mines - Journée du {date}",
+      "Level": "Niveau : {value}",
+      "Output": "Rendement : {value}",
+      "TimeSlots": "Créneaux horaires : {value}",
+      "Threshold": "Seuil de rupture : {value}",
+      "Maintenance": "Entretien normal : {value}",
+      "Improvement": "Entretien et amélioration : {value}",
+      "Hours": "Nombre d'heures travaillées ces 7 derniers jours",
+      "Production": "Production des 7 derniers jours",
+      "Consumption": "Ressources consommées par la mine ces 7 derniers jours",
+      "NoConsumption": "{title} : /",
+      "DayValue": "{date} : {value}",
+      "DayConsumption": "{date} : {stone} qtx de pierre, {iron} kg de fer"
+    }
+  }
+}

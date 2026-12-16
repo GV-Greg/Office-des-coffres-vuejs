@@ -121,7 +121,7 @@ describe('Relevé de guet — visions copiées sans leur ligne de date (le journ
     const en = await mountGuet({ locale: 'en', loggedIn: true, access: ACCESS() })
     await fill(en, { today: real('guet-en'), visions: 'Visions\nToday, on the road you met Elyas.' })
     await generate(en)
-    expect(bbcode(en)).toContain('Visions en chemin')
+    expect(bbcode(en)).toContain('Visions on the road')
   })
 })
 
@@ -275,7 +275,8 @@ describe('Relevé de guet — les cinq types de collage, sans compte', () => {
 
     expect(bbcode(w)).toContain('Habitants (')
     expect(bbcode(w)).toContain('Visions en chemin')
-    expect(bbcode(w)).toContain('Groupe à surveiller')
+    expect(bbcode(w)).toContain('[b]Groupe[/b] : [char]Sefrian[/char]') // aucun groupe n'est signalé lui-même (16/12/2026)
+    expect(bbcode(w)).not.toContain('surveiller')
     expect(bbcode(w).split('[spoiler]')[0]).not.toContain('Admission libre') // le détail d'un groupe n'est pas mis en forme (le collage replié le porte)
     expect(previewCalls()).toHaveLength(0)
   })
@@ -293,8 +294,9 @@ describe('Relevé de guet — les cinq types de collage, sans compte', () => {
     await fill(w, { today: real('guet-en'), visions: real('visions-en'), armies: allArmies('en') })
     await generate(w)
 
-    expect(bbcode(w)).toContain('Habitants (') // le BBCode du forum est en français fixe, même interface en anglais
-    expect(bbcode(w)).toContain('Armées')
+    expect(bbcode(w)).toContain('Inhabitants (') // le message suit la langue de l'interface (15/12/2026)
+    expect(bbcode(w)).toContain('Armies')
+    expect(bbcode(w)).not.toContain('Rédigé')
   })
 
   it('des collages illisibles sont signalés, rien n\'est inventé', async () => {
@@ -527,7 +529,7 @@ describe('Relevé de guet — avec un titre de sécurité', () => {
     await fill(w, { today: real('guet-en') })
     await generate(w)
 
-    expect(bbcode(w)).toContain('Habitants (')
+    expect(bbcode(w)).toContain('Inhabitants (')
     expect(find(w, 'guet-preview-error').text()).toContain('No recognised title.')
   })
 

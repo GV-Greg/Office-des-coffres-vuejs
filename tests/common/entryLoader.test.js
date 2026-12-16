@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { watch, reactive } from 'vue'
 
 // Du portail d'accueil vers l'Accueil, un connecté passe par /login qui le redirige vers `home` (après la vérification du jeton).
-// Le loader ne doit dire qu'UNE phrase : « Vous entrez dans l'Office » (contexte `entry`), jamais « la salle » (`office`) avant.
+// Le loader ne doit dire qu'UNE phrase : « Vous entrez dans l'Office » (contexte `entry`), jamais « la salle » (`room`) ni « le hall » avant.
 
 const auth = reactive({ isLoggedIn: true, checkAuth: () => new Promise(r => setTimeout(() => r(true), 400)) })
 vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => auth }))
@@ -15,6 +15,8 @@ describe('loader du portail d\'accueil vers l\'Accueil', () => {
     const { isNavigationLoading, navigationContext } = useNavigationLoading()
     await router.push('/')
     await router.isReady()
+    await new Promise(r => setTimeout(r, 200)) // le portique de l'arrivée s'est retiré
+    expect(isNavigationLoading.value).toBe(false)
 
     const shown = new Set()
     watch([isNavigationLoading, navigationContext], ([visible, context]) => { if (visible) shown.add(context) }, { flush: 'sync' })
@@ -24,23 +26,21 @@ describe('loader du portail d\'accueil vers l\'Accueil', () => {
     expect([...shown]).toEqual(['entry'])
   }, 20000)
 
-  // L'Accueil n'est pas une salle (Greg, 14/12/2026) : « la salle » ne se dit pas pour y arriver, d'où que l'on vienne.
-  it('vers l\'Accueil depuis une autre page que le portail : contexte « entry », jamais « office »', async () => {
+  // On est déjà dans l'Office : on en regagne le hall (Greg, 15/12/2026).
+  it('vers l\'Accueil depuis une page du site : « le hall », jamais « la salle » ni « vous entrez »', async () => {
     const { default: router } = await import('../../src/router/index.js')
     const { default: useNavigationLoading } = await import('../../src/use/useNavigationLoading.js')
     const { navigationContext } = useNavigationLoading()
     await router.push({ name: 'legal-mentions' })
-    expect(navigationContext.value).toBe('office')
 
     await router.push({ name: 'home' })
 
     expect(router.currentRoute.value.name).toBe('home')
-    expect(navigationContext.value).toBe('entry')
+    expect(navigationContext.value).toBe('hall')
   }, 20000)
 
-  // `/app/eco` redirige vers `economy-home` : sans ce nom dans les deux tables du routeur, le portique de l'Économie était
-  // violet, comme hors module (mesuré le 14/12/2026).
-  it('entrer dans l\'Économie par /app/eco : contexte « chest » et couleur du module', async () => {
+  // `/app/eco` redirige vers `economy-home` : le portique prend la couleur du module de la page d'arrivée.
+  it('entrer dans l\'Économie par /app/eco : « la salle », au jaune du menu', async () => {
     const { default: router } = await import('../../src/router/index.js')
     const { default: useNavigationLoading } = await import('../../src/use/useNavigationLoading.js')
     const { navigationContext, navigationAccent } = useNavigationLoading()
@@ -48,7 +48,7 @@ describe('loader du portail d\'accueil vers l\'Accueil', () => {
     await router.push('/app/eco')
 
     expect(router.currentRoute.value.name).toBe('economy-home')
-    expect(navigationContext.value).toBe('chest')
-    expect(navigationAccent.value).toBe('gold')
+    expect(navigationContext.value).toBe('room')
+    expect(navigationAccent.value).toBe('yellow')
   }, 20000)
 })

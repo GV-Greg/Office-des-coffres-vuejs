@@ -2,38 +2,41 @@ import { formatFieldDate } from '@/modules/playerDates'
 import { signBBcode } from '@/modules/bbcodeSignature'
 
 /*
-  Export forum de « Ma province » :
-  - BBcode en FRANÇAIS FIXE, quelle que soit la langue de l'interface — même exception que
-    SecurityGuet et EconomyMines : le forum du comté est francophone ;
-  - dates en ANNÉE DU JEU (1474), par le module unique des champs de date.
-  Logique pure, testée sans DOM. `history` : la réponse de GET characters/{id}/province.
+  Export forum de « Ma province » : le message suit la langue de l'interface (Greg, 15/12/2026 ; textes `DeskExport`, `t` vient de
+  l'écran), les titres et les motifs de fin viennent du serveur dans les deux langues, les dates sont en ANNÉE DU JEU (1474), par le
+  module unique des champs de date. Logique pure, testée sans DOM. `history` : la réponse de GET characters/{id}/province.
 */
-const date = (field, value) => formatFieldDate(field, value, 'fr')
+export function provinceHistoryToBBcode(history, { t, locale = 'fr' }) {
+  const bbt = (key, params) => t(`DeskExport.${key}`, params ?? {})
+  const inLocale = labels => (locale === 'en' ? labels?.en : labels?.fr) ?? ''
+  const date = (field, value) => formatFieldDate(field, value, locale)
 
-const line = (holder) => {
-  const from = date('history_started_at', holder.started_at)
-  if (holder.ongoing) return `[*]${holder.pseudo} : depuis le ${from} (en cours)`
-  const to = date('history_ended_at', holder.ended_at)
-  return `[*]${holder.pseudo} : du ${from} au ${to} — ${holder.end_reason_label?.fr ?? ''}`.trimEnd()
-}
+  const item = text => `[*]${text}`
+  const bold = text => `[b]${text}[/b]`
 
-export function provinceHistoryToBBcode(history) {
+  const line = (holder) => {
+    const from = date('history_started_at', holder.started_at)
+    if (holder.ongoing) return item(bbt('Ongoing', { pseudo: holder.pseudo, from }))
+    const to = date('history_ended_at', holder.ended_at)
+    return item(bbt('Ended', { pseudo: holder.pseudo, from, to, reason: inLocale(holder.end_reason_label) })).trimEnd()
+  }
+
   const out = [
-    `[b]Office des coffres — Historique des postes : ${history.province.name}[/b]`,
-    "[i]L'Office n'enregistre que ce que les joueurs déclarent : un poste absent ici n'est pas forcément vacant dans le jeu.[/i]",
+    bold(bbt('Title', { province: history.province.name })),
+    `[i]${bbt('Warning')}[/i]`,
     '',
-    '[u]Conseil comtal[/u]',
+    `[u]${bbt('Council')}[/u]`,
   ]
   for (const office of history.offices) {
     if (!office.holders.length) continue
-    out.push(`[b]${office.label.fr}[/b]`, `[list]${office.holders.map(line).join('\n')}[/list]`)
+    out.push(`[b]${inLocale(office.label)}[/b]`, `[list]${office.holders.map(line).join('\n')}[/list]`)
   }
-  out.push('', '[u]Maires[/u]')
+  out.push('', `[u]${bbt('Mayors')}[/u]`)
   for (const group of history.mayors) {
     out.push(`[b]${group.city.name}[/b]`, `[list]${group.holders.map(line).join('\n')}[/list]`)
   }
   if (history.cities_without_mandate.length) {
-    out.push(`Villes sans mandat déclaré : ${history.cities_without_mandate.join(', ')}.`)
+    out.push(bbt('TownsWithout', { towns: history.cities_without_mandate.join(', ') }))
   }
-  return signBBcode(out.join('\n'))
+  return signBBcode(out.join('\n'), { locale })
 }

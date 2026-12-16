@@ -92,7 +92,7 @@
               <button
                 ref="tipButton"
                 type="button"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                class="inline-flex h-11 w-11 laptop:h-7 laptop:w-7 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                 :aria-label="t('SecurityOfficers.Status.CascadeLabel')"
                 :aria-expanded="tipOpen"
                 aria-describedby="officer-cascade-tip"

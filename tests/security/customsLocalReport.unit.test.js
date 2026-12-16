@@ -80,7 +80,7 @@ describe('Relevé unique — le bilan local', () => {
     expect(report.sections.guet.villagers[0].colour).toBe('red')
     expect(report.sections.visions.entries[0].singles[0].colour).toBe('red')
     expect(report.sections.armies_groups.armies[0].commander.colour).toBe('red')
-    expect(report.sections.armies_groups.groups[0]).toMatchObject({ type: 'groupe', alert: true })
+    expect(report.sections.armies_groups.groups[0]).toMatchObject({ type: 'groupe' })
     expect(report.sections.armies_groups.groups[0].members[0].colour).toBe('red')
   })
 

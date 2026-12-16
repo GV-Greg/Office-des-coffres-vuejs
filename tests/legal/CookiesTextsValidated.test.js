@@ -16,7 +16,7 @@ const VALIDATED = {
     storageFull: "Votre navigateur n'a plus de place : vos dernières saisies ne seront pas gardées pour votre prochaine visite.",
     forbidden: ['confidentiel', 'confidentialité', 'privé', 'sécurisé', "à l'abri"],
     witness: 'il ne les protège pas',
-    date: '14 décembre 2026',
+    date: '16 décembre 2026',
   },
   en: {
     dataContains: 'default character ID, kept per account,',
@@ -27,7 +27,7 @@ const VALIDATED = {
     storageFull: 'Your browser has run out of space: your latest inputs will not be kept for your next visit.',
     forbidden: ['confidential', 'private', 'secure', 'safe from'],
     witness: 'it does not protect them',
-    date: '14 December 2026',
+    date: '16 December 2026',
   },
 }
 
@@ -86,7 +86,7 @@ describe('page des cookies : textes et date rendus', () => {
     })
   }
 
-  it('affiche en français la fin de Data, la fin de Retention et la date du 14 décembre 2026', async () => {
+  it('affiche en français la fin de Data, la fin de Retention et la date du 16 décembre 2026', async () => {
     const text = (await mountPage('fr')).get('[data-testid="cookies-policy-content"]').text()
     expect(text).toContain(VALIDATED.fr.dataEnd)
     expect(text).toContain(VALIDATED.fr.retentionEnd)
@@ -95,7 +95,7 @@ describe('page des cookies : textes et date rendus', () => {
     expect(text).not.toContain('13 décembre 2026')
   })
 
-  it('affiche en anglais la fin de Data, la fin de Retention et la date du 14 December 2026', async () => {
+  it('affiche en anglais la fin de Data, la fin de Retention et la date du 16 December 2026', async () => {
     const text = (await mountPage('en')).get('[data-testid="cookies-policy-content"]').text()
     expect(text).toContain(VALIDATED.en.dataEnd)
     expect(text).toContain(VALIDATED.en.retentionEnd)

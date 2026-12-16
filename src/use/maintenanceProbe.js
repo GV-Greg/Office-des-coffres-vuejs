@@ -1,11 +1,12 @@
 import { http } from '@/api'
+import { PORTAL_MIN_MS } from '@/use/useNavigationLoading'
 import { grantBypass, isMaintenanceError, isValidBypassSecret, reportMaintenance, setChecking } from '@/use/useMaintenance'
 
 // Sonde de démarrage du mode maintenance (Greg, 18/11/2026 : « le loader global »).
 //
 // Sans elle, le site ne sait que l'Office est fermé qu'à la première réponse d'API de la page — et
 // s'affiche normalement jusque-là (l'accueil et /login n'en font aucune). Lancée par main.js AVANT le
-// montage, elle pose `isChecking` : le loader global (LoadingOverlay) couvre le site jusqu'à la
+// montage ; `coverArrival` pose `isChecking` : le loader global (LoadingOverlay) couvre le site jusqu'à la
 // réponse, qui montre soit la page de maintenance, soit le site.
 //
 // - Route : `auth/me` SANS jeton. Elle répond 401 tout de suite, sans toucher la base ; fermée, le
@@ -16,18 +17,23 @@ import { grantBypass, isMaintenanceError, isValidBypassSecret, reportMaintenance
 //   le site s'ouvre (une API qui ne répond pas n'est pas une maintenance annoncée).
 export const PROBE_TIMEOUT_MS = 2500
 
-//
-// `cover: false` — arrivée sur le portail d'accueil (`/`, voir main.js) : on n'est pas encore « entré » dans l'Office, aucun loader
-// ne doit le dire (Greg, 20/11/2026). La sonde tourne quand même : fermé, la page de maintenance prend la place du portail.
-export async function probeMaintenance({ cover = true } = {}) {
-  if (cover) setChecking(true)
+export async function probeMaintenance() {
   try {
     const response = await http.get('auth/me', { timeout: PROBE_TIMEOUT_MS, validateStatus: () => true })
     if (isMaintenanceError({ response })) reportMaintenance({ response })
   } catch {
     // Délai dépassé ou réseau coupé : on ouvre le site.
-  } finally {
-    setChecking(false)
+  }
+}
+
+// L'arrivée sur le site a toujours son portique (Greg, 15/12/2026), 150 ms au moins APRÈS le montage : avant, rien n'est encore à
+// l'écran. Il attend la réponse de la sonde, sauf sur le portail d'accueil (`/`) : un serveur lent n'y cache pas la page d'entrée, et la
+// maintenance prend sa place dès qu'elle est connue.
+export function coverArrival({ probe, atGate }) {
+  setChecking(true)
+  return function mounted() {
+    const shown = new Promise(resolve => setTimeout(resolve, PORTAL_MIN_MS))
+    return Promise.all([shown, atGate ? null : probe]).then(() => setChecking(false))
   }
 }
 

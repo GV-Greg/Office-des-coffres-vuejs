@@ -14,7 +14,7 @@ export default function useLivestock(characterId) {
   const url = (id, suffix = '') => `characters/${id}/livestock${suffix}`
   const fetch = async id => (await http.get(url(id), auth())).data
 
-  const { data, ready } = useSharedResource('livestock', characterId, fetch)
+  const { data, ready, reload } = useSharedResource('livestock', characterId, fetch)
   const current = () => (typeof characterId === 'function' ? characterId() : characterId?.value ?? characterId)
 
   const refresh = async () => {
@@ -27,6 +27,7 @@ export default function useLivestock(characterId) {
   return {
     book: data,
     ready,
+    reload,
     refresh,
     pastMandate: async mandateId => (await http.get(url(current(), `/mandates/${mandateId}`), auth())).data,
     record: async body => (await http.post(url(current(), '/births'), body, auth())).data.birth,

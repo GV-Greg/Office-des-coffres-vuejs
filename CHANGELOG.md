@@ -8,6 +8,26 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-16] — Chargements à la couleur de chaque module, menus affichés en une fois, défauts d'interface
+
+### Changed
+- **Portique** : il se montre en changeant de module, en arrivant sur le site et en regagnant l'Accueil (« Vous regagnez le hall de l'Office… »), plus entre deux pages d'un même module. Il paraît tout de suite, 150 ms au moins, à la couleur de l'entrée du menu : jaune pour l'Économie, ardoise pour le Profil, bleu pour la Compagnie. Page de maintenance en orange ; parchemin des envois à la couleur du module.
+- **Exports du forum dans la langue de l'interface** : rapport du jour des mines, relevé de guet, historique des postes d'une province. En français, seuls changent le titre du rapport des mines quand le collage n'a aucun relevé daté, et la liste rouge (ci-dessous).
+- **Liste rouge, dans le Registre de douane, la Table des douanes et l'export** : un personnage de la liste rouge est toujours écrit en gras et en rouge, dans un groupe comme ailleurs, et son groupe reste visible. L'étiquette « Groupe à surveiller » disparaît. Les compteurs des listes comptent habitants, visions, groupes et armées, chaque personnage une fois ; sur la plaque d'une ville, le nombre passe au rouge. Aides corrigées, français et anglais.
+- **Menus de l'Économie, de la Sécurité et de l'Animation, onglets de Mon bureau** : les liens arrivent en une fois, quand tous les droits sont connus ; un cadenas tient la place en attendant.
+- **Sécurité** : le module a sa page principale, « La Salle des gardes » (`/app/secu`), avec une case par page selon les droits ; le menu rond et le titre du menu de gauche y mènent. Les liens vers le Relevé de guet ne changent pas.
+- **Tailles de cible** : 44 px sur téléphone et tablette (menus de gauche, aides « i », listes, petits boutons, pied de page), 28 px pour les aides « i » sur ordinateur.
+- **Coffre de chargement** sur le Bilan des stocks, le Livre des naissances, le Relevé de guet, Mon bureau, les postes du Profil et l'ajout d'un personnage. Le Profil ne dit plus « aucun poste » avant la réponse du serveur, et propose de réessayer en cas d'échec.
+- **Bilan des mines** : « Gérer les prix » devient un bouton, à droite du titre. La plume accompagne chaque bouton « Inscrire au registre ».
+- **Aide du Relevé de guet, page des cookies, « Vos données »** : ce que le navigateur garde de vos collages est décrit exactement. Français et anglais, textes validés par Greg ; changement non substantiel.
+
+### Fixed
+- **Contraste** des liens des menus Économie (`yellow-800`), Sécurité et Animation, des intertitres et des icônes d'aide ; bordure des zones de collage du Relevé de guet et de l'Économie.
+- **Anglais** : dates des bilans de mines (« 23 November 1474 »), export hebdomadaire compris, avec « Node » et des nombres à l'anglaise ; « (Belgium) » dans les mentions légales ; « the Constable and the Sergeant » dans deux aides de la Sécurité.
+- **Niveaux de titres** des menus, du Bilan des mines, du Relevé de guet et des pages légales, sans changement d'aspect.
+- **Livre des naissances** : la confirmation d'inscription ne disparaît plus quand la page se rafraîchit.
+- **Tests** : un recul de l'horloge de la machine ne fait plus perdre les clics simulés (`tests/helpers/steadyClock.js`).
+
 ## [2026-12-14] — Relevé de guet : la veille pour le prévôt, avertissement avant un retrait, liste d'hier ; signal au changement de personnage
 
 ### Added

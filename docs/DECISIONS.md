@@ -4,6 +4,68 @@ ADR minimalistes : titre, contexte, décision, conséquences. Une entrée par d�
 qui aurait pu raisonnablement être prise autrement. But : que la raison derrière un choix
 survive au contributeur qui l'a fait, sans avoir à fouiller `roadmap.md` ou l'historique git.
 
+## Loaders : le portique pour un module, la porte pour sa salle, le coffre pour ses pages (15/12/2026)
+
+**Contexte.** Le portique s'affichait selon deux listes de noms de routes tenues à la main, déjà fausses (couleur violette sur
+des pages de l'Animation), et seulement si la page tardait plus de 150 ms. Dans les pages, un coffre, un cadenas, un texte ou
+rien du tout ; des liens de menu surgissaient l'un après l'autre.
+
+**Décision** (Greg, 15/12/2026). Une image par niveau :
+
+- **portique** (plein écran) : on change de module, on arrive sur le site, ou on regagne le hall ; jamais dans un module ;
+- **porte** : la page principale d'un module, celle où l'on choisit un coffre ;
+- **coffre** : une page interne ; **cadenas** : une zone ou un menu qui attend un droit ;
+- **parchemin** : un envoi au serveur, à la couleur du module où l'on est.
+
+Le portique paraît tout de suite et dure 150 ms au moins : sans minimum, une page déjà chargée (30 ms) ne montrerait rien.
+La porte et le portique de l'Économie sont au jaune du menu (`yellow-600`) ; le coffre garde l'ancien or. Chaque route déclare
+son module (`meta.module`), et tout le reste s'en déduit.
+
+**Conséquences.** Une route neuve sans `meta.module` fait échouer un test. Un menu ou des onglets qui dépendent d'un droit
+attendent toutes leurs requêtes. « Vous entrez dans l'Office… » ne s'affiche
+d'office qu'une fois, à l'arrivée, portail d'accueil (`/`) compris — la décision du 20/11/2026 (« on n'est pas encore entré ») est
+remplacée. Ensuite, jusqu'à l'Accueil, il ne revient que si l'attente dépasse 150 ms : jamais trois portiques à la suite. Sur le
+portail il n'attend pas la sonde de maintenance, qui cacherait la page d'entrée à chaque lenteur du serveur.
+
+## Exports du forum : rapport des mines, guet et province dans la langue de l'interface (15/12/2026)
+
+**Contexte.** Trois messages restaient en français fixe, même pour un joueur en anglais, alors que le bilan hebdomadaire suivait la langue.
+
+**Décision** (Greg, 15/12/2026). Les trois suivent la langue, signature, dates et libellés compris. Les mots anglais du jeu viennent de
+ses écrans (« Armed Retinue », « Deterioration threshold », « tons of stone » : même nombre, autre nom, jamais une conversion). Ne se
+traduisent pas : pseudos, lieux, noms d'armées et tout ce qui est recopié d'un collage. Les textes vivent dans `economy.*.json`,
+`desk.*.json` et `security.*.json`. Le français n'a pas changé, sauf le titre du rapport des mines sans relevé daté.
+
+**Conséquences.** Les modules d'export reçoivent `t` et `locale` de leur écran. Restent en français fixe : les trois exports des stocks,
+la Grille des lots et Décode le code.
+
+## Salle des gardes : un groupe n'est plus signalé, seulement les personnages des listes (16/12/2026)
+
+**Contexte.** « Groupe de PSEUDO » portait l'étiquette « Groupe à surveiller » (Registre, Table des douanes, export), même sans personnage
+connu dedans, alors qu'un membre de la liste rouge dans une lance pouvait rester replié.
+
+**Décision** (Greg, 16/12/2026). L'étiquette disparaît. Seuls les pseudos des listes sont marqués ; ceux de la liste rouge sont en gras et en
+rouge partout. Au-delà de trois groupes, le Registre ne garde visibles que ceux qui contiennent un pseudo de la liste rouge. Les compteurs des
+listes comptent chaque personnage une fois (par ville, dans la Table) parmi les habitants, visions, groupes et chefs d'armée.
+
+**Conséquences.** Le site ne lit plus l'indicateur `alert`, que le serveur envoie encore : à retirer dans un prochain lot du backend.
+
+## Interface : exceptions à la charte et niveaux de titres (15/12/2026)
+
+**Décision** (Greg, 15/12/2026). Exceptions acceptées : le titre en dégradé de l'Accueil et des pages légales, les titres de
+cartes des pages légales à 18 px, leurs cartes hors `.page-card`, et la plume `gi-quill` sur chaque bouton « Inscrire au
+registre ». Les niveaux de titres se corrigent **sans changer aucune taille** : la balise garde son aspect, `aria-level` dit
+son niveau. Le titre d'un menu de module n'est pas un titre de page (`.module-menu-title`).
+
+**Menu de l'Économie** (Greg, 16/12/2026, choisi à l'écran). Les liens sont en `yellow-800` (6,55 en clair, 5,53 en sombre, pour 4,5) ; les
+titres gardent `yellow-600`.
+
+**Dates.** Une date en toutes lettres suit la langue de l'interface, export du bilan hebdomadaire des mines compris
+(`formatDateLong`) ; les nombres de ce bilan aussi.
+
+**Tailles de cible.** 44 px jusqu'à 1023 px ; sur ordinateur, 28 px pour les aides « i » (zone agrandie sans déplacer l'icône), le reste
+inchangé.
+
 ## Signal au changement de personnage : halo et transition du nom (14/12/2026)
 
 **Contexte.** Changer de personnage dans la barre du haut ne se voyait pas : le nom changeait dans le bouton, rien
@@ -228,6 +290,8 @@ visuellement inchangé. *(27/09/2026 : les classes plates du menu sont supprimé
 « Identité visuelle : menu M1 et boutons `odc-*` ».)*
 
 ## Régime i18n différencié entre les trois exports BBcode
+
+*(Remplacée le 15/12/2026 : voir « Exports du forum : rapport des mines, guet et province dans la langue de l'interface ».)*
 
 **Contexte** — `EconomyMines::bilanToBBcode()` suit la langue de l'UI (i18n), tandis que
 `EconomyMines::formatDayForForum()` et `SecurityGuet::to_export()` restent en français fixe.

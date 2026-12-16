@@ -63,7 +63,7 @@
                 <RouterLink
                   :to="{ name: 'legal-cookies' }"
                   data-testid="cookies-policy-link"
-                  class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  class="underline text-blue-600 dark:text-blue-400"
                 >{{ t('Legal.Privacy.CookiesPolicyLink') }}</RouterLink>
               </template>
             </i18n-t>
@@ -302,7 +302,7 @@
                   <RouterLink
                     :to="{ name: 'legal-cookies' }"
                     data-testid="cookies-policy-link"
-                    class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    class="underline text-blue-600 dark:text-blue-400"
                   >{{ t('Legal.Privacy.CookiesPolicyLink') }}</RouterLink>
                 </template>
               </i18n-t>

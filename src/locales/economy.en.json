@@ -1,0 +1,21 @@
+{
+  "EconomyExport": {
+    "Node": "Node {number}",
+    "Day": {
+      "Title": "Mines Report",
+      "TitleWithDate": "Mines Report - Day of {date}",
+      "Level": "Level: {value}",
+      "Output": "Output: {value}",
+      "TimeSlots": "Time slots: {value}",
+      "Threshold": "Deterioration threshold: {value}",
+      "Maintenance": "Normal maintenance: {value}",
+      "Improvement": "Maintenance and improvement: {value}",
+      "Hours": "Number of hours worked in the past 7 days",
+      "Production": "Output of the past seven days",
+      "Consumption": "Resources consumed by the mine in the past seven days",
+      "NoConsumption": "{title}: /",
+      "DayValue": "{date}: {value}",
+      "DayConsumption": "{date}: {stone} tons of stone, {iron} ounces of iron"
+    }
+  }
+}

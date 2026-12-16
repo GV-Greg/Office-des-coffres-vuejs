@@ -13,6 +13,7 @@
   import customsApi from '@/use/customsApi'
   import useCustomsAccess from '@/use/useCustomsAccess'
   import { customsReportToBBCode, CUSTOMS_EXPORT_DEFAULTS } from '@/modules/customsBBcode'
+  import ChestLoader from '@/components/loading/ChestLoader.vue'
   import CustomsRegistrySave from '@/components/customs/CustomsRegistrySave.vue'
   import ExistingReportNotice from '@/components/customs/ExistingReportNotice.vue'
   import CustomsRemovalConfirm from '@/components/customs/CustomsRemovalConfirm.vue'
@@ -39,7 +40,8 @@
 
   // ── Le titre de sécurité, s'il y en a un (le serveur décide) ──
   const character = computed(() => (authStore.isLoggedIn ? authStore.activeCharacter : null))
-  const { access } = useCustomsAccess(() => character.value?.id ?? null)
+  // Avec un compte, la page attend ses droits : sinon la ville, le jour et l'inscription surgissent un à un.
+  const { access, ready, reload } = useCustomsAccess(() => character.value?.id ?? null)
   const cities = computed(() => access.value?.readable_cities ?? [])
   const cityId = ref(null)
   const day = ref(null)
@@ -126,7 +128,7 @@
     return found
   })
   const yesterdayMismatch = computed(() => (parsed.value?.yesterday?.totalMatches === false ? { declared: parsed.value.yesterday.declaredTotal, read: parsed.value.yesterday.villagers.length } : null))
-  // Le message pour le forum (BBCode, français fixe, dates en année du jeu) : « Confier au scribe » le fabrique ET le copie. Rien n'est enregistré.
+  // Le message pour le forum (BBCode, dans la langue de l'interface, dates en année du jeu) : « Confier au scribe » le fabrique ET le copie. Rien n'est enregistré.
   const bbcode = ref('')
   const copyFailed = ref(false)
   const sealed = ref(null)
@@ -160,12 +162,14 @@
   function buildBBCode(built, sources) {
     const diff = built.sections?.guet?.diff
     const withDates = diff?.compared_to
-      ? { ...built, sections: { ...built.sections, guet: { ...built.sections.guet, diff: { ...diff, comparedLabel: formatFieldDate('customs_report_day', diff.compared_to, 'fr') } } } }
+      ? { ...built, sections: { ...built.sections, guet: { ...built.sections.guet, diff: { ...diff, comparedLabel: formatFieldDate('customs_report_day', diff.compared_to, locale.value) } } } }
       : built
     return customsReportToBBCode(withDates, {
+      t,
+      locale: locale.value,
       cityName: city.value?.name ?? '',
-      dayLabel: formatFieldDate('customs_report_day', built.reported_on, 'fr'),
-      nightFromLabel: formatFieldDate('customs_report_day', shiftIso(built.reported_on, -1), 'fr'),
+      dayLabel: formatFieldDate('customs_report_day', built.reported_on, locale.value),
+      nightFromLabel: formatFieldDate('customs_report_day', shiftIso(built.reported_on, -1), locale.value),
       options: { ...CUSTOMS_EXPORT_DEFAULTS },
       sources,
     })
@@ -301,7 +305,12 @@
 </script>
 
 <template>
-  <div class="w-full space-y-4" data-testid="guet-page">
+  <div class="w-full" data-testid="guet-page">
+    <ChestLoader :loading="!ready" accent="rose" @retry="reload">
+    <template #title>
+      <div class="-mt-2 flex justify-center"><h1 class="page-title title-secu">{{ t('Security.PageTitle') }}</h1></div>
+    </template>
+    <div class="space-y-4">
     <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
       <h1 class="page-title title-secu" data-testid="guet-title">{{ t('Security.PageTitle') }}</h1>
       <p v-if="customsMode" class="mt-1 flex items-center gap-2 rounded-full border border-rose-300 bg-rose-50 px-4 py-1 text-sm font-semibold text-rose-800 dark:text-rose-800" data-testid="guet-customs-mode">
@@ -329,25 +338,25 @@
     <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-4 gap-4">
       <div>
         <label class="form-label block w-full text-center text-rose-700" for="guet-yesterday">{{ t('Security.YesterdayLabel') }}</label>
-        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1">{{ t('Security.YesterdayHint') }}</span>
-        <textarea id="guet-yesterday" v-model="yesterday" rows="12" class="textarea-autoresize w-full rounded-xl p-2" data-testid="paste-yesterday" @input="prefilledYesterday = false"></textarea>
+        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1 laptop:min-h-[2.25rem]">{{ t('Security.YesterdayHint') }}</span>
+        <textarea id="guet-yesterday" v-model="yesterday" rows="12" class="textarea-autoresize w-full rounded-xl border border-rose-600 p-2" data-testid="paste-yesterday" @input="prefilledYesterday = false"></textarea>
         <span v-if="prefilledYesterday" class="block text-xs text-slate-500 dark:text-slate-400 text-center italic" data-testid="yesterday-prefilled">{{ t('Security.YesterdayPrefilled') }}</span>
       </div>
       <div>
         <label class="form-label block w-full text-center text-rose-700" for="guet-today">{{ t('Security.TodayLabel') }}</label>
-        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1">{{ t('Security.TodayHint') }}</span>
-        <textarea id="guet-today" v-model="today" rows="12" class="textarea-autoresize w-full rounded-xl p-2" data-testid="paste-today"></textarea>
+        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1 laptop:min-h-[2.25rem]">{{ t('Security.TodayHint') }}</span>
+        <textarea id="guet-today" v-model="today" rows="12" class="textarea-autoresize w-full rounded-xl border border-rose-600 p-2" data-testid="paste-today"></textarea>
       </div>
       <div>
         <label class="form-label block w-full text-center text-rose-700" for="guet-visions">{{ t('Security.VisionsLabel') }}</label>
-        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1">{{ t('Security.VisionsHint') }}</span>
-        <textarea id="guet-visions" v-model="visions" rows="12" class="textarea-autoresize w-full rounded-xl p-2" data-testid="paste-visions" @input="restored.visions = false"></textarea>
+        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1 laptop:min-h-[2.25rem]">{{ t('Security.VisionsHint') }}</span>
+        <textarea id="guet-visions" v-model="visions" rows="12" class="textarea-autoresize w-full rounded-xl border border-rose-600 p-2" data-testid="paste-visions" @input="restored.visions = false"></textarea>
         <span v-if="restored.visions" class="block text-xs text-slate-500 dark:text-slate-400 text-center italic" data-testid="visions-restored">{{ t('Security.Restored') }}</span>
       </div>
       <div>
         <label class="form-label block w-full text-center text-rose-700" for="guet-armies">{{ t('Security.ArmiesGroupsLabel') }}</label>
-        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1">{{ t('Security.ArmiesGroupsHint') }}</span>
-        <textarea id="guet-armies" v-model="armiesGroups" rows="12" class="textarea-autoresize w-full rounded-xl p-2" data-testid="paste-armies-groups" @input="restored.armiesGroups = false"></textarea>
+        <span class="block text-xs text-slate-600 dark:text-slate-600 text-center mb-1 laptop:min-h-[2.25rem]">{{ t('Security.ArmiesGroupsHint') }}</span>
+        <textarea id="guet-armies" v-model="armiesGroups" rows="12" class="textarea-autoresize w-full rounded-xl border border-rose-600 p-2" data-testid="paste-armies-groups" @input="restored.armiesGroups = false"></textarea>
         <span v-if="restored.armiesGroups" class="block text-xs text-slate-500 dark:text-slate-400 text-center italic" data-testid="armies-restored">{{ t('Security.Restored') }}</span>
       </div>
     </div>
@@ -387,9 +396,11 @@
       <!-- « Confier au scribe » est l'EXPORT : le message est copié (Greg, 23/11/2026). Il n'est montré QUE si la copie a échoué, pour qu'on puisse le copier à la main. -->
       <div v-if="bbcode && copyFailed" class="space-y-2">
         <p role="alert" class="text-sm font-bold text-orange-800 dark:text-orange-800" data-testid="guet-copy-failed">{{ t('Security.CopyFailed') }}</p>
-        <textarea readonly rows="10" class="w-full rounded-xl p-2 font-mono text-xs" :value="bbcode" data-testid="guet-bbcode" @focus="$event.target.select()"></textarea>
+        <textarea readonly rows="10" class="w-full rounded-xl border border-rose-600 p-2 font-mono text-xs" :value="bbcode" data-testid="guet-bbcode" @focus="$event.target.select()"></textarea>
       </div>
 
     </section>
+    </div>
+    </ChestLoader>
   </div>
 </template>

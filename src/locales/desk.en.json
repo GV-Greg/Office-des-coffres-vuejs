@@ -1,0 +1,11 @@
+{
+  "DeskExport": {
+    "Title": "Office des Coffres — History of offices: {province}",
+    "Warning": "The Office only records what players declare: an office missing here is not necessarily vacant in the game.",
+    "Council": "County council",
+    "Mayors": "Mayors",
+    "Ongoing": "{pseudo}: since {from} (ongoing)",
+    "Ended": "{pseudo}: from {from} to {to} — {reason}",
+    "TownsWithout": "Towns without a declared term: {towns}."
+  }
+}
