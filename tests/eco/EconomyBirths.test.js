@@ -44,7 +44,7 @@ describe('EconomyBirths', () => {
     await click(w, 'births-ingredient-wheat')
     await click(w, 'births-quantity-3')
 
-    expect(find(w, 'births-quantity-3').text()).toContain('5')
+    expect(find(w, 'births-quantity-3').text()).toContain('5sacs de blé') // « 5 » seul se trouve aussi dans « 0,25 perdu »
     expect(find(w, 'births-quantity-3').classes()).toContain('birth-lot--whole')
     expect(find(w, 'births-quantity-1').classes()).not.toContain('birth-lot--whole')
     expect(find(w, 'births-waste').exists()).toBe(false)

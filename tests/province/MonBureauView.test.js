@@ -65,6 +65,25 @@ const visible = w => ({
 
 beforeEach(() => vi.clearAllMocks())
 
+describe('Mon bureau — les onglets attendent tous les droits', () => {
+  it('aucun onglet tant qu\'une des trois réponses manque ; tous en une fois ensuite, même si elle échoue', async () => {
+    let fail
+    const { wrapper } = await mountAt('/app/mon-bureau')
+    const served = http.get.getMockImplementation()
+    http.get.mockImplementation(url => (url.endsWith('/livestock') ? new Promise((_, reject) => { fail = reject }) : served(url)))
+    const { useAuthStore } = await import('../../src/stores/authStore')
+    useAuthStore().$patch({ user: { characters: [{ id: 8, pseudo: 'Autre' }] } }) // autre personnage : les droits se relisent
+    await flushPromises()
+    expect(wrapper.find('[data-testid="mon-bureau-tabs"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="module-menu-loader"]').exists()).toBe(true)
+
+    fail(new Error('panne'))
+    await flushPromises()
+    expect(tab(wrapper, 'province').exists()).toBe(true)
+    expect(tab(wrapper, 'categories').exists()).toBe(true)
+  })
+})
+
 describe('Mon bureau — une section à la fois', () => {
   it("sans section dans l'adresse : « Ma province » seule, annoncée comme page courante", async () => {
     const { wrapper } = await mountAt('/app/mon-bureau')

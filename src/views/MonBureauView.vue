@@ -13,6 +13,8 @@ import useMinePrices from '@/use/useMinePrices.js'
 import useCustomsOfficer from '@/use/useCustomsOfficer'
 import useLivestock from '@/use/useLivestock'
 import LivestockOfficeSection from '@/components/livestock/LivestockOfficeSection.vue'
+import ChestLoader from '@/components/loading/ChestLoader.vue'
+import ModuleMenu from '@/components/ModuleMenu.vue'
 import NavMenu from '@/components/NavMenu.vue'
 import MinePricesModal from '@/components/mines/MinePricesModal.vue'
 import InventoryLevelsAccordion from '@/components/economy/InventoryLevelsAccordion.vue'
@@ -60,13 +62,13 @@ const CAUSE_CLASS = {
 const causeClass = (holder) => holder.ongoing ? CAUSE_CLASS.ongoing : (CAUSE_CLASS[holder.end_reason] ?? CAUSE_CLASS.default)
 
 const copyForForum = () => {
-  navigator.clipboard.writeText(provinceHistoryToBBcode(history.value))
+  navigator.clipboard.writeText(provinceHistoryToBBcode(history.value, { t, locale: locale.value }))
     .then(() => push.success(t('Province.Copied')))
     .catch(() => push.error(t('Province.CopyError')))
 }
 
 // --- Prix des mines ---
-const { access, ready: accessReady } = useMineAccess(computed(() => character.value?.id))
+const { access, ready: accessReady, reload: reloadAccess } = useMineAccess(computed(() => character.value?.id))
 const pricesProvince = computed(() => (accessReady.value ? access.value?.prices?.write : null) ?? null)
 
 const minePrices = useMinePrices()
@@ -93,7 +95,7 @@ const { state: officerState, ready: officerReady } = useCustomsOfficer(() => cha
 const canValidateOfficers = computed(() => officerReady.value && !!officerState.value?.decider)
 
 // --- Cheptel (Livre des naissances) : espèces de la province et prix de la nourriture, pour qui le serveur le dit ---
-const { book: livestock, ready: livestockReady, refresh: refreshLivestock, saveSpecies, createPrice, updatePrice } = useLivestock(() => character.value?.id ?? null)
+const { book: livestock, ready: livestockReady, reload: reloadLivestock, refresh: refreshLivestock, saveSpecies, createPrice, updatePrice } = useLivestock(() => character.value?.id ?? null)
 const canSetLivestock = computed(() => livestockReady.value && !!livestock.value?.can_configure)
 const livestockApi = { saveSpecies, createPrice, updatePrice, refresh: refreshLivestock }
 
@@ -108,6 +110,8 @@ const sections = computed(() => [
   ...(canValidateOfficers.value ? [{ key: 'douaniers', label: t('MonBureau.TabOfficers'), icon: 'fa-user-shield', color: 'odc--violet' }] : []),
   { key: 'categories', label: t('MonBureau.TabCategories'), icon: 'fa-tag', color: 'odc--gold' },
 ])
+// Les onglets arrivent en une fois, quand les trois droits sont connus (succès ou échec).
+const tabsReady = computed(() => accessReady.value && livestockReady.value && officerReady.value)
 const activeSection = computed(() => {
   const asked = route.params.section
   if (asked === 'prix') return accessReady.value && !pricesProvince.value ? 'province' : 'prix'
@@ -145,6 +149,7 @@ const activeSection = computed(() => {
         </header>
 
         <!-- Menu des sections : des liens (chacun a son adresse), pas des onglets ARIA ; la page courante est annoncée. -->
+        <ModuleMenu bar :ready="tabsReady" min-height="2.75rem" icon-class="text-violet-600">
         <nav :aria-label="t('MonBureau.SectionsNav')" class="flex flex-wrap justify-center gap-2" data-testid="mon-bureau-tabs">
           <RouterLink
             v-for="s in sections"
@@ -165,6 +170,7 @@ const activeSection = computed(() => {
             </a>
           </RouterLink>
         </nav>
+        </ModuleMenu>
 
         <div class="flex flex-col gap-4">
 
@@ -187,53 +193,9 @@ const activeSection = computed(() => {
               {{ t('Province.Warning') }}
             </p>
 
-            <!-- Squelette pendant le chargement -->
-            <template v-if="loading">
-              <div class="flex flex-col gap-5">
-                <div>
-                  <div class="flex items-center gap-2 pb-2 mb-3 border-b border-violet-200">
-                    <div class="w-1 h-5 bg-violet-200 rounded-full shrink-0" />
-                    <div class="h-3 bg-slate-100 rounded w-28" />
-                  </div>
-                  <div class="grid gap-3 laptop:grid-cols-2">
-                    <div class="rounded-lg border border-slate-200 overflow-hidden">
-                      <div class="h-9 bg-slate-100 border-b border-slate-200" />
-                      <div class="p-3 flex flex-col gap-2">
-                        <div class="h-3.5 bg-slate-100 rounded w-1/2" />
-                        <div class="h-3.5 bg-slate-100 rounded w-1/3" />
-                      </div>
-                    </div>
-                    <div class="rounded-lg border border-slate-200 overflow-hidden">
-                      <div class="h-9 bg-slate-100 border-b border-slate-200" />
-                      <div class="p-3 flex flex-col gap-2">
-                        <div class="h-3.5 bg-slate-100 rounded w-2/3" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex items-center gap-2 pb-2 mb-3 border-b border-slate-200">
-                    <div class="w-1 h-5 bg-slate-200 rounded-full shrink-0" />
-                    <div class="h-3 bg-slate-100 rounded w-16" />
-                  </div>
-                  <div class="h-9 bg-slate-100 rounded-lg w-full" />
-                </div>
-                <div class="pt-2 border-t border-slate-100">
-                  <div class="h-9 bg-slate-100 rounded-full w-full" />
-                </div>
-              </div>
-            </template>
-
-            <!-- Erreur réseau -->
-            <div v-else-if="failed" class="text-center py-4">
-              <p class="text-slate-700 dark:text-slate-700" data-testid="province-error">{{ t('Province.LoadError') }}</p>
-              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--violet mt-3" data-testid="chest-retry" @click="load">
-                {{ t('Common.Retry') }}
-              </button>
-            </div>
-
+            <ChestLoader :loading="loading" :error="failed ? t('Province.LoadError') : ''" accent="violet" error-testid="province-error" @retry="load">
             <!-- Résidence inconnue -->
-            <div v-else-if="history && !province" class="text-center py-4" data-testid="province-no-residence">
+            <div v-if="history && !province" class="text-center py-4" data-testid="province-no-residence">
               <p class="text-slate-700 dark:text-slate-700">{{ t('Province.NoResidence') }}</p>
               <RouterLink :to="{ name: 'profil' }" class="odc-btn odc-btn--soft odc-btn--sm odc--blue mt-3">{{ t('Province.ToProfile') }}</RouterLink>
             </div>
@@ -315,11 +277,13 @@ const activeSection = computed(() => {
 
               </div>
             </template>
+            </ChestLoader>
           </div>
         </section>
 
         <!-- Prix et salaires des mines -->
-        <section v-if="activeSection === 'prix' && pricesProvince" class="w-full max-w-xl mx-auto rounded-xl bg-white shadow-md overflow-hidden" aria-labelledby="panel-prices">
+        <ChestLoader v-if="activeSection === 'prix'" :loading="!accessReady" accent="violet" @retry="reloadAccess">
+        <section v-if="pricesProvince" class="w-full max-w-xl mx-auto rounded-xl bg-white shadow-md overflow-hidden" aria-labelledby="panel-prices">
           <div class="flex items-center gap-2 px-4 pt-3">
             <v-icon name="fa-coins" class="text-yellow-700 shrink-0" aria-hidden="true" />
             <h2 id="panel-prices" class="flex-1 !mt-0 !mb-0 text-base font-bold text-yellow-800 dark:text-yellow-800 leading-tight">
@@ -345,9 +309,11 @@ const activeSection = computed(() => {
             </div>
           </div>
         </section>
+        </ChestLoader>
 
         <!-- Cheptel : espèces élevées et prix de la nourriture (Livre des naissances). -->
-        <section v-if="activeSection === 'cheptel' && canSetLivestock" class="w-full max-w-4xl mx-auto min-w-0 rounded-xl bg-white shadow-md overflow-hidden" aria-labelledby="panel-livestock">
+        <ChestLoader v-if="activeSection === 'cheptel'" :loading="!livestockReady" accent="violet" @retry="reloadLivestock">
+        <section v-if="canSetLivestock" class="w-full max-w-4xl mx-auto min-w-0 rounded-xl bg-white shadow-md overflow-hidden" aria-labelledby="panel-livestock">
           <div class="flex items-center gap-2 px-4 pt-3">
             <v-icon name="gi-cow" class="text-yellow-700 shrink-0" aria-hidden="true" />
             <h2 id="panel-livestock" class="flex-1 !mt-0 !mb-0 !text-left text-base font-bold text-yellow-800 dark:text-yellow-800 leading-tight">
@@ -358,6 +324,7 @@ const activeSection = computed(() => {
             <LivestockOfficeSection :book="livestock" :api="livestockApi" />
           </div>
         </section>
+        </ChestLoader>
 
         <!-- Douaniers : valider les demandes (qui valide, à quel niveau : le serveur le dit). -->
         <section v-if="activeSection === 'douaniers'" class="w-full max-w-4xl mx-auto min-w-0 rounded-xl bg-white shadow-md overflow-hidden" aria-labelledby="panel-officers">

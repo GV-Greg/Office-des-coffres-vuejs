@@ -7,12 +7,12 @@
   import { useCookieStore } from '@/stores/cookieStore'
   import {
     parseMinesText, mergeMinesData, computeBilan, checkWeekCompleteness,
-    mostRecentDate, parseMineStates, formatDateFr, thresholdAlert,
+    parseMineStates, formatDateLong, thresholdAlert,
     getWeekBounds, filterToWeek, shiftWeek, todayIso, defaultWeek,
   } from '@/modules/mineParser'
   import { toGameDateIso } from '@/modules/gameCalendar'
-  import { signBBcode } from '@/modules/bbcodeSignature'
-  import { bilanToBBcode, formatNum, productionWithUnit as unitedProduction, RESOURCE_COLOR } from '@/modules/mineBBcode'
+  import { bilanToBBcode, formatNum as formatNumber, productionWithUnit as unitedProduction } from '@/modules/mineBBcode'
+  import { mineDayToBBcode } from '@/modules/mineDayBBcode'
   import { priceResolver, setForDay } from '@/modules/minePrices'
   import { push } from 'notivue'
   import { RouterLink } from 'vue-router'
@@ -23,11 +23,12 @@
   import MineRegistrySave from '@/components/mines/MineRegistrySave.vue'
 
   const { t, locale } = useI18n()
-  const productionWithUnit = line => unitedProduction(line, t)
+  const formatNum = n => formatNumber(n, locale.value)
+  const productionWithUnit = line => unitedProduction(line, t, locale.value)
 
   // Toute date montrée à un joueur (interface ou export forum) porte l'année du jeu ;
   // les dates réelles ne servent qu'en interne (bornes de semaine, clés de cache).
-  const formatGameDateFr = dateIso => formatDateFr(toGameDateIso(dateIso))
+  const formatGameDate = dateIso => formatDateLong(toGameDateIso(dateIso), locale.value)
   const cookieStore = useCookieStore()
 
   const MINES_DATA_KEY = 'economy_mines_data'
@@ -208,7 +209,7 @@
       title: t('EconomyMines.Title'),
       // Les dates de la semaine couverte suivent le titre : un bilan repartagé sur le forum doit pouvoir
       // être daté sans dépendre du message qui l'accompagne (même libellé que le sélecteur de semaine).
-      week: t('EconomyMines.WeekLabel', { monday: formatGameDateFr(selectedMonday.value), sunday: formatGameDateFr(selectedSunday.value) }),
+      week: t('EconomyMines.WeekLabel', { monday: formatGameDate(selectedMonday.value), sunday: formatGameDate(selectedSunday.value) }),
       t,
       locale: locale.value,
       // Le collage encore dans le champ, s'il se lit, accompagne le bilan.
@@ -225,83 +226,16 @@
       .catch(() => push.error(t('EconomyMines.CopyError')))
   }
 
-  // Reconstruit une table "Date : valeur" à partir des relevés jour par jour
-  // d'une mine, sans la phrase explicative répétée par le jeu avant chaque
-  // tableau ("Les valeurs relatives à un jour donné sont prises... France.").
-  function formatSeries(mine, field) {
-    return Object.entries(mine.days)
-      .filter(([, v]) => v[field] != null)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, v]) => `[*]${toGameDateIso(date)} : ${v[field]}`)
-      .join('\n')
-  }
-
-  function formatConsoSeries(mine) {
-    return Object.entries(mine.days)
-      .filter(([, v]) => v.pierre != null || v.fer != null)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, v]) => `[*]${toGameDateIso(date)} : ${v.pierre ?? 0} qtx de pierre, ${v.fer ?? 0} kg de fer`)
-      .join('\n')
-  }
-
-  // Met en forme l'état de chaque mine (niveau, rendement, créneaux, seuil de
-  // rupture, entretien) et ses relevés des 7 derniers jours, tels qu'affichés
-  // dans le jeu — pas un bilan calculé, pas de prix. Les libellés de boutons
-  // du jeu ("Diminuer le niveau de la mine", "Fermer la mine") et les phrases
-  // explicatives répétitives sont volontairement exclus, ce n'est pas de la
-  // donnée. Le texte brut complet part en spoiler, avant la signature.
-  //
-  // BBcode en français fixe : posté tel quel sur le forum du jeu (francophone),
-  // indépendant de la langue de l'UI — même exception que SecurityGuet.vue.
+  // Rapport du jour (modules/mineDayBBcode.js), dans la langue de l'interface.
   function formatDayForForum() {
     const raw = pastedText.value.trim()
     if (!raw) return
-
-    const states = parseMineStates(raw)
-    if (states.length === 0) {
+    const text = mineDayToBBcode(raw, { t, locale: locale.value })
+    if (text === null) {
       push.error(t('EconomyMines.NoDataError'))
       return
     }
-
-    const mines = parseMinesText(raw)
-    const minesByNumber = new Map(mines.map(m => [m.number, m]))
-    const day = mostRecentDate(mines)
-    const dateLabel = day ? formatGameDateFr(day) : ''
-
-    let bb = `[center][size=16][color=darkred][b]- Rapport sur les Mines - Journée du ${dateLabel} -[/b][/color][/size][/center]\n\n`
-    for (const s of states) {
-      const color = RESOURCE_COLOR[s.resource] || 'black'
-      // Une mine = un [quote] : sur le forum, chaque bloc est visuellement encadré et
-      // détaché du suivant, ce qui remplace les lignes vides qu'on insérait avant.
-      bb += `[quote][color=${color}][b][u]#${s.number} ${s.label}${s.noeud ? ' - Noeud ' + s.noeud : ''}[/u][/b][/color]\n`
-      // « [list][*] » et « [*]…[/list] » collés, sans retour à la ligne entre les deux : le forum rend ce
-      // retour en ligne vide (Greg, 11/11/2026 — même principe que le bilan hebdomadaire, 06/10/2026).
-      const items = []
-      if (s.niveau) items.push(`[*]Niveau : ${s.niveau}`)
-      if (s.rendement) items.push(`[*]Rendement : ${s.rendement}`)
-      if (s.creneaux) items.push(`[*]Créneaux horaires : ${s.creneaux}`)
-      if (s.seuilRupture) items.push(`[*]Seuil de rupture : ${s.seuilRupture}`)
-      if (s.entretienNormal) items.push(`[*]Entretien normal : ${s.entretienNormal}`)
-      if (s.entretienAmelioration) items.push(`[*]Entretien et amélioration : ${s.entretienAmelioration}`)
-      bb += `[list]${items.join('\n')}[/list]\n`
-
-      const mine = minesByNumber.get(s.number)
-      if (mine) {
-        const heures = formatSeries(mine, 'heures')
-        const production = formatSeries(mine, 'production')
-        const conso = formatConsoSeries(mine)
-        // Pas de saut de ligne avant les intertitres : [list] pose déjà sa propre marge,
-        // et le \n qu'on ajoutait en plus doublait l'espace entre les sections d'une même
-        // mine. Le gras compense la hiérarchie visuelle perdue.
-        if (heures) bb += `[b]Nombre d'heures travaillées ces 7 derniers jours[/b]\n[list]${heures}[/list]\n`
-        if (production) bb += `[b]Production des 7 derniers jours[/b]\n[list]${production}[/list]\n`
-        bb += conso
-          ? `[b]Ressources consommées par la mine ces 7 derniers jours[/b]\n[list]${conso}[/list]`
-          : `[b]Ressources consommées par la mine ces 7 derniers jours[/b] : /`
-      }
-      bb += '[/quote]\n'
-    }
-    copyToClipboard(signBBcode(bb, { sources: [raw] }))
+    copyToClipboard(text)
   }
 </script>
 
@@ -320,7 +254,7 @@
         <v-icon name="fa-chevron-left" scale="0.9" />
       </button>
       <span class="font-bold text-center">
-        {{ t('EconomyMines.WeekLabel', { monday: formatGameDateFr(selectedMonday), sunday: formatGameDateFr(selectedSunday) }) }}
+        {{ t('EconomyMines.WeekLabel', { monday: formatGameDate(selectedMonday), sunday: formatGameDate(selectedSunday) }) }}
       </span>
       <button
         type="button"
@@ -341,7 +275,7 @@
     </span>
     <div class="w-full grid grid-cols-4 gap-4">
       <textarea v-model="pastedText" rows="10" :placeholder="t('EconomyMines.PastePlaceholder')"
-                class="textarea-autoresize col-span-3 w-full rounded-xl p-2"></textarea>
+                class="textarea-autoresize col-span-3 w-full rounded-xl border border-yellow-700 p-2"></textarea>
       <div v-if="pastedText.trim()" class="flex flex-col items-center justify-start mt-7">
         <button @click="formatDayForForum" class="odc-btn odc-btn--soft odc--green" data-testid="day-export"><v-icon name="gi-quill" aria-hidden="true" />{{ t('EconomyMines.DayExportButton') }}</button>
         <!-- Registre des mines : même collage, seconde destination, action du jour (brief Registre §6). -->
@@ -364,7 +298,10 @@
          dans le registre ; chaque jour du bilan se valorise au jeu en vigueur CE jour-là. -->
     <AccessLoader v-if="!priceZoneReady" class="mt-4" />
     <section v-else-if="usesTable" class="mt-4" data-testid="managed-prices" aria-labelledby="managed-prices-title">
-      <h4 id="managed-prices-title" class="font-bold">{{ t('EconomyMines.ManagedPrices.Title', { date: todayPrices ? formatGameDateFr(todayPrices.effective_from) : '' }) }}</h4>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h4 id="managed-prices-title" aria-level="2" class="font-bold !mb-0">{{ t('EconomyMines.ManagedPrices.Title', { date: todayPrices ? formatGameDate(todayPrices.effective_from) : '' }) }}</h4>
+        <RouterLink v-if="canManagePrices" :to="{ name: 'economy-prices' }" class="odc-btn odc-btn--soft odc-btn--sm odc--gold" data-testid="managed-prices-link"><v-icon name="fa-tag" aria-hidden="true" />{{ t('EconomyMines.ManagedPrices.Manage') }}</RouterLink>
+      </div>
       <dl v-if="todayPrices" class="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <div v-for="field in PRICE_FIELDS" :key="field.resource" class="flex gap-1">
           <dt class="text-slate-700 dark:text-slate-700">{{ t(`EconomyMines.${field.label}`) }}</dt>
@@ -377,14 +314,13 @@
       </dl>
       <p class="mt-1 text-xs text-slate-700 dark:text-slate-700">
         {{ t('EconomyMines.ManagedPrices.Help') }}
-        <RouterLink v-if="canManagePrices" :to="{ name: 'economy-prices' }" class="underline" data-testid="managed-prices-link">{{ t('EconomyMines.ManagedPrices.Manage') }}</RouterLink>
       </p>
     </section>
     <template v-else>
-      <p v-if="manages" class="mt-4 text-sm text-orange-800 dark:text-orange-800" data-testid="no-price-set">
-        {{ t('EconomyMines.ManagedPrices.None') }}
-        <RouterLink v-if="canManagePrices" :to="{ name: 'economy-prices' }" class="underline">{{ t('EconomyMines.ManagedPrices.Manage') }}</RouterLink>
-      </p>
+      <div v-if="manages" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="no-price-set">
+        <p class="text-sm text-orange-800 dark:text-orange-800">{{ t('EconomyMines.ManagedPrices.None') }}</p>
+        <RouterLink v-if="canManagePrices" :to="{ name: 'economy-prices' }" class="odc-btn odc-btn--soft odc-btn--sm odc--gold"><v-icon name="fa-tag" aria-hidden="true" />{{ t('EconomyMines.ManagedPrices.Manage') }}</RouterLink>
+      </div>
       <!-- Champs courts, unité à droite : un prix ou un taux tient en quelques chiffres. -->
       <div class="mt-4 flex flex-wrap gap-x-6 gap-y-3">
         <div v-for="field in PRICE_FIELDS" :key="field.resource" class="form-group">
@@ -418,7 +354,7 @@
     <div v-if="bilan" class="mt-6">
       <!-- Une semaine en cours ou incomplète s'affiche, marquée comme telle, mais ne s'exporte pas
            en bilan hebdomadaire (§2.4 ; Greg, fil bilan-mines Q10). -->
-      <h4 v-if="!weekCheck.complete" class="font-bold mb-2 text-orange-800 dark:text-orange-800" data-testid="incomplete-week">
+      <h4 v-if="!weekCheck.complete" aria-level="2" class="font-bold mb-2 text-orange-800 dark:text-orange-800" data-testid="incomplete-week">
         {{ t('EconomyMines.IncompleteWeekTitle') }}
       </h4>
       <!-- Une seule table, par mine (§2.3) : chaque mine porte ses heures, son salaire et SON

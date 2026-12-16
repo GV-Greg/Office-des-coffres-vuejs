@@ -143,9 +143,6 @@ const SECTION_HEADERS = [
   ['zone', /^(?:Contrôle de la zone|Control of the area)\s*$/iu],
 ]
 
-/** Seul « Groupe de PSEUDO » alerte (« groupe à surveiller », jamais « brigand ») ; ni lance, corps d'armes, maréchaux ni milice (P8, C5). */
-export const ALERT_GROUP_TYPES = ['groupe']
-
 /**
  * @returns {{ armies: Array<{name: string, commander: string, status: string}>,
  *             groups: Array<{type: string, members: string[], status: string}>, zone: string|null }}

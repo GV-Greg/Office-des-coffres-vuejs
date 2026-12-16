@@ -9,7 +9,7 @@
   trancher). ⚠️ Aucune règle de droit ici.
 */
 import { parseGuet } from '@/modules/guetParser.js'
-import { parseVisions, visionsForDay, parseArmiesGroups, ALERT_GROUP_TYPES } from '@/modules/customsParsers.js'
+import { parseVisions, visionsForDay, parseArmiesGroups } from '@/modules/customsParsers.js'
 
 const filled = text => typeof text === 'string' && text.trim() !== ''
 const key = pseudo => String(pseudo).toLowerCase()
@@ -90,7 +90,7 @@ export function buildLocalReport(parsed, { day, colours = null, previous = null 
   if (block && (block.armies.length || block.groups.length || block.zone)) {
     sections.armies_groups = {
       armies: block.armies.map(army => ({ name: army.name, commander: painted(army.commander), status: army.status ?? '' })),
-      groups: block.groups.map(group => ({ type: group.type, alert: ALERT_GROUP_TYPES.includes(group.type), members: group.members.map(painted), status: group.status ?? '' })),
+      groups: block.groups.map(group => ({ type: group.type, members: group.members.map(painted), status: group.status ?? '' })),
       zone: block.zone ?? null,
     }
   }

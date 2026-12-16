@@ -1,0 +1,11 @@
+{
+  "DeskExport": {
+    "Title": "Office des coffres — Historique des postes : {province}",
+    "Warning": "L'Office n'enregistre que ce que les joueurs déclarent : un poste absent ici n'est pas forcément vacant dans le jeu.",
+    "Council": "Conseil comtal",
+    "Mayors": "Maires",
+    "Ongoing": "{pseudo} : depuis le {from} (en cours)",
+    "Ended": "{pseudo} : du {from} au {to} — {reason}",
+    "TownsWithout": "Villes sans mandat déclaré : {towns}."
+  }
+}

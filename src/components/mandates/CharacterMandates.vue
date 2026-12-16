@@ -1,5 +1,5 @@
 <script setup>
-  import { ref, computed, watch } from 'vue'
+  import { ref, computed } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { push } from 'notivue'
   import { useMandateStore, apiMessage } from '@/stores/mandateStore'
@@ -7,8 +7,6 @@
   import { formatFieldDate } from '@/modules/playerDates'
   import MandateRequestModal from '@/components/mandates/MandateRequestModal.vue'
   import DeclareOfficeModal from '@/components/mandates/DeclareOfficeModal.vue'
-  import customsApi from '@/use/customsApi'
-  import { customsVersion } from '@/use/customsRefresh'
 
   /*
     Bloc « Postes » d'une carte de personnage (mandats, lot 2). Les statuts sont du texte
@@ -18,6 +16,8 @@
   */
   const props = defineProps({
     character: { type: Object, required: true },
+    // Le rôle de douanier se demande dans la même modale (Greg, 22/11/2026) ; la règle vient de l'API, lue par CharacterPosts.
+    customsOpen: { type: Boolean, default: false },
   })
 
   const { t, locale } = useI18n()
@@ -47,19 +47,7 @@
   const current = computed(() => mandates.value.filter(m => !isPast(m) && !isSuperseded(m)))
   const past = computed(() => mandates.value.filter(m => isPast(m) && !isSuperseded(m)))
   const requestable = computed(() => (store.characters ?? []).find(c => c.id === props.character.id)?.requestable ?? null)
-  // Le rôle de douanier se demande dans la même modale (Greg, 22/11/2026) : la règle vient de l'API (GET characters/{id}/customs → can_request).
-  // Une panne ou une absence de réponse laisse la demande fermée, sans bloquer le Profil.
-  const customsOpen = ref(false)
-  async function loadCustoms() {
-    try {
-      const state = await customsApi().officer(props.character.id)
-      customsOpen.value = state?.can_request === true && !state?.officer
-    } catch {
-      customsOpen.value = false
-    }
-  }
-  watch(() => [props.character.id, customsVersion.value], loadCustoms, { immediate: true })
-  const canRequest = computed(() => !!(requestable.value?.mayor?.can_request || requestable.value?.council?.can_request || customsOpen.value))
+  const canRequest = computed(() => !!(requestable.value?.mayor?.can_request || requestable.value?.council?.can_request || props.customsOpen))
 
   const label = (labels) => labels?.[locale.value] ?? ''
   // Année d'une date : décidée par le CHAMP (modules/playerDates.js), jamais par ce composant.

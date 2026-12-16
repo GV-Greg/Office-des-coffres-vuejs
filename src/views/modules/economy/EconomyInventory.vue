@@ -7,6 +7,7 @@ import { exportInventoryToBBCode, EXPORT_DEFAULT_COLOR } from '@/modules/invento
 import { formatFieldDate } from '@/modules/playerDates'
 import { toGameDateIso, toRealDateIso } from '@/modules/gameCalendar'
 import { fetchItemIcons } from '@/use/itemIconsApi'
+import ChestLoader from '@/components/loading/ChestLoader.vue'
 import SwitchButton from '@/components/buttons/SwitchButton.vue'
 import { apiMessage } from '@/stores/mandateStore'
 import { push } from 'notivue'
@@ -33,6 +34,9 @@ const doc = computed(() => store.doc(level.value))
 const personalDoc = computed(() => store.doc('personal'))
 
 const loadingText = ref(false)
+// Avec un compte : la page attend les niveaux, les réglages et le dernier collage, puis s'affiche d'un bloc. Changer de niveau garde la page.
+const waiting = ref(store.serverMode)
+let run = 0
 const pastedText = ref(store.serverMode ? '' : store.localPaste())
 
 watch(pastedText, val => {
@@ -41,17 +45,19 @@ watch(pastedText, val => {
 
 /** Avec un compte : charge les niveaux, puis le dernier inventaire enregistré du niveau affiché. Sans compte, rien à attendre. */
 async function enter(lv) {
-  if (!store.serverMode) return
+  const mine = ++run
+  if (!store.serverMode) { loadingText.value = waiting.value = false; return }
   loadingText.value = true
   try {
     await store.loadScopes()
     await store.load('personal')
     if (lv !== 'personal') await store.load(lv)
     const text = await store.loadPaste(lv)
-    if (!pastedText.value) pastedText.value = text
+    if (mine === run && !pastedText.value) pastedText.value = text
   } finally {
     await nextTick()
-    loadingText.value = false
+    // Une lecture dépassée (autre personnage, autre niveau entre-temps) ne termine pas l'attente de la suivante.
+    if (mine === run) loadingText.value = waiting.value = false
   }
 }
 
@@ -64,6 +70,7 @@ watch(level, lv => {
   enter(lv)
 })
 watch(() => store.characterId, () => {
+  waiting.value = store.serverMode
   if (level.value !== 'personal') {
     level.value = 'personal'
   } else {
@@ -320,6 +327,7 @@ async function recordRegistry(confirmReplace = false) {
       <h1 class="page-title title-eco">{{ t('EconomyInventory.PageTitle') }}</h1>
     </div>
 
+    <ChestLoader :loading="waiting" accent="gold" @retry="enter(level)">
     <!-- Ligne du haut : input (moitié) + contrôles (moitié) -->
     <div class="laptop:grid laptop:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] laptop:gap-6 laptop:items-start">
       <!-- Colonne gauche : saisie -->
@@ -354,7 +362,7 @@ async function recordRegistry(confirmReplace = false) {
           id="inventory-paste"
           v-model="pastedText"
           :placeholder="t('EconomyInventory.PastePlaceholder')"
-          class="textarea-autoresize w-full h-36 p-2 rounded-xl bg-white text-sm font-mono resize-y"
+          class="textarea-autoresize w-full h-36 p-2 rounded-xl border border-yellow-700 bg-white text-sm font-mono resize-y"
           data-testid="inventory-paste"
         />
         <!-- Texte collé mais aucun item reconnu -->
@@ -657,6 +665,7 @@ async function recordRegistry(confirmReplace = false) {
       </div>
 
     </template>
+    </ChestLoader>
 
   </div>
 </template>

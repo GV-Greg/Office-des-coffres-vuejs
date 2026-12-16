@@ -20,7 +20,7 @@ async function mountNavMenu({ isLoggedIn = false } = {}) {
     routes: [
       { path: '/app/', name: 'home', component: { template: '<div/>' } },
       { path: '/app/eco', name: 'economy', component: { template: '<div/>' } },
-      { path: '/app/secu/guet', name: 'security-guet', component: { template: '<div/>' } },
+      { path: '/app/secu', name: 'security-home', component: { template: '<div/>' } },
       { path: '/app/anim', name: 'animation', component: { template: '<div/>' } },
       { path: '/app/profil', name: 'profil', component: { template: '<div/>' } },
       { path: '/app/mon-bureau', name: 'province', component: { template: '<div/>' } },

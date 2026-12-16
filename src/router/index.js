@@ -1,12 +1,13 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, isNavigationFailure, NavigationFailureType } from 'vue-router'
 import { useAuthStore } from "@/stores/authStore"
 import WelcomeView from '@/views/WelcomeView.vue'
 import LoginView from '@/views/auth/LoginView.vue'
 import RegisterView from '@/views/auth/RegisterView.vue'
 import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
+import { portalFor, moduleOf } from '@/modules/navigationPortal'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
-import i18n, { loadLegalMessages, loadAnimationMessages, loadSecurityMessages, localeReady } from '@/i18n/index'
+import i18n, { loadLegalMessages, loadAnimationMessages, loadSecurityMessages, loadEconomyMessages, loadDeskMessages, localeReady } from '@/i18n/index'
 import { loadAppIcons } from '@/icons/loadAppIcons'
 
 // Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
@@ -22,6 +23,10 @@ const animationPage = (view) => () => Promise.all([view(), loadAnimationMessages
 // Page de Sécurité : même principe (`security.<langue>.json`), posé sur le cadre du module (`MainSecurity`, parent de toutes les
 // pages `/app/secu/*`).
 const securityPage = (view) => () => Promise.all([view(), loadSecurityMessages()]).then(([module]) => module)
+
+// Économie et Mon bureau : même principe (`economy.<langue>.json`, `desk.<langue>.json`).
+const economyPage = (view) => () => Promise.all([view(), loadEconomyMessages()]).then(([module]) => module)
+const deskPage = (view) => () => Promise.all([view(), loadDeskMessages()]).then(([module]) => module)
 
 // Le refus attend la langue : sur une adresse tapée directement, l'anglais n'est pas encore chargé.
 const sayAccessDenied = async () => {
@@ -82,47 +87,47 @@ const router = createRouter({
       path: '/',
       name: 'welcome',
       component: WelcomeView,
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/login',
       name: 'login',
       component: LoginView,
       beforeEnter: redirectToHomeIfLoggedIn,
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/register',
       name: 'register',
       component: RegisterView,
       beforeEnter: redirectToHomeIfLoggedIn,
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       // « Mot de passe oublié » (24/11/2026) : publiques toutes les deux, SANS garde « déjà connecté » — un joueur connecté qui clique le lien de l'email doit pouvoir l'utiliser.
       path: '/forgot-password',
       name: 'forgot-password',
       component: () => import('@/views/auth/ForgotPasswordView.vue'), // chargée à la demande : hors du bundle initial
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/reset-password',
       name: 'reset-password',
       component: () => import('@/views/auth/ResetPasswordView.vue'),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       // Les deux pages qu'on n'atteint que par un lien reçu par e-mail : chargées à la demande, hors du bundle initial.
       path: '/verify-email',
       name: 'verify-email',
       component: () => import('@/views/auth/VerifyEmailView.vue'),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/verify-email-change',
       name: 'verify-email-change',
       component: () => import('@/views/auth/VerifyEmailChangeView.vue'),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       // Ancienne entrée de l'administrateur pendant une maintenance (jusqu'au 06/12/2026) : le secret passait par l'adresse, donc par
@@ -131,7 +136,7 @@ const router = createRouter({
       // une page « introuvable » avec un vieux marque-page.
       path: '/maintenance/:secret',
       name: 'maintenance-bypass',
-      meta: { public: true },
+      meta: { public: true, module: null },
       component: { render: () => null },
       beforeEnter: () => ({ name: 'home', replace: true }),
     },
@@ -139,13 +144,13 @@ const router = createRouter({
       path: '/legal/cookies',
       name: 'legal-cookies',
       component: legalPage(() => import('@/views/legal/CookiesPolicyView.vue')),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/legal/privacy',
       name: 'legal-privacy',
       component: legalPage(() => import('@/views/legal/PrivacyPolicyView.vue')),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       // « Vos données, outil par outil » : le détail propre à chaque outil, dont la politique renvoie
@@ -153,16 +158,17 @@ const router = createRouter({
       path: '/legal/data',
       name: 'legal-data',
       component: legalPage(() => import('@/views/legal/DataPageView.vue')),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/legal/mentions',
       name: 'legal-mentions',
       component: legalPage(() => import('@/views/legal/MentionsLegalesView.vue')),
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
     {
       path: '/app/',
+      meta: { module: 'home' },
       name: 'home',
       components: {
         Nav,
@@ -171,11 +177,12 @@ const router = createRouter({
     },
     {
       path: '/app/eco',
+      meta: { module: 'economy' },
       name: 'economy',
       redirect: { name: 'economy-home' },
       components: {
         Nav,
-        default: () => import('@/views/modules/economy/MainEconomy.vue'),
+        default: economyPage(() => import('@/views/modules/economy/MainEconomy.vue')),
       },
       children: [
         {
@@ -233,12 +240,20 @@ const router = createRouter({
     },
     {
       path: '/app/secu',
+      meta: { module: 'security' },
       name: 'security',
+      redirect: { name: 'security-home' },
       components: {
         Nav,
         default: securityPage(() => import('@/views/modules/security/MainSecurity.vue')),
       },
       children: [
+        {
+          // Page principale du module : une carte par page, selon les droits (15/12/2026).
+          path: '',
+          name: 'security-home',
+          component: () => import('@/views/modules/security/SecurityHomeView.vue'),
+        },
         {
           path: 'guet',
           name: 'security-guet',
@@ -264,12 +279,14 @@ const router = createRouter({
         // L'ancienne page des douaniers est devenue un onglet de Mon bureau (Greg, 22/11/2026) : on garde l'adresse pour les signets.
         {
           path: 'douaniers',
+          meta: { module: 'desk' }, // redirigée : c'est dans Mon bureau qu'on entre
           redirect: { name: 'province', params: { section: 'douaniers' } },
         },
       ]
     },
     {
       path: '/app/company',
+      meta: { module: 'company' },
       name: 'company',
       components: {
         Nav,
@@ -278,6 +295,7 @@ const router = createRouter({
     },
     {
       path: '/app/anim',
+      meta: { module: 'animation' },
       // Pas de nom ici : le nom `animation` est celui de l'ACCUEIL (enfant au chemin vide), pour que `{ name: 'animation' }` rende la page.
       components: {
         Nav,
@@ -387,17 +405,18 @@ const router = createRouter({
       name: 'animation-public',
       component: animationPage(() => import('@/views/modules/animation/DecodePublicView.vue')),
       // Page à partager : ni NavBar ni footer commun (le menu de la page porte logo, thème et langue).
-      meta: { public: true, noFooter: true },
+      meta: { public: true, noFooter: true, module: null },
     },
     {
       // Page publique de la Grille des lots (visible depuis le statut `drawed`).
       path: '/public/activite/grille/:slug',
       name: 'animation-rewards-public',
       component: animationPage(() => import('@/views/modules/animation/RewardsGridPublicView.vue')),
-      meta: { public: true, noFooter: true },
+      meta: { public: true, noFooter: true, module: null },
     },
     {
       path: '/app/profil',
+      meta: { module: 'profile' },
       name: 'profil',
       components: {
         Nav,
@@ -409,19 +428,22 @@ const router = createRouter({
       // « Mon bureau » : une section à la fois — `province` (défaut), `prix`, `categories` — chacune avec son adresse
       // (/app/mon-bureau/categories), pour qu'une autre page y renvoie directement. Ancienne route /app/province redirigée.
       path: '/app/mon-bureau/:section(province|prix|cheptel|douaniers|categories)?',
+      meta: { module: 'desk' },
       name: 'province',
       components: {
         Nav,
-        default: () => import('@/views/MonBureauView.vue'),
+        default: deskPage(() => import('@/views/MonBureauView.vue')),
       },
       beforeEnter: redirectToHomeIfNotLoggedIn,
     },
     {
       path: '/app/province',
+      meta: { module: 'desk' },
       redirect: { name: 'province' },
     },
     {
       path: '/app/character/new',
+      meta: { module: 'profile' },
       name: 'character-new',
       component: () => import('@/views/auth/AddCharacterView.vue'),
       beforeEnter: redirectToHomeIfNotLoggedIn,
@@ -433,34 +455,10 @@ const router = createRouter({
       // Publique : une URL cassée peut être atteinte déconnecté, le footer doit y porter
       // "Gérer mes préférences" et la mention "outil non officiel" comme sur les autres
       // pages hors /app/*.
-      meta: { public: true },
+      meta: { public: true, module: null },
     },
   ]
 })
-
-// Modules "Coffres X" (voir la charte de titres Economy/Security/Animation) — le reste de la
-// navigation (Accueil, compte, pages publiques) reste dans le contexte "office".
-const CHEST_MODULE_ROUTE_NAMES = new Set([
-  'economy', 'economy-home', 'economy-mines', 'economy-registry', 'economy-prices', 'economy-inventory', 'economy-inventory-balance', 'economy-inventory-registry', 'economy-births',
-  'security', 'security-guet', 'security-customs', 'security-customs-table',
-  'animation', 'animation-decode', 'animation-public', 'animation-mine', 'animation-create', 'animation-manage', 'animation-reset', 'animation-confirm-email',
-  'animation-rewards', 'animation-rewards-mine', 'animation-rewards-create', 'animation-rewards-manage', 'animation-rewards-reset', 'animation-rewards-confirm-email', 'animation-rewards-public',
-])
-
-// Couleur du module (charte §3.3) : la porte de l'overlay et le coffre de la page la reprennent.
-const MODULE_ACCENT_BY_ROUTE = {
-  // `economy-home` : `/app/eco` redirige vers elle, c'est donc ce nom que le routeur voit en entrant dans le module (sans lui, le
-  // portique de l'Économie était violet, comme hors module).
-  economy: 'gold', 'economy-home': 'gold', 'economy-mines': 'gold', 'economy-registry': 'gold', 'economy-prices': 'gold', 'economy-inventory': 'gold', 'economy-inventory-balance': 'gold', 'economy-inventory-registry': 'gold', 'economy-births': 'gold',
-  security: 'rose', 'security-guet': 'rose', 'security-customs': 'rose', 'security-customs-table': 'rose',
-  animation: 'teal', 'animation-decode': 'teal', 'animation-public': 'teal', 'animation-mine': 'teal', 'animation-create': 'teal', 'animation-manage': 'teal', 'animation-reset': 'teal', 'animation-confirm-email': 'teal',
-  'animation-rewards': 'teal', 'animation-rewards-mine': 'teal', 'animation-rewards-create': 'teal', 'animation-rewards-manage': 'teal', 'animation-rewards-reset': 'teal', 'animation-rewards-confirm-email': 'teal', 'animation-rewards-public': 'teal',
-}
-
-// Pages d'authentification (connexion, inscription, mot de passe oublié, nouveau mot de passe) : on passe de l'une à l'autre SANS écran de chargement
-// (Greg, 25/11/2026 : « Vous entrez dans la salle… » entre la connexion et « mot de passe oublié » n'avait pas de sens). Les pages « mot de passe oublié » sont
-// chargées à la demande : au premier passage, le chargement dépasse le délai d'affichage de l'overlay et il apparaissait.
-const AUTH_PAGE_ROUTE_NAMES = new Set(['login', 'register', 'forgot-password', 'reset-password'])
 
 // Les trois pages embarquées dans le bundle d'entrée : elles n'emploient que les icônes de `icons/shell.js`. Toute autre page
 // est chargée à la demande et peut employer une icône de l'application (`icons/app.js`).
@@ -468,11 +466,11 @@ export const SHELL_ROUTE_NAMES = new Set(['welcome', 'login', 'register'])
 
 // Les pages qui n'attendent PAS les icônes de l'application : les trois pages embarquées, plus les deux pages « mot de passe
 // oublié ». Celles-ci sont chargées à la demande mais n'emploient que des icônes de `icons/shell.js`, et on y passe depuis la
-// connexion SANS écran de chargement (voir AUTH_PAGE_ROUTE_NAMES) : leur faire attendre un fichier dont elles n'ont pas besoin
+// connexion SANS écran de chargement (modules/navigationPortal.js) : leur faire attendre un fichier dont elles n'ont pas besoin
 // allongerait un passage que rien ne couvre. Gardé par tests/enforcement/icons-registered.unit.test.js.
 export const NO_APP_ICON_ROUTE_NAMES = new Set([...SHELL_ROUTE_NAMES, 'forgot-password', 'reset-password'])
 
-const { startNavigationLoading, stopNavigationLoading } = useNavigationLoading()
+const { startNavigationLoading, startInnerLoading, stopNavigationLoading, skipNavigationLoading, currentModule } = useNavigationLoading()
 
 // Icônes de l'application : le téléchargement part ICI, en même temps que celui de la page (aucune attente ajoutée en série) ;
 // `beforeResolve`, plus bas, attend qu'il soit fini avant que la page ne s'affiche. L'échec est traité là-bas, pas ici.
@@ -480,21 +478,15 @@ router.beforeEach((to) => {
   if (!NO_APP_ICON_ROUTE_NAMES.has(to.name)) loadAppIcons().catch(() => {})
 })
 
-router.beforeEach((to, from, next) => {
-  if (AUTH_PAGE_ROUTE_NAMES.has(to.name) && AUTH_PAGE_ROUTE_NAMES.has(from.name)) {
-    next()
+// Le portique : quand, quelle phrase, quelle couleur — modules/navigationPortal.js, d'après `meta.module` de chaque route.
+router.beforeEach((to, from) => {
+  const portal = portalFor(to, from, { loggedIn: useAuthStore().isLoggedIn })
+  if (portal) {
+    startNavigationLoading(portal.context, { accent: portal.accent, delayed: portal.delayed })
     return
   }
-  // Du portail d'accueil (le cadenas « Entrer dans l'Office ») vers l'Accueil ou la connexion : on entre dans l'Office, pas dans
-  // « la salle » — contexte 'entry', même portique que 'office', autre phrase. `login` compte aussi : pour un connecté, /login
-  // redirige vers `home` APRÈS le délai d'affichage ; sans cela le loader dirait « la salle » puis, la redirection faite, « l'Office ».
-  // L'Accueil n'est pas une salle (Greg, 14/12/2026) : y arriver, d'où que l'on vienne (rechargement, lien du menu, retour d'un
-  // module), dit « Vous entrez dans l'Office ». Sans cela, au rechargement de l'Accueil, la vérification de démarrage disait
-  // « l'Office » puis la navigation « la salle ».
-  const entering = to.name === 'home' || (from.name === 'welcome' && to.name === 'login')
-  const context = entering ? 'entry' : (CHEST_MODULE_ROUTE_NAMES.has(to.name) ? 'chest' : 'office')
-  startNavigationLoading(context, { accent: MODULE_ACCENT_BY_ROUTE[to.name] ?? 'office' })
-  next()
+  skipNavigationLoading()
+  if (moduleOf(to) && moduleOf(to) === moduleOf(from) && to.name !== from.name) startInnerLoading(() => router.push(to.fullPath))
 })
 
 // Une page chargée à la demande ne s'affiche qu'avec ses icônes. Si leur fichier ne se charge pas, la navigation échoue avec
@@ -504,12 +496,16 @@ router.beforeResolve(async (to) => {
 })
 
 router.afterEach((to, from, failure) => {
+  // Remplacée par une navigation plus récente (double clic) : l'écran est celui de la nouvelle, qui le fermera.
+  if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
   stopNavigationLoading()
-  if (!failure) closedDoor.value = false
+  if (failure) return
+  currentModule.value = moduleOf(to)
+  closedDoor.value = false
 })
 
 router.onError((error, to, from) => {
-  stopNavigationLoading()
+  stopNavigationLoading({ now: true })
   recoverFromChunkFailure(router, error, to, from)
 })
 

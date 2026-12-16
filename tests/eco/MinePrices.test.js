@@ -489,6 +489,7 @@ describe('Bilan public : prix en lecture seule pour qui gère le registre', () =
   it('un gérant avec des prix en base les voit sans pouvoir les modifier', async () => {
     const w = await mountBilan({ writer: true, prices: [set(1, '2026-05-01')] })
     expect(w.find('[data-testid="managed-prices"]').exists()).toBe(true)
+    expect(w.find('[data-testid="managed-prices-link"]').classes()).toContain('odc-btn') // un bouton, à droite du titre
     expect(w.find('#price-FER').exists()).toBe(false)
     expect(w.find('#mines-rate').exists()).toBe(false)
   })

@@ -50,6 +50,16 @@ const securityLoaders = new Map([
   ['en', () => import('../locales/security.en.json')],
 ])
 
+// Textes de l'Économie et de Mon bureau nés après le 13/12/2026 (exports du forum), sur le même modèle.
+const economyLoaders = new Map([
+  ['fr', () => import('../locales/economy.fr.json')],
+  ['en', () => import('../locales/economy.en.json')],
+])
+const deskLoaders = new Map([
+  ['fr', () => import('../locales/desk.fr.json')],
+  ['en', () => import('../locales/desk.en.json')],
+])
+
 const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
@@ -66,6 +76,8 @@ const loaded = new Set([DEFAULT_LOCALE])
 const legalLoaded = new Set()
 const animationLoaded = new Set()
 const securityLoaded = new Set()
+const economyLoaded = new Set()
+const deskLoaded = new Set()
 // Langue VISÉE par la bascule en cours (renseignée dès l'appel de `setLocale`, avant la fin du chargement) : au démarrage, la
 // première navigation part avant que l'anglais ne soit prêt ; sans elle, un visiteur anglais téléchargerait d'abord les textes légaux français.
 let targetLocale = DEFAULT_LOCALE
@@ -157,15 +169,27 @@ export function loadAnimationMessages(locale) {
   Sécurité — textes chargés à la demande (14/12/2026).
 
   Les textes du module nés AVANT cette date (`Security`, `SecurityCustoms`, `SecurityCustomsTable`) sont encore dans
-  `fr.json`/`en.json` ; rien de neuf n'y entre. Le bloc `SecurityWatch` (avertissement avant le retrait d'une section du relevé)
-  suit le chemin de l'Animation : la route le charge AVANT d'afficher une page du module (`securityPage` dans `router/index.js`,
+  `fr.json`/`en.json` ; rien de neuf n'y entre. Les blocs `SecurityHome` (page principale), `SecurityWatch` (avertissement avant un retrait) et `SecurityExport` (message du forum)
+  suivent le chemin de l'Animation : la route le charge AVANT d'afficher une page du module (`securityPage` dans `router/index.js`,
   posé sur `MainSecurity`), et changer de langue sur une page du module charge d'abord les textes de la nouvelle langue.
 
-  ⚠️ Un texte du bloc `SecurityWatch` ne se lit que dans les pages du module Sécurité et la fenêtre qu'elles seules montent (gardé par
+  ⚠️ Un texte de ces blocs ne se lit que dans les pages du module Sécurité et la fenêtre qu'elles seules montent (gardé par
   `tests/enforcement/i18n-parity.unit.test.js`). Tout nouveau texte du module va dans `security.<langue>.json`.
 */
 export function loadSecurityMessages(locale) {
   return loadForPage((language) => loadBlock('Textes de Sécurité', securityLoaders, securityLoaded, language), locale)
+}
+
+/*
+  Économie et Mon bureau — textes chargés à la demande (15/12/2026) : `economy.<langue>.json` (bloc `EconomyExport`) et
+  `desk.<langue>.json` (bloc `DeskExport`), par `economyPage` et `deskPage` du routeur. Même règle : tout nouveau texte de ces modules y va,
+  et ne se lit que dans leurs pages.
+*/
+export function loadEconomyMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes de l\'Économie', economyLoaders, economyLoaded, language), locale)
+}
+export function loadDeskMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes de Mon bureau', deskLoaders, deskLoaded, language), locale)
 }
 
 // Sans langue précisée, c'est une PAGE qui demande ses textes (la route) : elle ne s'affiche qu'une fois la bascule en cours
@@ -215,6 +239,8 @@ async function applyLocale(locale) {
     if (animationLoaded.size > 0) await loadAnimationMessages(target)
     // Et pour une page de Sécurité.
     if (securityLoaded.size > 0) await loadSecurityMessages(target)
+    if (economyLoaded.size > 0) await loadEconomyMessages(target)
+    if (deskLoaded.size > 0) await loadDeskMessages(target)
   } catch (error) {
     console.warn(`[i18n] Impossible de charger la langue « ${target} », l'interface reste en « ${i18n.global.locale.value} ».`, error)
     targetLocale = i18n.global.locale.value

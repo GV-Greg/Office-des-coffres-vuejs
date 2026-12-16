@@ -94,6 +94,11 @@
     @apply !mt-0 bg-none bg-clip-border text-3xl laptop:text-4xl font-extrabold tracking-tight;
   }
 
+  /* Titre du module, au-dessus du menu de gauche : l'aspect d'un titre, sans en être un (le h1 est celui de la page). */
+  .module-menu-title {
+    @apply mr-2 block text-center text-xl font-bold;
+  }
+
   .title-eco {
     @apply text-yellow-600;
   }
@@ -259,4 +264,28 @@ table tbody tr td {
 .colored-toast .swal2-close,
 .colored-toast .swal2-html-container {
   @apply text-white;
+}
+
+/*
+  Tailles de cible (Greg, 15/12/2026 ; charte § 9) : 44 px sur téléphone et tablette (jusqu'à 1023 px) ; sur ordinateur, 28 px pour les
+  boutons d'aide « i », le reste inchangé. Les marges négatives du « i » agrandissent sa zone sans déplacer l'icône ni passer sur le lien
+  voisin (écart de 6 px). Les petits boutons `odc-btn--sm` suivent la même règle dans odc-buttons.css.
+*/
+.help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -5.5px;
+}
+.help-btn.absolute { margin: 0; right: 2px; top: 2px; }
+
+@media (max-width: 1023px) {
+  .help-btn { width: 44px; height: 44px; margin: 0 0 0 -6px; }
+  .module-menu a { min-height: 44px; }
+  .module-menu a.module-menu-title { display: flex; align-items: center; justify-content: center; }
+  .site-footer a, .site-footer button { display: inline-flex; align-items: center; min-height: 44px; }
+  select { min-height: 44px; }
 }

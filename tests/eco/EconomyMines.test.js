@@ -14,13 +14,20 @@ import { fileURLToPath } from 'node:url'
 const realFr = JSON.parse(readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales/fr.json'), 'utf-8'
 )).EconomyMines
+const realEn = JSON.parse(readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), '../../src/locales/en.json'), 'utf-8'
+)).EconomyMines
 
 vi.mock('notivue', () => ({ push: { error: vi.fn(), success: vi.fn() } }))
+
+// Textes de l'export (`economy.<langue>.json`), chargés avec les pages de l'Économie.
+const economyTexts = lang => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), `../../src/locales/economy.${lang}.json`), 'utf-8'))
 
 const i18n = createI18n({
   locale: 'fr',
   messages: {
     fr: {
+      ...economyTexts('fr'),
       EconomyMines: {
         ...realFr,
         Title: 'Bilan des mines',
@@ -146,7 +153,23 @@ async function generate(wrapper, text = weekText()) {
   await generateButton.trigger('click')
 }
 
+const mountEnglish = () => mount(EconomyMines, { global: { plugins: [pinia, createI18n({ legacy: false, locale: 'en', messages: { en: { ...economyTexts('en'), EconomyMines: realEn, Economy: { MinesLink: 'Mines Report' } } } })] } })
+
 const exportButton = wrapper => wrapper.findAll('button').find(b => b.text() === 'Copier en BBcode')
+
+describe('EconomyMines — en anglais, les dates aussi', () => {
+  it('la semaine affichée et le bilan exporté disent le mois en anglais', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+    const wrapper = mountEnglish()
+    expect(wrapper.text()).toContain('Week of 27 July 1474 to 2 August 1474')
+
+    await wrapper.find('textarea').setValue(weekText())
+    await wrapper.findAll('button').find(b => b.text() === realEn.GenerateButton).trigger('click')
+    await wrapper.findAll('button').filter(b => b.text() === realEn.ExportButton).at(-1).trigger('click')
+    expect(writeText.mock.calls.at(-1)[0]).toContain('Week of 27 July 1474 to 2 August 1474')
+  })
+})
 
 describe('EconomyMines — calcul du bilan', () => {
   it('le lundi, propose la semaine passée, pour compléter les heures du dimanche (Greg, 08/10)', () => {

@@ -11,7 +11,7 @@
   import { push } from 'notivue'
   import { levelHistory, mandateBilans, daysWithoutData, currentPeriodBilan, weekRange, weeklyBilan, shiftWeek } from '@/modules/mineRegistry'
   import { bilanToBBcode } from '@/modules/mineBBcode'
-  import { formatDateFr } from '@/modules/mineParser'
+  import { formatDateLong } from '@/modules/mineParser'
   import { toGameDateIso } from '@/modules/gameCalendar'
   import useMinePrices from '@/use/useMinePrices'
   import BilanTable from '@/components/mines/BilanTable.vue'
@@ -199,7 +199,7 @@
     if (readOnly.value) selectedMonday.value = next > lastMonday.value ? lastMonday.value : next
     else selectedMonday.value = next > range.value.last ? null : next
   }
-  const gameDate = iso => formatDateFr(toGameDateIso(iso))
+  const gameDate = iso => formatDateLong(toGameDateIso(iso), locale.value)
   const weekLabel = computed(() => (week.value
     ? t('EconomyMines.WeekLabel', { monday: gameDate(week.value.monday), sunday: gameDate(week.value.sunday) })
     : ''))

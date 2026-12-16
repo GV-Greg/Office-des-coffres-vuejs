@@ -21,7 +21,8 @@ const { t, locale } = useI18n()
 const day = defineModel('day', { type: String, required: true }) // le jour de la naissance (date réelle), partagé avec le calculateur
 const sending = ref(false)
 const sealed = ref(false)
-watch(() => [props.birth.species, props.birth.ingredient, props.birth.quantity, day.value], () => { sealed.value = false })
+// Quatre sources, comparées une à une : un simple rafraîchissement de la page n'efface pas la confirmation.
+watch([() => props.birth.species, () => props.birth.ingredient, () => props.birth.quantity, day], () => { sealed.value = false })
 
 const gameDay = computed({
   get: () => toGameDateIso(day.value),

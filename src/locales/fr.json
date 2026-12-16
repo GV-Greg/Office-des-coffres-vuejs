@@ -36,6 +36,7 @@
     "Retry": "Réessayer",
     "LoadingRoom": "Vous entrez dans la salle…",
     "LoadingOffice": "Vous entrez dans l'Office…",
+    "LoadingHall": "Vous regagnez le hall de l'Office…",
     "LoadingApi": "Le greffe traite votre demande…",
     "PageLoadFailed": "La porte de cette salle est restée close. Vérifiez votre connexion, puis rechargez la page.",
     "Theme": {
@@ -409,10 +410,10 @@
     "HelpOverview": "Avec un titre de sécurité reconnu par l'Office, les pseudos collés sont envoyés au serveur pour afficher les marques des listes rouge et verte (ils ne sont pas enregistrés), et le guet est comparé au dernier bilan de la ville. Si votre titre permet d'écrire, le relevé peut être inscrit au Registre de douane.",
     "HelpStep1": "Copiez dans le jeu la liste des villageois d'hier et collez-la dans sa zone. Si vous avez accepté les cookies de préférences, elle est reprise de votre dernière visite.",
     "HelpStep2": "Collez la liste des villageois d'aujourd'hui, puis, si vous les avez, vos visions de la nuit et les groupes, les armées et le contrôle de la zone.",
-    "HelpStep3": "Cliquez sur « Confier au scribe » : le relevé s'affiche, avec les entrées et les sorties de la ville.",
+    "HelpStep3": "Cliquez sur « Confier au scribe » : le relevé est copié, avec les entrées et les sorties de la ville. Il ne reste qu'à le coller dans le forum du jeu.",
     "HelpStep4": "Avec un titre de sécurité, choisissez d'abord la ville (le prévôt et le connétable choisissent aussi le jour) : les pseudos des listes rouge et verte sont marqués, avec les mots « liste rouge » ou « liste verte ».",
     "HelpStep5": "Pour garder le relevé, cliquez sur « Inscrire au registre » : la ville et le jour sont dits avant l'envoi. Un collage retrouvé de votre dernière visite s'inscrit tel quel : remplacez-le d'abord s'il n'est plus à jour.",
-    "HelpStep6": "« Confier au scribe » copie le message pour le forum du jeu ; il n'enregistre rien. Le message emporte, replié, tout ce que vous avez collé, habitants et détail des groupes compris, pour qu'il puisse être repris.",
+    "HelpStep6": "« Confier au scribe » copie le message pour le forum du jeu ; il n'inscrit rien au registre. Si vous avez accepté les cookies de préférences, vos collages restent dans votre navigateur pour votre prochaine visite (les visions, pour le jour du jeu même seulement). Le message emporte, replié, tout ce que vous avez collé, habitants et détail des groupes compris, pour qu'il puisse être repris.",
     "CopyFailed": "La copie n'a pas abouti : copiez le message ci-dessous à la main.",
     "YesterdayLabel": "Liste du guet d'hier",
     "YesterdayPrefilled": "Pré-remplie automatiquement depuis votre dernière visite",
@@ -443,7 +444,7 @@
     "HelpOverview": "Un bilan s'inscrit depuis le Relevé de guet ; ici, on le relit, jour par jour.",
     "HelpStep1": "Choisissez la ville et le jour : les flèches passent au jour précédent ou suivant, « Aujourd'hui » revient au jour en cours.",
     "HelpStep2": "Le bilan montre les habitants, les pseudos marqués (« liste rouge » ou « liste verte », écrit en toutes lettres), les entrées et les sorties comparées au bilan précédent, les visions du jour, les armées et les groupes.",
-    "HelpStep3": "Seul « Groupe de … » est signalé comme « groupe à surveiller » : les lances, les corps d'armes, les groupes de maréchaux et les milices ne le sont pas.",
+    "HelpStep3": "Un personnage inscrit sur la liste rouge est écrit en gras et en rouge, où qu'il apparaisse : habitants, visions, groupes, armées.",
     "HelpStep4": "« Listes rouge et verte » ouvre les listes de la province, selon votre droit de les lire ou de les tenir.",
     "HelpStep5": "Pour saisir un nouveau bilan, « Saisir un relevé » (si votre titre le permet) mène au Relevé de guet. « Confier au scribe » exporte le bilan affiché en BBCode : le publier sur un forum le rend public.",
     "Registry": {
@@ -490,8 +491,7 @@
         "Departures": "{count} départ | {count} départs",
         "Groups": "{count} groupe | {count} groupes",
         "RedMarks": "{count} sur liste rouge",
-        "GreenMarks": "{count} sur liste verte",
-        "GroupsToWatch": "{count} groupe à surveiller | {count} groupes à surveiller"
+        "GreenMarks": "{count} sur liste verte"
       },
       "Villagers": "Habitants ({count})",
       "AllVillagers": "Voir tous les habitants",
@@ -514,7 +514,6 @@
         "groupe": "Groupe",
         "milice": "Milice"
       },
-      "GroupAlert": "Groupe à surveiller",
       "Zone": "Contrôle de la zone",
       "ComparedToYesterday": "Comparé à la liste d'hier."
     },
@@ -600,9 +599,9 @@
     "HelpTitle": "La Table des douanes",
     "HelpPurpose": "La Table des douanes étale les registres de la province : le dernier bilan de chaque ville que vous lisez, ville par ville, sur une seule page.",
     "HelpOverview": "Elle se lit seulement : rien n'y est saisi ni enregistré. Chaque ligne vient du bilan le plus récent de sa ville qui contient la rubrique, et porte son jour. Pour saisir un relevé, utilisez le Relevé de guet.",
-    "HelpStep1": "Un bloc par ville : sa plaque dit l'âge du dernier bilan (en orange dès deux jours) et, en orange, le nombre de pseudos sur la liste rouge et de groupes à surveiller.",
-    "HelpStep2": "Dans un bloc : les arrivées et les départs (les pseudos), les pseudos des listes rouge et verte avec leur rôle, les groupes à surveiller et les armées, chacun avec le jour de son bilan.",
-    "HelpStep3": "« Tout déplier » et « Tout replier » ouvrent ou ferment tous les blocs ; « Ouvrir dans le Registre de douane » mène au bilan complet de la ville. Les villes sans bilan sont en bas, grisées.",
+    "HelpStep1": "Un bloc par ville : sa plaque dit ce que contient le bilan (habitants, groupes, arrivées, départs) et, en rouge, le nombre de personnages de la liste rouge.",
+    "HelpStep2": "Dans un bloc : les arrivées et les départs ; les pseudos des listes rouge et verte, en disant où le personnage a été vu (habitant, croisé en chemin, membre d'un groupe, chef d'armée) ; les groupes et les armées. Une ligne qui vient d'un bilan plus ancien porte sa date.",
+    "HelpStep3": "« Tout déplier » et « Tout replier » ouvrent ou ferment tous les blocs. Les villes sans bilan sont en bas, grisées.",
     "HelpStep4": "Un pseudo vu dans deux villes apparaît deux fois, avec deux jours : l'Office ne compare jamais les villes entre elles."
   },
   "SecurityOfficers": {

@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/authStore'
 import { useInventoryStore } from '@/stores/inventoryStore'
+import ChestLoader from '@/components/loading/ChestLoader.vue'
 import InventoryCategoryPanel from '@/components/economy/InventoryCategoryPanel.vue'
 import CopySettingsModal from '@/components/economy/CopySettingsModal.vue'
 
@@ -28,6 +29,9 @@ watch(() => store.characterId, loadAll)
 // Les niveaux arrivent avec `scopes` : on charge ceux qui viennent d'apparaître.
 watch(levels, list => { if (store.serverMode) list.forEach(level => store.load(level)) })
 
+// Les niveaux et les réglages de chacun, connus d'un bloc (succès ou échec) : aucun accordéon ne surgit après les autres.
+const waiting = computed(() => !store.scopesReady || levels.value.some(level => ['idle', 'loading'].includes(store.status(level))))
+
 const titleOf = level => {
   if (level === 'city') return t('MonBureau.CatCityPanel', { city: store.scopes?.city?.name ?? '' })
   if (level === 'province') return t('MonBureau.CatProvincePanel', { province: store.scopes?.province?.name ?? '' })
@@ -48,6 +52,7 @@ const canCopy = level => level === 'personal' && store.serverMode && others.valu
 </script>
 
 <template>
+  <ChestLoader :loading="waiting" accent="violet" @retry="loadAll">
   <div class="flex flex-col" data-testid="cats-levels">
     <details
       v-for="level in levels"
@@ -94,4 +99,5 @@ const canCopy = level => level === 'personal' && store.serverMode && others.valu
     </details>
     <CopySettingsModal :show="showCopy" @close="showCopy = false" />
   </div>
+  </ChestLoader>
 </template>

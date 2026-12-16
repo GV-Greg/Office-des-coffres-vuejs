@@ -44,7 +44,7 @@
           <p>{{ t('Legal.Mentions.Preamble') }}</p>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section1.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section1.Title') }}</h3>
             <ul class="list-none space-y-1">
               <li><strong>{{ t('Legal.Common.Contact.NameLabel') }}</strong> : {{ t('Legal.Common.Contact.Name') }}</li>
               <li><strong>{{ t('Legal.Common.Contact.AddressLabel') }}</strong> : {{ t('Legal.Common.Contact.Address') }}</li>
@@ -57,7 +57,7 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section2.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section2.Title') }}</h3>
             <ul class="list-none space-y-1">
               <li><strong>{{ t('Legal.Mentions.Section2.HostNameLabel') }}</strong> : {{ t('Legal.Mentions.Section2.HostName') }}</li>
               <li><strong>{{ t('Legal.Mentions.Section2.HostAddressLabel') }}</strong> : {{ t('Legal.Mentions.Section2.HostAddress') }}</li>
@@ -75,17 +75,17 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section3.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section3.Title') }}</h3>
             <p>{{ t('Legal.Mentions.Section3.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section4.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section4.Title') }}</h3>
             <p>{{ t('Legal.Mentions.Section4.Content') }}</p>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section5.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section5.Title') }}</h3>
             <p>
               <i18n-t keypath="Legal.Mentions.Section5.Content" scope="global">
                 <template #frontendRepoLink>
@@ -109,28 +109,28 @@
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section6.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section6.Title') }}</h3>
             <p>{{ t('Legal.Mentions.Section6.Intro') }}</p>
             <ul class="list-disc list-inside space-y-1 mt-2">
               <li>
                 <RouterLink
                   :to="{ name: 'legal-privacy' }"
                   data-testid="privacy-policy-link"
-                  class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  class="underline text-blue-600 dark:text-blue-400"
                 >{{ t('Legal.Privacy.PageTitle') }}</RouterLink>
               </li>
               <li>
                 <RouterLink
                   :to="{ name: 'legal-cookies' }"
                   data-testid="cookies-policy-link"
-                  class="italic underline text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  class="underline text-blue-600 dark:text-blue-400"
                 >{{ t('Legal.Cookies.PageTitle') }}</RouterLink>
               </li>
             </ul>
           </section>
 
           <section>
-            <h3>{{ t('Legal.Mentions.Section7.Title') }}</h3>
+            <h3 aria-level="2">{{ t('Legal.Mentions.Section7.Title') }}</h3>
             <p>
               <i18n-t keypath="Legal.Mentions.Section7.Content" scope="global">
                 <template #email>

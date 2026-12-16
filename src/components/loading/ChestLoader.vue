@@ -31,6 +31,8 @@
     // (ex. le tableau du registre, pas toute la largeur) en passant des classes LITTÉRALES.
     blockClass: { type: String, default: '' },
     // `gate` : la porte de la salle s'ouvre (page à partager) au lieu du coffre ; le titre suit (« Ouverture de la salle… »).
+    // `instant` : le délai de 150 ms est déjà passé ailleurs (InnerPageLoader), le coffre paraît tout de suite.
+    instant: { type: Boolean, default: false },
     illustration: { type: String, default: 'chest', validator: v => ['chest', 'gate'].includes(v) },
   })
   const emit = defineEmits(['retry'])
@@ -63,6 +65,7 @@
   function start() {
     clearTimers()
     const tm = effectiveTiming()
+    const showDelay = props.instant ? 0 : tm.showDelay
     contentVisible.value = false
     burst.value = open.value = opened.value = finishing.value = timedOut.value = false
     showChest.value = false
@@ -70,7 +73,7 @@
       showChest.value = true
       later(() => { open.value = true }, tm.showDelay === 0 ? 0 : 350)
       later(() => { opened.value = true; tryFinish() }, tm.openDone === 0 ? 0 : tm.openDone + 350)
-    }, tm.showDelay)
+    }, showDelay)
     armTimeout()
   }
 
@@ -112,7 +115,7 @@
     return t(props.illustration === 'gate' ? 'Chest.OpeningRoom' : 'Chest.Opening') // le texte ne change pas à la fin de l'ouverture
   })
   // Classes littérales (jamais construites) : la couleur du bouton est celle du module (charte §6.7).
-  const BUTTON_COLORS = { gold: 'odc--gold', rose: 'odc--rose', teal: 'odc--teal', violet: 'odc--violet', blue: 'odc--blue', orange: 'odc--orange' }
+  const BUTTON_COLORS = { gold: 'odc--gold', rose: 'odc--rose', teal: 'odc--teal', violet: 'odc--violet', slate: 'odc--slate', blue: 'odc--blue', orange: 'odc--orange' }
   const buttonColor = computed(() => BUTTON_COLORS[props.accent] ?? 'odc--gold')
 
   // Classes littérales (jamais construites) : la couleur de la porte suit l'accent du module (charte §6.7).
@@ -121,6 +124,7 @@
     teal:   'text-teal-700 drop-shadow-[0_0_12px_rgba(13,148,136,0.45)]',
     rose:   'text-rose-600 drop-shadow-[0_0_12px_rgba(225,29,72,0.45)]',
     violet: 'text-violet-600 drop-shadow-[0_0_12px_rgba(124,58,237,0.45)]',
+    slate:  'text-slate-600 drop-shadow-[0_0_12px_rgba(71,85,105,0.45)]',
     blue:   'text-blue-600 drop-shadow-[0_0_12px_rgba(37,99,235,0.45)]',
     orange: 'text-orange-600 drop-shadow-[0_0_12px_rgba(234,88,12,0.45)]',
   }

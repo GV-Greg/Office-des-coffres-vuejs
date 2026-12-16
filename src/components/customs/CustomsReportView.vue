@@ -2,6 +2,7 @@
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { formatFieldDate } from '@/modules/playerDates'
+  import { countMarked, hasRedMember, seenInReport } from '@/modules/customsMarks'
   import CustomsPseudo from '@/components/customs/CustomsPseudo.vue'
   import ReportCard from '@/components/customs/ReportCard.vue'
   import ReportGroupList from '@/components/customs/ReportGroupList.vue'
@@ -9,7 +10,7 @@
   /*
     Un bilan de défense, tel que le serveur le sert : JAMAIS le brut, JAMAIS l'auteur (`by_me` seulement, politique §6). Les couleurs sont
     calculées par le serveur à la date du bilan, à partir des listes de la province ; ce composant ne compare aucun pseudo.
-    « Groupe à surveiller », jamais « brigand » (Greg, P8) : seul le type `groupe` alerte.
+    Aucun groupe n'est signalé (Greg, 16/12/2026) : seuls les pseudos des listes le sont. L'indicateur `alert` que le serveur envoie encore n'est pas lu.
   */
   const props = defineProps({
     report: { type: Object, required: true },
@@ -25,9 +26,9 @@
   const day = iso => formatFieldDate('customs_report_day', iso, locale.value)
   const coloured = computed(() => (guet.value?.villagers ?? []).filter(v => v.colour))
 
-  // La ligne de synthèse : ce qui compte pour la sécurité ressort (marques des listes, groupes à surveiller), seulement s'il y en a.
+  // La ligne de synthèse : ce qui compte pour la sécurité ressort (marques des listes, chaque personnage une fois), seulement s'il y en a.
   const groups = computed(() => block.value?.groups ?? [])
-  const watched = computed(() => groups.value.filter(g => g.alert))
+  const withRed = computed(() => groups.value.filter(hasRedMember))
   const summary = computed(() => {
     const chips = []
     if (guet.value) chips.push({ key: 'Inhabitants', count: guet.value.read_total, tone: 'blue' })
@@ -36,12 +37,11 @@
       chips.push({ key: 'Departures', count: guet.value.diff.departures.length, tone: 'violet' })
     }
     if (block.value) chips.push({ key: 'Groups', count: groups.value.length, tone: 'rose' })
-    const red = coloured.value.filter(v => v.colour === 'red').length
-    const green = coloured.value.filter(v => v.colour === 'green').length
-    const watch = groups.value.filter(g => g.alert).length
+    const seen = seenInReport(sections.value)
+    const red = countMarked(seen, 'red')
+    const green = countMarked(seen, 'green')
     if (red) chips.push({ key: 'RedMarks', count: red, tone: 'red' })
     if (green) chips.push({ key: 'GreenMarks', count: green, tone: 'green' })
-    if (watch) chips.push({ key: 'GroupsToWatch', count: watch, tone: 'alert' })
     return chips
   })
   const chipClass = tone => ({
@@ -51,7 +51,6 @@
     rose: 'border-rose-400 bg-rose-100 text-rose-900',
     red: 'border-red-500 bg-red-100 text-red-900',
     green: 'border-green-600 bg-green-100 text-green-900',
-    alert: 'border-orange-600 bg-orange-100 text-orange-900',
   })[tone]
 </script>
 
@@ -134,11 +133,11 @@
 
       </div>
       <div class="space-y-4 laptop:col-span-2 min-[1500px]:col-span-1">
-      <!-- Groupes : seul « Groupe de … » alerte (« groupe à surveiller », jamais « brigand »). Le détail d'un groupe n'est pas montré. -->
-      <ReportCard v-if="block && groups.length" :title="t('SecurityCustoms.Report.Groups')" :tone="groups.some(g => g.alert) ? 'alert' : 'rose'" testid="report-armies-groups">
+      <!-- Groupes : au-delà de trois, seuls ceux qui contiennent un pseudo de la liste rouge restent visibles. Le détail d'un groupe n'est pas montré. -->
+      <ReportCard v-if="block && groups.length" :title="t('SecurityCustoms.Report.Groups')" testid="report-armies-groups">
         <template v-if="groups.length > 3">
-          <ReportGroupList v-if="watched.length" :groups="watched" />
-          <details :class="watched.length ? 'mt-2' : ''">
+          <ReportGroupList v-if="withRed.length" :groups="withRed" />
+          <details :class="withRed.length ? 'mt-2' : ''">
             <summary class="cursor-pointer text-sm underline text-slate-800 dark:text-slate-800">{{ t('SecurityCustoms.Report.AllGroups', { count: groups.length }) }}</summary>
             <ReportGroupList :groups="groups" class="mt-2" />
           </details>

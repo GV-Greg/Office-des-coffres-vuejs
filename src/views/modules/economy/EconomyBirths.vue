@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/authStore'
 import useLivestock from '@/use/useLivestock'
 import BirthLedger from '@/components/livestock/BirthLedger.vue'
 import BirthRecordBar from '@/components/livestock/BirthRecordBar.vue'
-import AccessLoader from '@/components/loading/AccessLoader.vue'
+import ChestLoader from '@/components/loading/ChestLoader.vue'
 import ReportCard from '@/components/customs/ReportCard.vue'
 
 /*
@@ -26,7 +26,7 @@ const { t, locale } = useI18n()
 
 const authStore = useAuthStore()
 const characterId = computed(() => (authStore.isLoggedIn ? authStore.activeCharacter?.id ?? null : null))
-const { book, ready, refresh, record, pastMandate, withdraw } = useLivestock(characterId)
+const { book, ready, reload, refresh, record, pastMandate, withdraw } = useLivestock(characterId)
 const ledgerApi = { pastMandate, withdraw, refresh }
 const freshId = ref(null)
 const onRecorded = id => { freshId.value = id; refresh() }
@@ -91,9 +91,8 @@ const level = waste => 22 + 64 * waste
     </div>
 
     <!-- Connecté : on attend de savoir quelles espèces montrer, plutôt que d'en retirer sous les yeux. -->
-    <AccessLoader v-if="!ready" class="mt-4" top />
-
-    <div v-else class="mt-3 grid grid-cols-1 gap-6" :class="{ 'desktop:grid-cols-[minmax(0,8fr)_minmax(0,7fr)]': canReadHistory }">
+    <ChestLoader :loading="!ready" accent="gold" @retry="reload">
+    <div class="mt-3 grid grid-cols-1 gap-6" :class="{ 'desktop:grid-cols-[minmax(0,8fr)_minmax(0,7fr)]': canReadHistory }">
     <ReportCard :title="t('EconomyBirths.CalculatorTitle')" tone="gold" fill class="min-w-0">
     <!-- La province n'a réglé aucune espèce : pas de calculateur, le chemin pour les régler. -->
     <div v-if="!offered.length" class="flex flex-col items-start gap-3" data-testid="births-not-configured">
@@ -221,6 +220,7 @@ const level = waste => 22 + 64 * waste
     <!-- La mémoire. -->
     <BirthLedger v-if="canReadHistory" :key="characterId" class="min-w-0" :book="book" :api="ledgerApi" :fresh-id="freshId" />
     </div>
+    </ChestLoader>
   </div>
 </template>
 

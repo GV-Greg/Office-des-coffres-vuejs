@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 /*
-  Pas d'écran de chargement entre les pages d'authentification (Greg, 25/11/2026) : « Vous entrez dans la salle… » entre la connexion et « mot de passe oublié »
-  n'avait pas de sens. Le routeur n'appelle pas `startNavigationLoading` quand on va d'une page d'authentification à une autre ; ailleurs, rien ne change.
+  Pas d'écran de chargement entre les pages d'authentification, ni vers le portail (Greg, 25/11/2026 et 15/12/2026) : « Vous entrez dans la salle… » entre la connexion et « mot de passe oublié »
+  n'avait pas de sens. Le routeur n'appelle pas `startNavigationLoading` quand on va d'une page d'authentification à une autre ; un portique ne vient qu'en changeant de module.
 */
 const startNavigationLoading = vi.fn()
 vi.mock('../../src/use/useNavigationLoading', () => ({
-  default: () => ({ startNavigationLoading, stopNavigationLoading: vi.fn(), trackApiCall: vi.fn(), isNavigationLoading: { value: false }, navigationContext: { value: 'office' }, navigationAccent: { value: 'office' } }),
+  default: () => ({ startNavigationLoading, stopNavigationLoading: vi.fn(), skipNavigationLoading: vi.fn(), startInnerLoading: vi.fn(), currentModule: { value: null }, innerRetry: { value: null }, trackApiCall: vi.fn(), isNavigationLoading: { value: false }, navigationContext: { value: 'entry' }, navigationAccent: { value: 'orange' } }),
 }))
 vi.mock('../../src/api.js', () => ({ http: { post: vi.fn(), get: vi.fn() } }))
 
@@ -37,13 +37,14 @@ describe('routeur — le loader de navigation entre les pages d\'authentificatio
     expect(startNavigationLoading).not.toHaveBeenCalled()
   })
 
-  it('en quittant les pages d\'authentification pour une autre page, l\'écran reste (contexte inchangé)', async () => {
+  it('en quittant les pages d\'authentification pour un module, le portique revient, à la couleur du module', async () => {
     await router.push('/forgot-password')
-    startNavigationLoading.mockClear()
+    await router.push({ name: 'legal-mentions' })
+    expect(startNavigationLoading).not.toHaveBeenCalled() // une page légale n'est pas un module
 
-    await router.push('/')
+    await router.push({ name: 'security-guet' })
 
     expect(startNavigationLoading).toHaveBeenCalledTimes(1)
-    expect(startNavigationLoading.mock.calls[0][0]).toBe('office')
-  })
+    expect(startNavigationLoading).toHaveBeenCalledWith('room', { accent: 'rose' })
+  }, 20000)
 })

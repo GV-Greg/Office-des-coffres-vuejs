@@ -251,7 +251,7 @@ function clearAll() {
           id="balance-previous"
           v-model="previousText"
           :placeholder="t('EconomyBalance.PreviousPlaceholder')"
-          class="textarea-autoresize w-full h-36 p-2 rounded-xl bg-white text-sm font-mono resize-y"
+          class="textarea-autoresize w-full h-36 p-2 rounded-xl border border-yellow-700 bg-white text-sm font-mono resize-y"
           data-testid="balance-previous"
         />
         <!-- Le fond de la carte reste CLAIR dans les deux thèmes : textes en couleur fixe, doublée de la même variante `dark:` pour neutraliser la
@@ -288,7 +288,7 @@ function clearAll() {
           id="balance-current"
           v-model="currentText"
           :placeholder="t('EconomyBalance.CurrentPlaceholder')"
-          class="textarea-autoresize w-full h-36 p-2 rounded-xl bg-white text-sm font-mono resize-y"
+          class="textarea-autoresize w-full h-36 p-2 rounded-xl border border-yellow-700 bg-white text-sm font-mono resize-y"
           data-testid="balance-current"
         />
         <div v-if="previousText.trim() || currentText.trim()" class="mt-2">

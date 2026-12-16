@@ -1,4 +1,43 @@
 {
+  "SecurityExport": {
+    "Title": {
+      "Night": "Relevé de défense de la nuit du {from} au {day}",
+      "Day": "Relevé de défense du {day}",
+      "Town": "{title} - Ville : {city}"
+    },
+    "Inhabitants": "Habitants ({count})",
+    "Truncated": "Le collage annonçait {declared} villageois, {read} ont été lus : il était peut-être tronqué.",
+    "ComparedTo": "Comparé au bilan du {date}.",
+    "ComparedToYesterday": "Comparé à la liste d'hier.",
+    "NoPrevious": "Aucun bilan antérieur : pas de comparaison.",
+    "Arrivals": "Arrivées ({count})",
+    "NoArrival": "Aucune",
+    "Departures": "Départs ({count})",
+    "NoDeparture": "Aucun",
+    "Visions": "Visions en chemin (la nuit précédente)",
+    "VisionGroup": "un groupe : {names}",
+    "Armies": "Armées",
+    "ArmyLeader": "chef d'armée : {name}",
+    "Groups": "Groupes",
+    "GroupMembers": "{type} : {names}",
+    "GroupTypes": {
+      "lance": "Lance",
+      "corps_armes": "Corps d'armes",
+      "marechaux": "Groupe de maréchaux",
+      "groupe": "Groupe",
+      "milice": "Milice"
+    },
+    "Zone": "Contrôle de la zone"
+  },
+  "SecurityHome": {
+    "Title": "La Salle des gardes",
+    "Intro": "Voici les coffres que l'Office met à disposition pour le guet, la douane et la défense des villes.",
+    "Cards": {
+      "guet": "Collez ce que vous voyez en jeu : l'Office dit qui est entré et sorti de la ville, et le scribe prépare votre rapport.",
+      "customs": "Feuilletez les bilans de défense de vos villes, jour par jour, avec les listes rouge et verte de la province.",
+      "table": "Voyez d'un coup d'œil le dernier bilan de chaque ville de la province que vous pouvez lire."
+    }
+  },
   "SecurityWatch": {
     "Removal": {
       "Notice": {

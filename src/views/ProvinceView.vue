@@ -58,7 +58,7 @@
   const causeClass = (holder) => holder.ongoing ? CAUSE_CLASS.ongoing : (CAUSE_CLASS[holder.end_reason] ?? CAUSE_CLASS.default)
 
   const copyForForum = () => {
-    navigator.clipboard.writeText(provinceHistoryToBBcode(history.value))
+    navigator.clipboard.writeText(provinceHistoryToBBcode(history.value, { t, locale: locale.value }))
       .then(() => push.success(t('Province.Copied')))
       .catch(() => push.error(t('Province.CopyError')))
   }

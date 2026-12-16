@@ -31,7 +31,7 @@
       <v-icon name="gi-scroll-unfurled" />
     </span>
     <div class="min-w-0 text-left leading-tight" data-testid="guet-save-target">
-      <h3 id="customs-registry-title" class="!m-0">
+      <h3 id="customs-registry-title" aria-level="2" class="!m-0">
         <span class="plate-kicker block text-xs font-normal">{{ t('SecurityCustoms.Registry.Title') }}</span>{{ ' ' }}
         <span class="plate-title block break-words text-base font-bold">{{ cityName }}</span>
       </h3>
@@ -53,7 +53,7 @@
       <v-icon name="fa-check-circle" class="sealed-tick" aria-hidden="true" />
     </div>
 
-    <button type="button" class="plate-help" :aria-label="t('SecurityCustoms.Registry.HelpButton')"
+    <button type="button" class="plate-help help-btn" :aria-label="t('SecurityCustoms.Registry.HelpButton')"
             :title="t('SecurityCustoms.Registry.HelpButton')" data-testid="guet-save-help" @click="showHelp = true">
       <v-icon name="fa-info-circle" scale="0.9" />
     </button>

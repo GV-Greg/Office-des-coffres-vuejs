@@ -3,12 +3,12 @@
     Rubrique d'un bilan de défense (Registre de douane). Passe de design du 24/11/2026 : fini la carte pastel au liseré coloré (le gabarit générique) —
     la matière de l'Office, celle des plaques du menu (charte §3.1) : une PLAQUE ardoise bordée d'ambre au texte crème, qui porte le titre, puis un corps
     clair. Une seule matière pour toutes les rubriques ; la couleur ne vit plus dans le fond mais dans la petite pastille de la plaque (la teinte du badge
-    de la synthèse : bleu habitants, sarcelle entrées et sorties, rose groupes et couleur du module ; orange = quelque chose à surveiller ; ardoise = rien
+    de la synthèse : bleu habitants, sarcelle entrées et sorties, rose groupes et couleur du module ; ardoise = rien
     d'inscrit). Le corps reste CLAIR dans les deux thèmes : les couleurs de texte sont déclarées en `dark:` à l'intérieur (piège `.dark p`).
   */
   defineProps({
     title: { type: String, required: true },
-    tone: { type: String, default: 'rose' }, // rose | blue | teal | violet | gold | alert | muted
+    tone: { type: String, default: 'rose' }, // rose | blue | teal | violet | gold | muted
     fill: { type: Boolean, default: false }, // prend toute la hauteur de sa colonne : deux cartes voisines s'alignent
     testid: { type: String, default: '' },
   })
@@ -47,7 +47,6 @@
   .report-panel[data-tone='gold'] .report-dot { background: #eab308; }
   .report-panel[data-tone='teal'] .report-dot { background: #2dd4bf; }
   .report-panel[data-tone='violet'] .report-dot { background: #a78bfa; }
-  .report-panel[data-tone='alert'] .report-dot { background: #fb923c; }
   .report-panel[data-tone='muted'] .report-dot { background: #64748b; }
   /* Rien d'inscrit : la plaque et le texte s'éteignent. */
   .report-panel[data-tone='muted'] .report-plate { border-color: #475569; }

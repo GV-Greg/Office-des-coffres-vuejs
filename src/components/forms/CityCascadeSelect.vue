@@ -6,6 +6,7 @@
   import { useI18n } from 'vue-i18n'
   import { http } from '@/api.js'
   import { push } from 'notivue'
+  import ChestLoader from '@/components/loading/ChestLoader.vue'
   import { translateKingdomName } from '@/modules/kingdomTranslations'
 
   const { t, locale } = useI18n()
@@ -16,6 +17,8 @@
     inline: { type: Boolean, default: false },
     // `oneLine` (avec `inline`) : royaume, province ET ville sur la MÊME ligne (dès `tablet`) au lieu de la ville dessous — les formulaires larges.
     oneLine: { type: Boolean, default: false },
+    // Couleur du module : un coffre prend la place des listes (page « Ajouter un personnage »). Vide : l'attente discrète des formulaires.
+    accent: { type: String, default: '' },
     // Mode « ville » (défaut) : l'id de la ville. Mode « province » : l'id de la province.
     modelValue: {
       type: [Number, String],
@@ -48,6 +51,7 @@
   const selectedProvinceId = ref('')
   const selectedCityId = ref(props.modelValue || '')
   const loadingMap = ref(true)
+  const mapFailed = ref(false)
 
   const selectedKingdom = computed(() => kingdoms.value.find(k => k.id === Number(selectedKingdomId.value)))
   const provinces = computed(() => selectedKingdom.value?.provinces ?? [])
@@ -103,7 +107,9 @@
 /*
   charger la carte
 */
-  onMounted(async () => {
+  async function loadMap() {
+    loadingMap.value = true
+    mapFailed.value = false
     try {
       const response = await http.get('map')
       kingdoms.value = response.data.kingdoms
@@ -132,16 +138,19 @@
         selectedCityId.value = ''
       }
     } catch {
-      push.error(t('AddCharacter.MapError'))
+      mapFailed.value = true
+      if (!props.accent) push.error(t('AddCharacter.MapError')) // avec un coffre, c'est lui qui le dit
     } finally {
       loadingMap.value = false
     }
-  })
+  }
+  onMounted(loadMap)
 </script>
 
 <template>
   <!-- Attente de la carte : la place des listes est réservée (squelettes) et le texte est lisible sur la carte claire. -->
-  <div v-if="loadingMap" class="my-3 space-y-2" role="status" aria-live="polite" data-testid="map-loading">
+  <ChestLoader v-if="accent && (loadingMap || mapFailed)" :loading="loadingMap" :error="mapFailed ? t('AddCharacter.MapError') : ''" :accent="accent" block-class="!min-h-[15rem] my-3 rounded-xl bg-slate-50" @retry="loadMap" />
+  <div v-else-if="loadingMap" class="my-3 space-y-2" role="status" aria-live="polite" data-testid="map-loading">
     <p class="text-sm font-semibold text-slate-700 dark:text-slate-700">{{ t('AddCharacter.LoadingMap') }}</p>
     <div class="space-y-3" aria-hidden="true">
       <span class="map-skeleton block h-10 w-full rounded-md"></span>

@@ -2,6 +2,10 @@ import { config } from '@vue/test-utils'
 import { afterAll, afterEach, vi } from 'vitest'
 import { timing } from '../src/modules/chestTiming'
 import { createWarningGuard } from './helpers/warningGuard'
+import { steadyClock } from './helpers/steadyClock'
+
+// L'heure ne recule pas pendant un test (voir helpers/steadyClock.js). Les faux minuteurs de Vitest posent leur propre horloge, sans conflit.
+Date.now = steadyClock(Date.now.bind(Date))
 
 // Un avertissement de Vue ou de Vue Router imprévu fait échouer le test (voir helpers/warningGuard.js). `afterAll` rattrape ce qui arrive après le
 // dernier test du fichier.

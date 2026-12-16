@@ -4,7 +4,7 @@
 
   /*
     Un pseudo du Registre de douane, avec sa couleur de liste. Le SENS est porté par le TEXTE et l'icône, jamais par la couleur seule
-    (WCAG 1.4.1) : « liste rouge » / « liste verte » restent lisibles sans couleur. La carte est claire dans les deux thèmes : couleurs de fond
+    (WCAG 1.4.1), et un pseudo de la liste rouge est toujours en gras (Greg, 16/12/2026) : « liste rouge » / « liste verte » restent lisibles sans couleur. La carte est claire dans les deux thèmes : couleurs de fond
     clair, sans variante `dark:`. Le pseudo s'affiche tel que collé (casse d'origine) ; la comparaison se fait côté serveur, en minuscules.
   */
   const props = defineProps({
@@ -19,7 +19,7 @@
 
   const classes = computed(() => (props.plain
     ? { red: 'font-bold text-red-800', green: 'font-bold text-green-800' }[props.colour] ?? 'text-slate-800'
-    : { red: 'bg-red-100 text-red-900 border-red-500', green: 'bg-green-100 text-green-900 border-green-600' }[props.colour] ?? 'bg-slate-100 text-slate-800 border-slate-300'))
+    : { red: 'bg-red-100 font-bold text-red-900 border-red-500', green: 'bg-green-100 text-green-900 border-green-600' }[props.colour] ?? 'bg-slate-100 text-slate-800 border-slate-300'))
   const label = computed(() => (props.colour ? t(`SecurityCustoms.List.${props.colour === 'red' ? 'Red' : 'Green'}`) : ''))
 </script>
 

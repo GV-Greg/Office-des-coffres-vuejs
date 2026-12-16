@@ -3,6 +3,8 @@
   import { RouterLink, RouterView } from 'vue-router'
   import { useI18n } from 'vue-i18n'
   import NavMenu from '../../../components/NavMenu.vue'
+  import ModuleMenu from '@/components/ModuleMenu.vue'
+  import InnerPageLoader from '@/components/loading/InnerPageLoader.vue'
   import HelpModal from '@/components/HelpModal.vue'
   import { useAuthStore } from '@/stores/authStore'
   import useMineAccess from '@/use/useMineAccess'
@@ -42,29 +44,32 @@
   watch(() => (authStore.isLoggedIn ? authStore.activeCharacter?.id : null), id => { if (id) inventoryStore.loadScopes() }, { immediate: true })
   const canReadStockRegistry = computed(() => inventoryStore.serverMode && !!(inventoryStore.scopes?.city || inventoryStore.scopes?.province))
 
+  // Le menu et l'accueil attendent TOUS les droits : sinon un lien ou une carte surgit après les autres.
+  const menuReady = computed(() => ready.value && inventoryStore.scopesReady)
+
   // EconomyHomeView injecte ces valeurs pour éviter un double appel API (même pattern qu'Animation).
   provide('economyAccess', access)
-  provide('economyAccessReady', ready)
+  provide('economyAccessReady', menuReady)
   provide('economyStockRegistryAccess', canReadStockRegistry)
 </script>
 
 <template>
   <div class="page-card">
     <div class="w-full flex flex-col laptop:flex-row flex-grow mb-2">
-      <div class="w-full laptop:w-52 laptop:shrink-0 flex flex-col justify-start text-yellow-600">
-        <RouterLink :to="{ name: 'economy-home' }" class="block text-center hover:opacity-80 transition-opacity">
-          <h3>{{ t('Economy.Title') }}</h3>
-        </RouterLink>
-        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" data-testid="menu-group-mines">{{ t('EconomyMenu.MinesGroup') }}</span>
+      <ModuleMenu :ready="menuReady" min-height="19rem" icon-class="text-yellow-600">
+        <template #title>
+          <RouterLink :to="{ name: 'economy-home' }" class="module-menu-title text-yellow-600 hover:opacity-80 transition-opacity">{{ t('Economy.Title') }}</RouterLink>
+        </template>
+        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-mines">{{ t('EconomyMenu.MinesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5">
-          <RouterLink :to="{ name: 'economy-mines' }" class="inline-flex items-center font-bold">
+          <RouterLink :to="{ name: 'economy-mines' }" class="inline-flex items-center font-bold text-yellow-800">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.MinesLink') }}
           </RouterLink>
           <button
             type="button"
             @click="showHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyMines.HelpButton')"
             :title="t('EconomyMines.HelpButton')"
           >
@@ -73,7 +78,7 @@
         </div>
 
         <div v-if="canReadRegistry" class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-registry' }" class="inline-flex items-center font-bold" data-testid="registry-link">
+          <RouterLink :to="{ name: 'economy-registry' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="registry-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.MineRegistryLink') }}
           </RouterLink>
@@ -81,7 +86,7 @@
           <button
             type="button"
             @click="showRegistryHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyMines.RegistryPage.HelpButton')"
             :title="t('EconomyMines.RegistryPage.HelpButton')"
             data-testid="registry-help"
@@ -90,16 +95,16 @@
           </button>
         </div>
 
-        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" data-testid="menu-group-inventories">{{ t('EconomyMenu.InventoriesGroup') }}</span>
+        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-inventories">{{ t('EconomyMenu.InventoriesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory' }" class="inline-flex items-center font-bold">
+          <RouterLink :to="{ name: 'economy-inventory' }" class="inline-flex items-center font-bold text-yellow-800">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.InventoryLink') }}
           </RouterLink>
           <button
             type="button"
             @click="showInventoryHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyInventory.HelpButton')"
             :title="t('EconomyInventory.HelpButton')"
           >
@@ -108,14 +113,14 @@
         </div>
 
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory-balance' }" class="inline-flex items-center font-bold" data-testid="balance-link">
+          <RouterLink :to="{ name: 'economy-inventory-balance' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="balance-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.BalanceLink') }}
           </RouterLink>
           <button
             type="button"
             @click="showBalanceHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyBalance.HelpButton')"
             :title="t('EconomyBalance.HelpButton')"
             data-testid="balance-help"
@@ -125,14 +130,14 @@
         </div>
 
         <div v-if="canReadStockRegistry" class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-inventory-registry' }" class="inline-flex items-center font-bold" data-testid="stock-registry-link">
+          <RouterLink :to="{ name: 'economy-inventory-registry' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="stock-registry-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.RegistryStocksLink') }}
           </RouterLink>
           <button
             type="button"
             @click="showStockRegistryHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyInventoryRegistry.HelpButton')"
             :title="t('EconomyInventoryRegistry.HelpButton')"
             data-testid="stock-registry-help"
@@ -141,16 +146,16 @@
           </button>
         </div>
 
-        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400" data-testid="menu-group-finances">{{ t('EconomyMenu.FinancesGroup') }}</span>
+        <span class="block mt-3 mb-1 border-b border-slate-300 dark:border-slate-600 pb-0.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-600" data-testid="menu-group-finances">{{ t('EconomyMenu.FinancesGroup') }}</span>
         <div class="inline-flex items-center gap-1.5 mt-2">
-          <RouterLink :to="{ name: 'economy-births' }" class="inline-flex items-center font-bold" data-testid="births-link">
+          <RouterLink :to="{ name: 'economy-births' }" class="inline-flex items-center font-bold text-yellow-800" data-testid="births-link">
             <v-icon name="gi-chest" scale="2" class="mr-1"/>
             {{ t('Economy.BirthsLink') }}
           </RouterLink>
           <button
             type="button"
             @click="showBirthsHelp = true"
-            class="text-slate-500 dark:text-slate-400 hover:text-yellow-600 dark:hover:text-yellow-500"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
             :aria-label="t('EconomyBirths.HelpButton')"
             :title="t('EconomyBirths.HelpButton')"
             data-testid="births-help"
@@ -158,9 +163,9 @@
             <v-icon name="fa-info-circle" scale="0.9" />
           </button>
         </div>
-      </div>
+      </ModuleMenu>
       <div class="w-full laptop:w-auto laptop:flex-1 laptop:min-w-0 mt-2 laptop:mt-0 laptop:ml-2 p-1">
-        <RouterView />
+        <InnerPageLoader accent="gold"><RouterView /></InnerPageLoader>
       </div>
     </div>
     <NavMenu />

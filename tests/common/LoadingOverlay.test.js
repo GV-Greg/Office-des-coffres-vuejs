@@ -8,7 +8,7 @@ const i18n = createI18n({
   legacy: false,
   locale: 'fr',
   messages: {
-    fr: { Common: { LoadingRoom: 'Vous entrez dans la salle…', LoadingOffice: 'Vous entrez dans l\'Office…', LoadingApi: 'Le greffe traite votre demande…' } },
+    fr: { Common: { LoadingRoom: 'Vous entrez dans la salle…', LoadingOffice: 'Vous entrez dans l\'Office…', LoadingHall: 'Vous regagnez le hall de l\'Office…', LoadingApi: 'Le greffe traite votre demande…' } },
     en: { Common: { LoadingRoom: 'You step into the room…', LoadingApi: 'The clerk is handling your request…' } }
   }
 })
@@ -24,7 +24,7 @@ describe('LoadingOverlay', () => {
 
   afterEach(() => {
     const { stopNavigationLoading } = useNavigationLoading()
-    stopNavigationLoading()
+    stopNavigationLoading({ now: true })
     vi.useRealTimers()
   })
 
@@ -33,10 +33,10 @@ describe('LoadingOverlay', () => {
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
   })
 
-  it('affiche le portique et « Vous entrez dans la salle » pour une navigation générale', async () => {
+  it('affiche le portique et « Vous entrez dans la salle » en entrant dans un module', async () => {
     const { startNavigationLoading } = useNavigationLoading()
     const wrapper = mountOverlay()
-    startNavigationLoading('office')
+    startNavigationLoading('room')
     vi.advanceTimersByTime(150)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.gate').exists()).toBe(true)
@@ -59,20 +59,32 @@ describe('LoadingOverlay', () => {
   it('le portique d\'un module « Coffres X » prend la couleur du module', async () => {
     const { startNavigationLoading } = useNavigationLoading()
     const wrapper = mountOverlay()
-    startNavigationLoading('chest', { accent: 'rose' })
+    startNavigationLoading('room', { accent: 'rose' })
     vi.advanceTimersByTime(150)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.gate').attributes('style')).toContain('--gate-ink: #e11d48')
     expect(wrapper.text()).toContain('Vous entrez dans la salle')
   })
 
-  it('hors module, le portique reste violet (Mon bureau) même si une couleur est passée', async () => {
+  it('de retour à l\'Accueil : « le hall », portique orange', async () => {
     const { startNavigationLoading } = useNavigationLoading()
     const wrapper = mountOverlay()
-    startNavigationLoading('office', { accent: 'rose' })
-    vi.advanceTimersByTime(150)
+    startNavigationLoading('hall')
     await wrapper.vm.$nextTick()
-    expect(wrapper.find('.gate').attributes('style')).toContain('--gate-ink: #7c3aed')
+    expect(wrapper.find('.gate').attributes('style')).toContain('--gate-ink: #c2410c')
+    expect(wrapper.text()).toContain('Vous regagnez le hall de l\'Office')
+  })
+
+  it('le parchemin d\'un envoi prend la couleur du module où l\'on est ; orange hors module', async () => {
+    const { startNavigationLoading, currentModule } = useNavigationLoading()
+    const wrapper = mountOverlay()
+    startNavigationLoading('api')
+    vi.advanceTimersByTime(150)
+    for (const [module, ink] of [['security', '#e11d48'], ['profile', '#475569'], [null, '#c2410c']]) {
+      currentModule.value = module
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('.greffe-in').attributes('style')).toContain(`--greffe-ink: ${ink}`)
+    }
   })
 
   it('affiche le registre du greffe, pas le portique, pendant un envoi à l\'API', async () => {
@@ -89,7 +101,7 @@ describe('LoadingOverlay', () => {
   it('expose role="status" et aria-live="polite" pour l\'accessibilité', async () => {
     const { startNavigationLoading } = useNavigationLoading()
     const wrapper = mountOverlay()
-    startNavigationLoading('office')
+    startNavigationLoading('room')
     vi.advanceTimersByTime(150)
     await wrapper.vm.$nextTick()
     const el = wrapper.find('[role="status"]')

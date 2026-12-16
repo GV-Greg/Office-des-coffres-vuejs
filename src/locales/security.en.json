@@ -1,4 +1,43 @@
 {
+  "SecurityExport": {
+    "Title": {
+      "Night": "Defence report for the night of {from} to {day}",
+      "Day": "Defence report for {day}",
+      "Town": "{title} - Town: {city}"
+    },
+    "Inhabitants": "Inhabitants ({count})",
+    "Truncated": "The paste announced {declared} villagers, {read} were read: it may have been truncated.",
+    "ComparedTo": "Compared with the report of {date}.",
+    "ComparedToYesterday": "Compared with yesterday's list.",
+    "NoPrevious": "No earlier report: no comparison.",
+    "Arrivals": "Arrivals ({count})",
+    "NoArrival": "None",
+    "Departures": "Departures ({count})",
+    "NoDeparture": "None",
+    "Visions": "Visions on the road (the previous night)",
+    "VisionGroup": "a group: {names}",
+    "Armies": "Armies",
+    "ArmyLeader": "army leader: {name}",
+    "Groups": "Groups",
+    "GroupMembers": "{type}: {names}",
+    "GroupTypes": {
+      "lance": "Armed Retinue",
+      "corps_armes": "Armed Mob",
+      "marechaux": "Marshal group",
+      "groupe": "Group",
+      "milice": "Militia"
+    },
+    "Zone": "Control of the area"
+  },
+  "SecurityHome": {
+    "Title": "The Guardroom",
+    "Intro": "These are the chests the Office holds for the watch, the customs and the defence of the towns.",
+    "Cards": {
+      "guet": "Paste what you see in the game: the Office tells who entered and left the town, and the scribe prepares your report.",
+      "customs": "Browse the defence reports of your towns, day by day, with the province's red and green lists.",
+      "table": "See at a glance the latest report of each town of the province that you can read."
+    }
+  },
   "SecurityWatch": {
     "Removal": {
       "Notice": {

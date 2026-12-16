@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import CharacterCustoms from '../../src/components/customs/CharacterCustoms.vue'
+import CharacterPosts from '../../src/components/mandates/CharacterPosts.vue'
 import { useAuthStore } from '../../src/stores/authStore'
 import { http } from '../../src/api.js'
 import { push } from 'notivue'
@@ -14,7 +14,7 @@ import { push } from 'notivue'
   Le bloc « Douanier » du Profil : il n'apparaît qu'une fois la demande faite (en attente) ou l'accès accordé ; la demande se fait dans la modale
   « Demander un poste » (Greg, 22/11/2026, tests/mandates/MandateRequestCustoms.test.js). Le douanier n'existe pas en jeu : c'est un rôle de l'Office, validé
   par le trio de sécurité de la province. ⚠️ Aucune règle côté site : tout vient de GET characters/{id}/customs ; un refus s'affiche tel quel, en FR ou EN ;
-  une panne laisse le bloc muet.
+  une panne laisse le bloc muet. Monté par CharacterPosts, qui lit ce rôle pour toute la zone des postes.
 */
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
@@ -38,9 +38,9 @@ async function mountBlock({ locale = 'fr', state = STATE(), failing = false } = 
   http.get.mockImplementation(() => (failing ? Promise.reject(new Error('panne')) : ok(state)))
   http.post.mockImplementation(() => ok({ success: true }))
   http.delete.mockImplementation(() => ok({ success: true }))
-  const wrapper = mount(CharacterCustoms, {
+  const wrapper = mount(CharacterPosts, {
     props: { character: { id: 7, pseudo: 'Artifice', is_validated: true } },
-    global: { plugins: [createI18n({ legacy: false, locale, messages: { fr, en } })], stubs: { RouterLink: { template: '<a><slot /></a>' }, 'v-icon': true } },
+    global: { plugins: [createI18n({ legacy: false, locale, messages: { fr, en } })], stubs: { RouterLink: { template: '<a><slot /></a>' }, 'v-icon': true, CharacterMandates: true } },
   })
   await flushPromises()
   return wrapper

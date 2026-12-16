@@ -161,6 +161,7 @@ describe('MineRegistrySave — le greffe scelle le parchemin', () => {
     finish({ data: { report: { province_name: 'Artois', reported_at: '2026-05-08' }, replaced: null } })
     await flushPromises()
     expect(wrapper.find('[data-testid="mine-registry-save"]').text()).toBe('Inscrire au registre')
+    expect(wrapper.find('[data-testid="mine-registry-save"] v-icon-stub').attributes('name')).toBe('gi-quill') // la plume de tous les « Inscrire au registre »
   })
 
   it('une fois inscrit, annonce « Parchemin scellé » avec la province, en plus du toast', async () => {

@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ProvinceView from '../../src/views/ProvinceView.vue'
 import NavMenu from '../../src/components/NavMenu.vue'
+import { translator } from '../helpers/translator.js'
 import { provinceHistoryToBBcode } from '../../src/modules/provinceBBcode'
 import { http } from '../../src/api.js'
 
@@ -129,8 +130,8 @@ describe('« Ma province »', () => {
 })
 
 describe('export forum', () => {
-  it('BBcode en français fixe, dates en année du jeu, cause de chaque fin', () => {
-    const bb = provinceHistoryToBBcode(HISTORY)
+  it('BBcode en français, dates en année du jeu, cause de chaque fin', () => {
+    const bb = provinceHistoryToBBcode(HISTORY, { t: translator('fr') })
     expect(bb).toContain('[b]Office des coffres — Historique des postes : Franche-Comté[/b]')
     expect(bb).toContain('[b]Juge[/b]')
     expect(bb).toContain('[*]Artifice : du 03/05/1474 au 10/05/1474 — Poste réattribué par le dirigeant de la province.')

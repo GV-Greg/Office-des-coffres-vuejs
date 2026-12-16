@@ -69,6 +69,39 @@ const levelButton = (w, level) => w.find(`[data-testid="inventory-level-${level}
 beforeEach(() => vi.clearAllMocks())
 afterEach(() => vi.useRealTimers())
 
+describe('Gestion des stocks avec un compte — l\'attente', () => {
+  it('un coffre tient la page jusqu\'au dernier collage ; un échec la rend quand même utilisable', async () => {
+    let answer
+    const wrapper = await mountPage()
+    wrapper.unmount()
+    setActivePinia(createPinia())
+    useAuthStore().$patch({ user: { characters: [{ id: 7, pseudo: 'Artifice' }] }, token: 'jeton' })
+    serve()
+    const served = http.get.getMockImplementation()
+    http.get.mockImplementation(url => (url.endsWith('inventory/personal') ? new Promise((_, reject) => { answer = reject }) : served(url)))
+    const waiting = mount(EconomyInventory, { global: { plugins: [createI18n({ legacy: false, locale: 'fr', messages: { fr, en } }), createTestRouter('/app/eco/inventaire')], stubs: { 'v-icon': true } } })
+    await flushPromises()
+    expect(waiting.find('[data-testid="chest-loader"]').exists()).toBe(true)
+    expect(textarea(waiting).exists()).toBe(false)
+    expect(waiting.find('h1').exists()).toBe(true)
+
+    answer(new Error('panne'))
+    await flushPromises()
+    expect(waiting.find('[data-testid="chest-loader"]').exists()).toBe(false)
+    expect(textarea(waiting).element.value).toBe('')
+  })
+
+  it('sans compte, rien à attendre ; changer de niveau garde la page à l\'écran', async () => {
+    const guest = await mountPage({ loggedIn: false })
+    expect(textarea(guest).exists()).toBe(true)
+
+    const wrapper = await mountPage()
+    await levelButton(wrapper, 'city').trigger('click')
+    expect(wrapper.find('[data-testid="chest-loader"]').exists()).toBe(false)
+    expect(levelButton(wrapper, 'city').attributes('aria-pressed')).toBe('true')
+  })
+})
+
 describe('Gestion des stocks avec un compte', () => {
   it('le dernier inventaire enregistré revient dans le champ, sur n\'importe quel appareil', async () => {
     const wrapper = await mountPage()

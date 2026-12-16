@@ -36,6 +36,7 @@
     "Retry": "Try again",
     "LoadingRoom": "You step into the room…",
     "LoadingOffice": "You step into the Office…",
+    "LoadingHall": "You step back into the hall of the Office…",
     "LoadingApi": "The clerk is handling your request…",
     "PageLoadFailed": "The door to this room stayed shut. Check your connection, then reload the page.",
     "Theme": {
@@ -409,10 +410,10 @@
     "HelpOverview": "With a security title recognised by the Office, the pasted nicknames are sent to the server to show the marks of the red and green lists (they are not stored), and the watch is compared with the town's last report. If your title lets you write, the report can be recorded in the Customs Register.",
     "HelpStep1": "Copy yesterday's villager list in the game and paste it in its box. If you accepted the preference cookies, it is taken from your last visit.",
     "HelpStep2": "Paste today's villager list, then, if you have them, your visions of the night and the groups, the armies and the control of the area.",
-    "HelpStep3": "Click \"Entrust to the scribe\": the report appears, with the town's arrivals and departures.",
-    "HelpStep4": "With a security title, first choose the town (the Provost Marshal and the Constable also choose the day): the nicknames of the red and green lists are marked, with the words \"red list\" or \"green list\".",
+    "HelpStep3": "Click \"Entrust to the scribe\": the report is copied, with the town's arrivals and departures. All that remains is to paste it into the game forum.",
+    "HelpStep4": "With a security title, first choose the town (the Constable and the Sergeant also choose the day): the nicknames of the red and green lists are marked, with the words \"red list\" or \"green list\".",
     "HelpStep5": "To keep the report, click \"Record in the register\": the town and the day are told before it is sent. A paste restored from your last visit is recorded as it is: replace it first if it is out of date.",
-    "HelpStep6": "\"Entrust to the scribe\" copies the message for the game forum; it records nothing. The message carries, folded away, everything you pasted, villagers and group details included, so that it can be reused.",
+    "HelpStep6": "\"Entrust to the scribe\" copies the message for the game forum; it records nothing in the register. If you have accepted preference cookies, your pastes stay in your browser for your next visit (visions, for the same game day only). The message carries, folded away, everything you pasted, villagers and group details included, so that it can be reused.",
     "CopyFailed": "Copying did not work: copy the message below by hand.",
     "YesterdayLabel": "Yesterday's watch list",
     "YesterdayPrefilled": "Automatically pre-filled from your last visit",
@@ -443,7 +444,7 @@
     "HelpOverview": "A report is recorded from the Watch Report; here, you read it again, day by day.",
     "HelpStep1": "Choose the town and the day: the arrows go to the previous or next day, \"Today\" goes back to the current day.",
     "HelpStep2": "The report shows the inhabitants, the marked nicknames (\"red list\" or \"green list\", written out), the arrivals and departures compared with the previous report, the day's visions, the armies and the groups.",
-    "HelpStep3": "Only \"Group of …\" is flagged as a \"group to watch\": lances, corps of arms, marshal groups and militias are not.",
+    "HelpStep3": "A character on the red list is written in bold red wherever they appear: inhabitants, visions, groups, armies.",
     "HelpStep4": "\"Red and green lists\" opens the province's lists, according to your right to read or keep them.",
     "HelpStep5": "To enter a new report, \"Enter a report\" (if your title allows it) leads to the Watch Report. \"Entrust to the scribe\" exports the displayed report as BBCode: publishing it on a forum makes it public.",
     "Registry": {
@@ -457,7 +458,7 @@
       "HelpButton": "How does recording work?",
       "HelpTitle": "Recording in the Customs Register",
       "HelpPurpose": "Recording keeps the town's report in the Customs Register, so that the security trio, the customs officers and the mayors can read it again. Nothing is recorded until you click.",
-      "HelpOverview": "The plate first tells the town and the day of the report. A report is recorded per town and per game day: the same author can complete it on the same day, the Provost Marshal and the Constable can correct it.",
+      "HelpOverview": "The plate first tells the town and the day of the report. A report is recorded per town and per game day: the same author can complete it on the same day, the Constable and the Sergeant can correct it.",
       "HelpStep1": "Paste your reports and click \"Entrust to the scribe\": the message for the forum is copied.",
       "HelpStep2": "Check the town and the day told on the plate.",
       "HelpStep3": "Click \"Record in the register\": the report is sealed, and you read it again in the Customs Register.",
@@ -490,8 +491,7 @@
         "Departures": "{count} departure | {count} departures",
         "Groups": "{count} group | {count} groups",
         "RedMarks": "{count} on the red list",
-        "GreenMarks": "{count} on the green list",
-        "GroupsToWatch": "{count} group to watch | {count} groups to watch"
+        "GreenMarks": "{count} on the green list"
       },
       "Villagers": "Inhabitants ({count})",
       "AllVillagers": "Show all inhabitants",
@@ -514,7 +514,6 @@
         "groupe": "Group",
         "milice": "Militia"
       },
-      "GroupAlert": "Group to watch",
       "Zone": "Control of the area",
       "ComparedToYesterday": "Compared with yesterday's list."
     },
@@ -600,9 +599,9 @@
     "HelpTitle": "The Customs Table",
     "HelpPurpose": "The Customs Table lays out the registers of the province: the latest report of each town you read, town by town, on a single page.",
     "HelpOverview": "It is read-only: nothing is entered or recorded in it. Each line comes from the most recent report of its town that contains the section, and carries its day. To enter a report, use the Watch Report.",
-    "HelpStep1": "One block per town: its plate says the age of the latest report (orange from two days) and, in orange, the number of nicknames on the red list and of groups to watch.",
-    "HelpStep2": "In a block: the arrivals and departures (the nicknames), the nicknames of the red and green lists with their role, the groups to watch and the armies, each with the day of its report.",
-    "HelpStep3": "\"Expand all\" and \"Collapse all\" open or close every block; \"Open in the Customs Register\" leads to the town's full report. Towns without a report are at the bottom, greyed.",
+    "HelpStep1": "One block per town: its plate says what the report contains (inhabitants, groups, arrivals, departures) and, in red, the number of characters on the red list.",
+    "HelpStep2": "In a block: the arrivals and departures; the nicknames of the red and green lists, saying where the character was seen (inhabitant, met on the road, member of a group, army leader); the groups and the armies. A line that comes from an older report carries its date.",
+    "HelpStep3": "\"Expand all\" and \"Collapse all\" open or close every block. Towns without a report are at the bottom, greyed.",
     "HelpStep4": "A nickname seen in two towns appears twice, with two days: the Office never compares towns with each other."
   },
   "SecurityOfficers": {
