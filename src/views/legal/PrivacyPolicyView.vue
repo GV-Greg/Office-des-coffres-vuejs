@@ -17,7 +17,7 @@
   // à chaque modification substantielle (Legal.Privacy.Section10 / draft).
   // Date de la dernière modification (le jour du commit : la PR est fusionnée peu après). La page « Vos
   // données » (DataPageView.vue) tient sa propre date, qui n'a pas à suivre celle-ci.
-  const LAST_UPDATED = '2026-12-14'
+  const LAST_UPDATED = '2026-12-17'
   const lastUpdated = computed(() => formatLegalDate(LAST_UPDATED, locale.value))
 
   const accountFields = computed(() => tm('Legal.Privacy.Section3.AccountFields'))
@@ -26,6 +26,7 @@
   const mineRegistryFields = computed(() => tm('Legal.Privacy.Section3.MineRegistryFields'))
   const minePricesFields = computed(() => tm('Legal.Privacy.Section3.MinePricesFields'))
   const birthFields = computed(() => tm('Legal.Privacy.Section3.BirthFields'))
+const financeFields = computed(() => tm('Legal.Privacy.Section3.FinanceFields'))
   const animFields = computed(() => tm('Legal.Privacy.Section3.AnimFields'))
   const animActivities = computed(() => tm('Legal.Privacy.Section3.AnimActivities'))
   const inventoryFields = computed(() => tm('Legal.Privacy.Section3.InventoryFields'))
@@ -124,6 +125,14 @@
             <p class="mt-4">{{ t('Legal.Privacy.Section3.BirthIntro') }}</p>
             <ul class="list-disc list-inside space-y-1" data-testid="privacy-births">
               <li v-for="(field, index) in birthFields" :key="`birth-${index}`">
+                <strong>{{ rt(field.Label) }}</strong> — {{ rt(field.Text) }}
+              </li>
+            </ul>
+
+            <!-- Registre financier (texte validé par Greg, échange module-finances 28 et 29, 17/12/2026). -->
+            <p class="mt-4">{{ t('Legal.Privacy.Section3.FinanceIntro') }}</p>
+            <ul class="list-disc list-inside space-y-1" data-testid="privacy-finance">
+              <li v-for="(field, index) in financeFields" :key="`finance-${index}`">
                 <strong>{{ rt(field.Label) }}</strong> — {{ rt(field.Text) }}
               </li>
             </ul>
@@ -227,6 +236,7 @@
               <li>{{ t('Legal.Privacy.Section5.MineRegistry') }}</li>
             <li>{{ t('Legal.Privacy.Section5.MinePrices') }}</li>
               <li>{{ t('Legal.Privacy.Section5.Births') }}</li>
+              <li>{{ t('Legal.Privacy.Section5.Finance') }}</li>
               <li>{{ t('Legal.Privacy.Section5.Animation', { email: contactEmail }) }}</li>
               <li>{{ t('Legal.Privacy.Section5.Inventory') }}</li>
               <li>{{ t('Legal.Privacy.Section5.Security') }}</li>
@@ -247,6 +257,7 @@
               <li>{{ t('Legal.Privacy.Section6.MineRegistryHolders') }}</li>
             <li>{{ t('Legal.Privacy.Section6.MinePricesHolders') }}</li>
               <li>{{ t('Legal.Privacy.Section6.BirthsHolders') }}</li>
+              <li>{{ t('Legal.Privacy.Section6.FinanceHolders') }}</li>
               <li>{{ t('Legal.Privacy.Section6.AnimationHolders') }}</li>
               <li>{{ t('Legal.Privacy.Section6.InventoryHolders') }}</li>
               <li>{{ t('Legal.Privacy.Section6.SecurityHolders') }}</li>

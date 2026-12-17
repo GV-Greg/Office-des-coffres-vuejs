@@ -3,11 +3,9 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import MainEconomy from '../../src/views/modules/economy/MainEconomy.vue'
 import { http } from '../../src/api.js'
+import { readLocale } from '../helpers/readLocale'
 
 // Aides du module Économie (lot 3 des prix) : l'aide du registre ouvre ses neuf étapes, celle du Bilan ses cinq.
 
@@ -15,8 +13,7 @@ vi.mock('../../src/api.js', () => ({ http: { get: vi.fn() } }))
 const auth = reactive({ isLoggedIn: true, activeCharacter: { id: 7, pseudo: 'Artifice' }, getToken: 'jeton' })
 vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => auth }))
 
-const localesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/locales')
-const readLocale = lang => JSON.parse(fs.readFileSync(path.join(localesDir, `${lang}.json`), 'utf8'))
+// Les vrais textes, fichier de l'Économie compris : dans l'application, `economyPage` le charge avant le cadre du module.
 const fr = readLocale('fr')
 const en = readLocale('en')
 
@@ -63,7 +60,7 @@ describe('MainEconomy — menu', () => {
   it('le Registre des mines est dans le groupe Mines, le Bilan et la Balance des stocks dans le groupe Inventaires, le Livre des naissances dans Finances', async () => {
     const w = await mountPage()
     const labels = w.findAll('a, [data-testid^="menu-group-"]').map(n => n.text())
-    expect(labels).toEqual(['Coffres Économie', 'Mines', 'Bilan des mines', 'Registre des mines', 'Inventaires', 'Bilan des stocks', 'Balance des stocks', 'Finances', 'Livre des naissances'])
+    expect(labels).toEqual(['Coffres Économie', 'Mines', 'Bilan des mines', 'Registre des mines', 'Inventaires', 'Bilan des stocks', 'Balance des stocks', 'Finances', 'Livre des naissances', 'Bilan financier'])
   })
 
   it('le Registre des stocks : lien sous Inventaires, seulement pour le maire, le commissaire au commerce ou le dirigeant', async () => {
@@ -72,10 +69,23 @@ describe('MainEconomy — menu', () => {
     const mayor = await mountPage('fr', { ...NO_SCOPES, city: { id: 1, name: 'Arras', can_write: true, can_read: true } })
     expect(mayor.find('[data-testid="stock-registry-link"]').text()).toBe('Registre des stocks')
     const labels = mayor.findAll('a, [data-testid^="menu-group-"]').map(n => n.text())
-    expect(labels.slice(-6)).toEqual(['Inventaires', 'Bilan des stocks', 'Balance des stocks', 'Registre des stocks', 'Finances', 'Livre des naissances'])
+    expect(labels.slice(-7)).toEqual(['Inventaires', 'Bilan des stocks', 'Balance des stocks', 'Registre des stocks', 'Finances', 'Livre des naissances', 'Bilan financier'])
 
     const leader = await mountPage('fr', { ...NO_SCOPES, province: { id: 3, name: 'Artois', can_write: false, can_read: true } })
     expect(leader.find('[data-testid="stock-registry-link"]').exists()).toBe(true)
+  })
+
+  // Registre grisé au lot 1 (Greg, 18/12/2026) : trois étapes, sans « Inscrire au registre ».
+  it('l\'aide « i » du Bilan financier ouvre ses trois étapes, et dit « Confier au scribe » par son nom', async () => {
+    const w = await mountPage()
+    const button = w.find('[data-testid="finance-help"]')
+    expect(button.attributes('aria-label')).toBe('Comment fonctionne le Bilan financier ?')
+    await button.trigger('click')
+    const modal = w.findAllComponents({ name: 'HelpModal' }).find(m => m.props('show'))
+    expect(modal.props('title')).toBe('Le Bilan financier')
+    expect(modal.props('steps')).toHaveLength(3)
+    expect(modal.props('steps')[2]).toContain('« Confier au scribe »')
+    expect(modal.props('steps').join(' ')).not.toContain('« Inscrire au registre »')
   })
 
   it('l\'aide « i » du Registre des stocks ouvre ses cinq étapes (comme les autres liens du menu)', async () => {

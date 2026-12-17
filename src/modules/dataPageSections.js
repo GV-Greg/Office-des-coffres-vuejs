@@ -27,6 +27,10 @@ export const DATA_PAGE_SECTIONS = [
   // Le Livre des naissances calcule sans rien conserver ; son historique (naissances et prix du grain d'une province) exige un poste.
   { id: 'livre-des-naissances', key: 'BirthRegister', access: 'none' },
   { id: 'registre-des-naissances', key: 'BirthHistory', access: 'office' },
+  // Le Bilan financier lit le collage d'un jour sans rien conserver ; son registre (les comptes d'une province, jour après jour) exige un
+  // poste (échange module-finances 28 B, 17/12/2026).
+  { id: 'bilan-financier', key: 'FinanceReport', access: 'none' },
+  { id: 'registre-financier', key: 'FinanceRegister', access: 'office' },
   // Gestion des stocks (les inventaires) : sans compte tout reste dans le navigateur ; avec un compte, en base ; la ville et la province
   // exigent un poste, mais l'outil lui-même s'ouvre à tous — le badge dit l'accès à l'outil (fil inventaire-scopes, 11/11/2026).
   { id: 'gestion-des-stocks', key: 'Inventory', access: 'none' },

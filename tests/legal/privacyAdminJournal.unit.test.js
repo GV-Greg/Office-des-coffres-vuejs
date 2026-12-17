@@ -108,10 +108,10 @@ describe("Politique de confidentialité — le journal d'administration", () => 
     expect(source.indexOf("t('Legal.Privacy.Section6.NoOneElse')")).toBeGreaterThan(journal)
   })
 
-  it('la vue porte la date de mise à jour de ces textes (14/12/2026) et la rend', async () => {
+  it('la vue porte la date de la dernière mise à jour substantielle (Registre financier, 17/12/2026) et la rend', async () => {
     const { readFileSync } = await import('node:fs')
     const source = readFileSync(new URL('../../src/views/legal/PrivacyPolicyView.vue', import.meta.url), 'utf-8')
-    expect(source).toContain("const LAST_UPDATED = '2026-12-14'")
+    expect(source).toContain("const LAST_UPDATED = '2026-12-17'")
     expect(source).toContain("t('Legal.Privacy.LastUpdated', { date: lastUpdated })")
   })
 })

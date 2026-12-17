@@ -94,7 +94,7 @@ describe('Politique — Bilan des stocks', () => {
 
   it('FR : la durée (§5) et les destinataires (§6) sont écrits tels quels', () => {
     const { Section5, Section6 } = locale('fr').Legal.Privacy
-    for (const term of ['tant que votre personnage existe', 'supprimés avec lui', 'sans limite de durée', 'mémoire de gestion', 'le lien est supprimé'])
+    for (const term of ['tant que votre personnage existe', 'supprimés avec lui', 'sans limite de durée', 'mémoire de gestion', 'le lien avec votre compte est supprimé'])
       expect(Section5.Inventory).toContain(term)
     for (const term of ['vous seul', 'le maire en fonction', 'le commissaire au commerce en fonction', 'le dirigeant', 'lecture seule', 'après la suppression de votre compte', 'aucune interface d\'administration'])
       expect(Section6.InventoryHolders).toContain(term)
@@ -102,7 +102,7 @@ describe('Politique — Bilan des stocks', () => {
 
   it('EN : la durée (§5) et les destinataires (§6) sont écrits tels quels', () => {
     const { Section5, Section6 } = locale('en').Legal.Privacy
-    for (const term of ['as long as your character exists', 'deleted with it', 'no time limit', 'management memory', 'the link is removed'])
+    for (const term of ['as long as your character exists', 'deleted with it', 'no time limit', 'management memory', 'link to your account is removed'])
       expect(Section5.Inventory).toContain(term)
     for (const term of ['you alone', 'acting mayor', 'acting Trade Minister', 'leader', 'read-only', 'after your account is deleted', 'no site administration interface'])
       expect(Section6.InventoryHolders).toContain(term)

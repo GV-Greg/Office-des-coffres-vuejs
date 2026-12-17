@@ -35,7 +35,7 @@ describe('Politique — La Salle des gardes', () => {
     expect(Section3.SecurityIntro).toBeTruthy()
     expect(Section3.SecurityFields).toHaveLength(3)
     expect(Section3.SecurityNote).toBeTruthy()
-    expect(Section4.Rows).toHaveLength(12) // + le jeton de réinitialisation (24/11), avant la Salle des gardes ; + les naissances (27/11), puis le journal d'administration (14/12), en fin
+    expect(Section4.Rows).toHaveLength(13) // + le jeton de réinitialisation (24/11), avant la Salle des gardes ; + les naissances (27/11), les comptes du jour (17/12), puis le journal d'administration (14/12), en fin
     expect(Section5.Security).toBeTruthy()
     expect(Section6.SecurityHolders).toBeTruthy()
     expect(Section7.SecurityThirdParty).toBeTruthy()
@@ -88,7 +88,9 @@ describe('Politique — La Salle des gardes', () => {
     const text = Section5.Security
     expect(text).toMatch(lang === 'fr' ? /sans limite de durée/ : /without any time limit/)
     expect(text).toMatch(lang === 'fr' ? /le lien avec votre compte est supprimé/ : /link with your account is removed/)
-    expect(text).toMatch(lang === 'fr' ? /non « anonymisé »/ : /not "anonymised"/)
+    // La phrase « nous écrivons « le lien est supprimé » et non « anonymisé » » est retirée (Greg, 17/12/2026, module-finances 29) :
+    // le mot n'apparaît plus du tout, ni comme promesse ni comme mise en garde.
+    expect(text).not.toMatch(/anonymi/i)
     // un retrait supprime l'entrée (choix B) : jamais « reste enregistrée »
     expect(text).toMatch(lang === 'fr' ? /un retrait les supprime définitivement/ : /a removal deletes them permanently/)
   })

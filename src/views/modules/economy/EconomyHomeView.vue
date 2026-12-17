@@ -74,6 +74,13 @@ const groups = computed(() => {
       to: { name: 'economy-births' },
       icon: 'gi-cow',
     },
+    {
+      key: 'financeReport',
+      title: t('EconomyFinance.HomeCardTitle'),
+      description: t('EconomyFinance.HomeCardText'),
+      to: { name: 'economy-finance-report' },
+      icon: 'gi-crown-coin',
+    },
   ]
 
   return [

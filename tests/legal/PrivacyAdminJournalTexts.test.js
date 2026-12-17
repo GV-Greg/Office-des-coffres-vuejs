@@ -157,9 +157,9 @@ describe.each(LANGS)('Politique de confidentialité, page rendue (%s)', lang => 
     expect(journal - editor).toBe(1)
   })
 
-  it('affiche la date de dernière modification : 14 décembre 2026', () => {
+  it('affiche la date de dernière modification : 17 décembre 2026 (Registre financier, changement substantiel)', () => {
     const wrapper = mountPage(lang)
-    const expected = lang === 'fr' ? 'Dernière modification : 14 décembre 2026' : 'Last updated: 14 December 2026'
+    const expected = lang === 'fr' ? 'Dernière modification : 17 décembre 2026' : 'Last updated: 17 December 2026'
     const footer = wrapper.findAll('p').filter(p => p.text().includes(lang === 'fr' ? 'Dernière modification' : 'Last updated'))
     expect(footer).toHaveLength(1)
     expect(footer[0].text()).toBe(expected)

@@ -88,6 +88,11 @@ Security: { Title: 'La Salle des gardes' },
           BirthFields: [
             { Label: 'La naissance', Text: 'chiffrée.' },
           ],
+          FinanceIntro: 'Si vous inscrivez un bilan, l’Office conserve :',
+          FinanceFields: [
+            { Label: 'Les comptes du jour', Text: 'chiffrés.' },
+            { Label: 'Ce qui n’est pas conservé', Text: 'les derniers événements.' },
+          ],
           AnimIntro: 'Les activités d’Animation se jouent de deux façons.',
           AnimFields: [
             { Label: 'Un pseudo', Text: 'd’organisateur.' },
@@ -132,6 +137,7 @@ Security: { Title: 'La Salle des gardes' },
           MineRegistry: 'Registre : sans limite.',
           MinePrices: 'Prix : sans limite.',
           Births: 'Naissances : sans limite.',
+          Finance: 'Finances : sans limite.',
           Animation: 'Animation : contactez {email}.',
           Inventory: 'Stocks : tant que le personnage existe.',
           Security: 'Sécurité : sans limite.',
@@ -145,6 +151,7 @@ Security: { Title: 'La Salle des gardes' },
           MineRegistryHolders: 'Le commissaire et le bailli.',
           MinePricesHolders: 'Les trois postes des prix.',
           BirthsHolders: 'Le bailli et le dirigeant.',
+          FinanceHolders: 'Finances : le bailli et le dirigeant.',
           AnimationHolders: 'Animation : page visible de tous.',
           InventoryHolders: 'Stocks : le maire et le commissaire au commerce.',
           SecurityHolders: 'Sécurité : le trio et les douaniers.',
@@ -304,6 +311,13 @@ describe('PrivacyPolicyView', () => {
     expect(mountView().findAll('[data-testid="privacy-births"] li').map(li => li.text())).toEqual(['La naissance — chiffrée.'])
   })
 
+  it('rend ce que conserve le Registre financier (§3), juste après les naissances', () => {
+    const wrapper = mountView()
+    expect(wrapper.findAll('[data-testid="privacy-finance"] li').map(li => li.text()))
+      .toEqual(['Les comptes du jour — chiffrés.', 'Ce qui n’est pas conservé — les derniers événements.'])
+    expect(wrapper.html().indexOf('data-testid="privacy-finance"')).toBeGreaterThan(wrapper.html().indexOf('data-testid="privacy-births"'))
+  })
+
   // Registre des mines (texte validé le 06/10/2026) : posé AVANT l'ouverture de l'écriture.
   it('rend ce que conserve le Registre des mines (§3)', () => {
     const items = mountView().findAll('[data-testid="privacy-mine-registry"] li').map(li => li.text())
@@ -318,7 +332,9 @@ describe('PrivacyPolicyView', () => {
     expect(items.indexOf('Stocks : le maire et le commissaire au commerce.')).toBe(items.indexOf('Sécurité : le trio et les douaniers.') - 1)
     expect(items.indexOf('Animation : page visible de tous.')).toBe(items.indexOf('Stocks : le maire et le commissaire au commerce.') - 1)
     expect(items.indexOf('Naissances : sans limite.')).toBe(items.indexOf('Prix : sans limite.') + 1)
-    expect(items.indexOf('Le bailli et le dirigeant.')).toBe(items.indexOf('Animation : page visible de tous.') - 1)
+    expect(items.indexOf('Finances : le bailli et le dirigeant.')).toBe(items.indexOf('Animation : page visible de tous.') - 1)
+    expect(items.indexOf('Le bailli et le dirigeant.')).toBe(items.indexOf('Finances : le bailli et le dirigeant.') - 1)
+    expect(items.indexOf('Finances : sans limite.')).toBe(items.indexOf('Naissances : sans limite.') + 1)
     expect(items.indexOf('Les trois postes des prix.')).toBe(items.indexOf('Le bailli et le dirigeant.') - 1)
     expect(items.indexOf('Le commissaire et le bailli.')).toBe(items.indexOf('Les trois postes des prix.') - 1)
   })
@@ -330,7 +346,7 @@ describe('PrivacyPolicyView', () => {
     expect(wrapper.findAll('[data-testid="privacy-anim-activities"] li').map(li => li.text()))
       .toEqual(['Décode le code — les coffres.', 'Grille des lots — les lots.'])
     const items = wrapper.findAll('li').map(li => li.text())
-    expect(items.indexOf(items.find(t => t.startsWith('Animation : contactez ')))).toBe(items.indexOf('Naissances : sans limite.') + 1)
+    expect(items.indexOf(items.find(t => t.startsWith('Animation : contactez ')))).toBe(items.indexOf('Finances : sans limite.') + 1)
     expect(items.find(t => t.startsWith('Animation : contactez '))).not.toContain('{email}')
   })
   // Gestion des stocks (inventaires) : texte de Cowork validé par Greg le 11/11/2026 (fil inventaire-scopes).
@@ -348,7 +364,7 @@ describe('PrivacyPolicyView', () => {
     const links = mountView().findAll('[data-testid="privacy-tools-links"] a')
     expect(links.map(a => a.text())).toEqual([
       'Compte et personnages', 'Postes déclarés et Ma province', 'Bilan des mines',
-      'Registre des mines', 'Livre des naissances', 'Registre des naissances', 'Gestion des stocks', 'La Balance des stocks', 'Registre des stocks', 'Le Guet', 'La Salle des gardes', 'Carte des royaumes', 'Animation',
+      'Registre des mines', 'Livre des naissances', 'Registre des naissances', 'Bilan financier', 'Registre financier', 'Gestion des stocks', 'La Balance des stocks', 'Registre des stocks', 'Le Guet', 'La Salle des gardes', 'Carte des royaumes', 'Animation',
     ])
     expect(links[2].attributes('href')).toBe(JSON.stringify({ name: 'legal-data', hash: '#bilan-des-mines' }))
   })
@@ -358,7 +374,7 @@ describe('PrivacyPolicyView', () => {
   it('garde l’exception des postes juste après le compte supprimé (§5), et les joueurs de la province avant les tenants du registre et « Personne d’autre » (§6)', () => {
     const items = mountView().findAll('li').map(li => li.text())
     expect(items.indexOf('Postes : tout est effacé SAUF l’historique.')).toBe(items.indexOf('Compte supprimé : effacé.') + 1)
-    expect(items.indexOf('Les joueurs de la province.')).toBe(items.indexOf("Personne d'autre.") - 7)
+    expect(items.indexOf('Les joueurs de la province.')).toBe(items.indexOf("Personne d'autre.") - 8)
   })
 
   // La Salle des gardes (fil module-securite, v2 validée par Greg le 22/11/2026) : durée au §5 juste après les stocks, destinataires au §6
