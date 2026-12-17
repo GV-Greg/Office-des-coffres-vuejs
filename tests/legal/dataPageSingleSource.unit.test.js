@@ -40,7 +40,7 @@ describe('Vos données / politique — une seule source par fait', () => {
   it.each(['fr', 'en'])('%s : la politique garde toutes ses lignes, la page ne fait qu’y renvoyer', (lang) => {
     const { Privacy } = legal(lang)
     expect(Privacy.Section3.CharacterFields).toHaveLength(4)
-    expect(Privacy.Section4.Rows).toHaveLength(12) // 7 + le jeton de réinitialisation (24/11) + les deux lignes de la Salle des gardes (22/11) + les naissances (27/11/2026) + le journal d'administration (14/12/2026)
+    expect(Privacy.Section4.Rows).toHaveLength(13) // 7 + le jeton de réinitialisation (24/11) + les deux lignes de la Salle des gardes (22/11) + les naissances (27/11/2026) + le journal d'administration (14/12/2026) + les comptes du jour (17/12/2026)
     expect(Privacy.Section5.Mandates).toBeTruthy()
     expect(Privacy.Section6.ProvincePlayers).toBeTruthy()
     expect(Privacy.Section5.Tools).toBeUndefined()

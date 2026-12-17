@@ -8,6 +8,20 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-18] — Bilan financier : le bilan d'un jour, et le Registre financier du bailli
+
+### Added
+- **Bilan financier** (Salle des comptes, partie Finances, `/app/eco/finances/bilan`) : on colle les statistiques financières d'un jour, copiées depuis le bureau du bailli, en français ou en anglais, et si l'on veut la page du cheptel. Comme le Bilan des mines, la page ne montre pas le bilan : une fois le jour lu, « Confier au scribe » le met en forme pour le forum (produits, charges et variation des comptes financiers compte par compte, résultat du jour, trésorerie, cheptel, derniers événements). Un collage de plusieurs jours est refusé, avec la période. Une section dont les comptes ne tombent pas sur son total est signalée ; si les produits moins les charges ne donnent pas la variation, c'est une simple alerte. Rien n'est gardé dans le navigateur.
+- **« Confier au scribe »** : le bilan pour le forum du jeu, dans la langue de l'interface, avec les collages repliés et la signature de l'Office.
+- **Registre financier** (avec un compte, bailli seul) : « Inscrire au registre » garde l'analyse du jour (comptes, totaux, trésorerie, cheptel), jamais le texte collé ni les derniers événements. Un jour déjà inscrit est dit, avec la date et l'heure ; le remplacer demande confirmation. L'export du bailli porte en plus l'écart avec la veille inscrite et les naissances du jour. La plaque d'inscription, au graphisme de celle du Registre des mines, n'apparaît qu'une fois un jour lu. **Au lot 1, « Inscrire au registre » est grisé et rien n'est envoyé** (« L'inscription au registre ouvrira prochainement. ») : interrupteur `REGISTRY_OPEN` de `modules/financeRegistry.js`, à rouvrir quand le registre sera prêt (Greg, 18/12/2026). Un jour hors du mandat ou une section qui ne tombe pas sur son total ne s'inscrit pas.
+- **Menu et accueil de l'Économie** : lien et carte du Bilan financier sous Finances, et son aide « i » (trois étapes ; l'étape du registre revient quand il ouvrira). Chronique `finance-report` ; celle de l'inscription au registre attend son ouverture.
+- **Politique de confidentialité** (§3, §4, §5, §6) et **« Vos données »** (deux sections) : ce que le Registre financier conserve, combien de temps et qui le lit. Français et anglais, textes validés par Greg ; changement substantiel.
+
+### Changed
+- **Politique de confidentialité, §5** : la phrase « nous écrivons « le lien est supprimé » et non « anonymisé » » est retirée des paragraphes des prix des mines, des naissances, des stocks et de la Salle des gardes (décision de Greg).
+- **Politique de confidentialité** : « Dernière modification » passe au 17 décembre 2026 (`LAST_UPDATED`), date de l'entrée substantielle du journal des versions.
+- **Politique de confidentialité, §5, Registre des mines** : la variante « nous écrivons « le lien est supprimé » et non « le relevé est anonymisé » » est retirée aussi (décision de Greg).
+
 ## [2026-12-16] — Bilan des stocks : les Réserves
 
 ### Added

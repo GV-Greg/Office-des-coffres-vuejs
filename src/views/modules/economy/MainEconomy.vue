@@ -20,6 +20,8 @@
   const showStockRegistryHelp = ref(false)
   const showBirthsHelp = ref(false)
   const birthsHelpSteps = computed(() => [1, 2, 3, 4].map(n => t(`EconomyBirths.HelpStep${n}`)))
+  const showFinanceHelp = ref(false)
+  const financeHelpSteps = computed(() => [1, 2, 3].map(n => t(`EconomyFinance.HelpStep${n}`)))
   const inventoryHelpSteps = computed(() => [...[1, 2, 3, 4, 5].map(n => t(`EconomyInventory.HelpStep${n}`)), t('EconomyReserves.Help')])
   const balanceHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyBalance.HelpStep${n}`)))
   const stockRegistryHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyInventoryRegistry.HelpStep${n}`)))
@@ -163,6 +165,23 @@
             <v-icon name="fa-info-circle" scale="0.9" />
           </button>
         </div>
+
+        <div class="inline-flex items-center gap-1.5 mt-2">
+          <RouterLink :to="{ name: 'economy-finance-report' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="finance-link">
+            <v-icon name="gi-chest" scale="2" class="mr-1"/>
+            {{ t('EconomyFinance.MenuLink') }}
+          </RouterLink>
+          <button
+            type="button"
+            @click="showFinanceHelp = true"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
+            :aria-label="t('EconomyFinance.HelpButton')"
+            :title="t('EconomyFinance.HelpButton')"
+            data-testid="finance-help"
+          >
+            <v-icon name="fa-info-circle" scale="0.9" />
+          </button>
+        </div>
       </ModuleMenu>
       <div class="w-full laptop:w-auto laptop:flex-1 laptop:min-w-0 mt-2 laptop:mt-0 laptop:ml-2 p-1">
         <InnerPageLoader accent="gold"><RouterView /></InnerPageLoader>
@@ -213,6 +232,15 @@
       :overview="t('EconomyBirths.HelpOverview')"
       :steps="birthsHelpSteps"
       @close="showBirthsHelp = false"
+    />
+
+    <HelpModal
+      :show="showFinanceHelp"
+      :title="t('EconomyFinance.HelpTitle')"
+      :purpose="t('EconomyFinance.HelpPurpose')"
+      :overview="t('EconomyFinance.HelpOverview')"
+      :steps="financeHelpSteps"
+      @close="showFinanceHelp = false"
     />
 
     <HelpModal

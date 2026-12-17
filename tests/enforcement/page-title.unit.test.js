@@ -48,7 +48,7 @@ describe('titre principal des pages de module', () => {
 
   it('les liens du menu de l\'Économie sont en yellow-700 : conformes en clair (4,71), 3,98 en sombre', () => {
     const liens = [...lire('views/modules/economy/MainEconomy.vue').matchAll(/<RouterLink\b[^>]*class="(inline-flex items-center font-bold [^"]*)"/g)].map(([, classes]) => classes)
-    expect(liens).toHaveLength(6)
+    expect(liens).toHaveLength(7)
     for (const classes of liens) expect(classes.split(' ')).toContain('text-yellow-700')
     const [clair, sombre] = CARTES.map((carte) => contraste(colors.yellow[700], carte))
     expect(clair).toBeGreaterThanOrEqual(4.5)

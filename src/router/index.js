@@ -223,6 +223,13 @@ const router = createRouter({
           component: () => import('@/views/modules/economy/EconomyBirths.vue'),
         },
         {
+          // Le Bilan financier (partie Finances) : un jour des statistiques financières collé, lu et confié au scribe ; avec un compte, le
+          // bailli l'inscrit au Registre financier. Ouvert à tous, ne garde rien dans le navigateur.
+          path: 'finances/bilan',
+          name: 'economy-finance-report',
+          component: () => import('@/views/modules/economy/EconomyFinanceReport.vue'),
+        },
+        {
           // La Balance des stocks : compare deux inventaires collés (fil inventaire-comparaison). Public, ne stocke rien.
           path: 'balance',
           name: 'economy-inventory-balance',

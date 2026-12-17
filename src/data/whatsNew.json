@@ -150,5 +150,13 @@
     "type": "feature",
     "fr": "Le Bilan des stocks accueille les Réserves : mettez de côté ce qui est destiné, par exemple, aux armées, à un stock pour votre royaume ou à toute autre réserve, et voyez d'un coup d'œil ce qui reste du stock provincial.",
     "en": "The Stock Report welcomes Reserves: set aside what is meant, for example, for the armies, for a stock for your kingdom or for any other reserve, and see at a glance what remains of the provincial stock."
+  },
+  {
+    "id": "finance-report",
+    "date": "2026-12-17",
+    "scope": "public",
+    "type": "feature",
+    "fr": "Nouveau coffre pour les finances : le Bilan financier remet en ordre les comptes d'un jour du bureau du bailli, calcule le résultat du jour, et le scribe en dresse l'état.",
+    "en": "New chest for finances: the Financial Report puts back in order a day's accounts from the Sheriff's office, works out the day's result, and the scribe draws up the statement."
   }
 ]

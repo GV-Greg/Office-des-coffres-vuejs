@@ -43,6 +43,11 @@ export const DATE_FIELDS = Object.freeze({
   // Registre des mines, mandats PASSÉS (fil bilans-passes-mines) : entrée en fonction et fin d'un mandat — des faits de jeu, en année du JEU.
   mine_mandate_from: 'game',
   mine_mandate_until: 'game',
+  // Bilan financier (API characters/{id}/finance) : jour d'un bilan et premier jour du mandat, des faits de jeu en année du JEU ;
+  // moment d'une inscription au Registre financier, un geste fait sur l'Office, en année RÉELLE.
+  finance_report_day: 'game',
+  finance_first_day: 'game',
+  finance_recorded_at: 'real',
   customs_report_day: 'game',
   customs_list_added_on: 'game',
   // Douaniers (module Sécurité) : actes de l'Office (demande, validation, dernier bilan, échéance d'inactivité), lus en année RÉELLE comme les
