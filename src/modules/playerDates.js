@@ -48,6 +48,9 @@ export const DATE_FIELDS = Object.freeze({
   finance_report_day: 'game',
   finance_first_day: 'game',
   finance_recorded_at: 'real',
+  // Registre financier, mandats PASSÉS (lot 2) : entrée en fonction et fin d'un mandat — des faits de jeu, en année du JEU.
+  finance_mandate_from: 'game',
+  finance_mandate_until: 'game',
   customs_report_day: 'game',
   customs_list_added_on: 'game',
   // Douaniers (module Sécurité) : actes de l'Office (demande, validation, dernier bilan, échéance d'inactivité), lus en année RÉELLE comme les

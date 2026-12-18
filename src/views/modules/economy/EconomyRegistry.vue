@@ -256,7 +256,7 @@
     <h1 v-if="!character || denied" class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1>
     <p v-if="!character" class="text-center py-10 text-slate-700 dark:text-slate-700">{{ t('EconomyMines.RegistryPage.NoCharacter') }}</p>
     <AccessDenied v-else-if="denied" :message="denied" testid="registry-denied" />
-    <ChestLoader v-else :loading="loading" :error="error || ''" accent="gold" error-testid="registry-error" block-class="laptop:mt-14 laptop:w-[calc((100%-2rem)*3/5)]" @retry="load">
+    <ChestLoader v-else :loading="loading" :error="error || ''" accent="gold" error-testid="registry-error" @retry="load">
     <template #title><h1 class="page-title title-eco">{{ t('EconomyMines.RegistryPage.Title') }}</h1></template>
     <template v-if="registry">
       <div class="-mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">

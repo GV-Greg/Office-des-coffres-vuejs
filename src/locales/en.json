@@ -681,15 +681,15 @@
     "Cards": {
       "mines": {
         "Name": "Mine Report",
-        "Description": "Paste your weekly mine report: the Office draws up the balance and prepares the week's account."
+        "Description": "Entrust the week's report to the scribe: the Office draws up the balance of your mines and writes the week's account."
       },
       "inventory": {
         "Name": "Stock Report",
-        "Description": "Paste an inventory to sort it by category and draft its statement for your merchants."
+        "Description": "Entrust your inventory to the scribe and file each good under a category, for a clean report."
       },
       "balance": {
         "Name": "Stock Balance",
-        "Description": "Place your new inventory on the scales: the Office weighs what gained, lost or vanished compared with an older inventory."
+        "Description": "Place your new inventory on the scales: the Office weighs what gained, lost or vanished since the last one."
       },
       "inventoryRegistry": {
         "Name": "Stock Registry",

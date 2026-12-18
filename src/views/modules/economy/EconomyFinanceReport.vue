@@ -7,7 +7,6 @@ import { useAuthStore } from '@/stores/authStore'
 import { parseFinanceReport, parseLivestock, sectionMismatches, resultMismatch, toRegisterReport } from '@/modules/financeParser'
 import { compareWithPrevious } from '@/modules/financeCompare'
 import { financeToBBcode } from '@/modules/financeBBcode'
-import { REGISTRY_OPEN } from '@/modules/financeRegistry'
 import { birthValue, summarizeBirths, ecusChoice } from '@/modules/livestock'
 import { formatFieldDate } from '@/modules/playerDates'
 import useFinance from '@/use/useFinance'
@@ -103,11 +102,10 @@ const birthLabel = birth => `${t(`EconomyBirths.Species.${birth.species}`)} × $
 // ─── Inscription ─────────────────────────────────────────────────────────────
 const recording = ref(false)
 const pending = ref(null) // l'inscription en place, quand le serveur demande confirmation (409)
-// REGISTRY_OPEN (Greg, 18/12/2026) : bouton grisé et aucun envoi tant que le registre n'est pas prêt.
-const canSend = computed(() => REGISTRY_OPEN && inTerm.value && !mismatches.value.length && !recording.value)
+const canSend = computed(() => inTerm.value && !mismatches.value.length && !recording.value)
 
 async function doRecord(confirm = false) {
-  if (!REGISTRY_OPEN || !report.value || !canSend.value && !confirm) return
+  if (!report.value || !canSend.value && !confirm) return
   recording.value = true
   const day = report.value.day
   try {
@@ -187,7 +185,7 @@ async function doExport() {
               <v-icon name="fa-trash-alt" aria-hidden="true" />{{ t('EconomyFinance.Clear') }}
             </button>
           </div>
-          <p v-if="REGISTRY_OPEN && !characterId" class="!mb-0 mt-2 text-xs italic text-slate-600 dark:text-slate-600" data-testid="finance-with-account">{{ t('EconomyFinance.RegistryWithAccount') }}</p>
+          <p v-if="!characterId" class="!mb-0 mt-2 text-xs italic text-slate-600 dark:text-slate-600" data-testid="finance-with-account">{{ t('EconomyFinance.RegistryWithAccount') }}</p>
           <p v-if="registryUnavailable" role="note" class="!mb-0 mt-2 text-xs italic text-slate-600 dark:text-slate-600" data-testid="finance-unavailable">{{ t('EconomyFinance.RegistryUnavailable') }}</p>
         </div>
 
@@ -221,7 +219,6 @@ async function doExport() {
                 <p v-if="recordedLine" class="plate-title !m-0 text-sm font-semibold" data-testid="finance-already">{{ recordedLine }}</p>
                 <p v-if="mismatches.length" role="note" class="plate-alert !m-0 text-sm font-semibold" data-testid="finance-blocked">{{ t('EconomyFinance.RegistryTotalsMismatch') }}</p>
                 <p v-if="contextFailed" role="note" class="plate-note !m-0 text-xs italic">{{ t('EconomyFinance.RegistryUnavailable') }}</p>
-              <p v-if="!REGISTRY_OPEN" role="note" class="plate-note !m-0 text-xs italic" data-testid="finance-registry-soon">{{ t('EconomyFinance.RegistrySoon') }}</p>
               </template>
             </div>
             <button v-if="inTerm" type="button" class="mt-4 w-full odc-btn odc-btn--soft odc--green" :disabled="!canSend" :aria-busy="recording"

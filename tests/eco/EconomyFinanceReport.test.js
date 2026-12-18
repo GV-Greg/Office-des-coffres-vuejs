@@ -16,8 +16,6 @@ import { DAY_FR, DAY_EN, WEEK_FR, CUT_FR, SHIFTED_FR, LIVESTOCK_FR, PREVIOUS } f
 */
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }))
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), post: vi.fn() } }))
-// Le registre est fermé au lot 1 (Greg, 18/12/2026) : ses règles s'éprouvent interrupteur ouvert (état fermé : financeRegistryClosed.test.js).
-vi.mock('../../src/modules/financeRegistry.js', () => ({ REGISTRY_OPEN: true }))
 
 const ok = data => Promise.resolve({ data })
 const RIGHTS = { province: { id: 3, name: 'Artois' }, can_record: true, today: '2026-03-05', first_day: '2026-03-01' }

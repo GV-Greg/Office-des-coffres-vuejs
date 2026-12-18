@@ -78,6 +78,7 @@ import {
   FaUser,
   FaChessRook,
   FaFlag,
+  FaExpand,
 } from 'oh-vue-icons/icons'
 
 export default [
@@ -153,4 +154,5 @@ export default [
   FaUser,
   FaChessRook,
   FaFlag,
+  FaExpand,
 ]

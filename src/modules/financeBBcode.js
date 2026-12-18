@@ -64,3 +64,37 @@ export function financeToBBcode(report, { t, locale = 'fr', comparison = null, l
 
   return signBBcode(out.join('\n'), { sources, locale })
 }
+
+/**
+ * Un bilan de mi-mandat ou de fin de mandat du Registre financier (lot 2), pour le forum : même gabarit qu'un jour. Ces bilans sont
+ * souvent PARTIELS : la ligne de couverture le dit, comme les bilans des mines, jamais un total qui a l'air complet.
+ * @param {object} summed `sumReports` de modules/financeRegistryReading.js
+ * @param {{ t: Function, locale?: string, title: string, coverage?: string|null, treasury?: string|null, sales?: string|null,
+ *   births?: { rows: Array<{ label: string, cost: string }>, total: string }|null }} options déjà mis en forme par l'écran
+ * @returns {string}
+ */
+export function financePeriodToBBcode(summed, { t, locale = 'fr', title, coverage = null, treasury = null, sales = null, births = null }) {
+  const tf = (key, params) => t(`EconomyFinance.${key}`, params ?? {})
+  const money = cents => formatCents(cents, locale)
+  const sep = locale === 'fr' ? ' : ' : ': '
+  const out = [`[b]${title}[/b]`]
+  if (coverage) out.push(`[i]${coverage}[/i]`)
+  out.push(tf('Result', { amount: money(summed.result) }))
+  if (treasury) out.push(treasury)
+
+  for (const name of SECTIONS) {
+    const section = summed.sections[name]
+    out.push('', `[b]${tf(SECTION_KEYS[name])}[/b]`, ...section.accounts.map(a => tf('ExportLine', { number: a.number, label: a.label, amount: money(a.cents) })))
+    out.push(tf('ExportTotal', { amount: money(section.total) }))
+  }
+
+  if (births) {
+    out.push('', `[b]${t('EconomyFinanceRegistry.ExportBirthsTitle')}[/b]`)
+    if (sales) out.push(sales)
+    out.push(...births.rows.map(row => `${row.label}${sep}${row.cost}`))
+    // Le total dit le nombre d'animaux et le coût (brief : « nombre et coût ») quand la page fournit sa ligne.
+    out.push(births.rows.length ? (births.totalLine ?? `${t('EconomyBirths.History.Total')}${sep}${births.total}`) : t('EconomyFinanceRegistry.BilanBirthsNone'))
+  }
+
+  return signBBcode(out.join('\n'), { sources: [], locale })
+}

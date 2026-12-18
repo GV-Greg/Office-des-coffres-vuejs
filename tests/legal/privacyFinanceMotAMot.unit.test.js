@@ -143,8 +143,8 @@ describe('Règle 5 — aide « i »', () => {
     fr: {
       HelpTitle: 'Le Bilan financier',
       HelpPurpose: "Remettre en ordre les comptes d'un jour copiés depuis le bureau du bailli, et les rédiger pour le forum du jeu.",
-      // Vue d'ensemble et étape 3 : textes du lot 1, registre grisé (Greg, 18/12/2026, échange 37).
-      HelpOverview: "Tout se passe dans la page : rien n'est enregistré.",
+      // Lot 2 : la vue d'ensemble et la quatrième étape (versions « registre ») ne sont pas validées au mot près (Greg, échange 46 ;
+      // correction de Cowork, 48) : seule leur présence est vérifiée plus bas. Restent au mot près les textes du lot 1 inchangés.
       HelpStep1: 'Dans le jeu, affichez les statistiques financières d\'un seul jour en choisissant la date du jour, copiez toute la page et collez-la dans la première case.',
       HelpStep2: 'Si vous le voulez, copiez aussi la page du cheptel et collez-la dans la seconde case : la première ligne suffit.',
       HelpStep3: "Cliquez sur « Confier au scribe » : le bilan est copié, remis en ordre dans la langue de l'interface, avec le résultat du jour et les derniers événements. Il ne reste qu'à le coller dans le forum du jeu ; les derniers événements ne sont jamais enregistrés.",
@@ -152,24 +152,23 @@ describe('Règle 5 — aide « i »', () => {
     en: {
       HelpTitle: 'The Financial Report',
       HelpPurpose: "Put back in order a day's accounts copied from the Sheriff's office, and write them up for the game forum.",
-      HelpOverview: 'Everything happens in the page: nothing is recorded.',
       HelpStep1: "In the game, display the financial statistics for a single day by choosing that day's date, copy the whole page and paste it into the first box.",
       HelpStep2: 'If you wish, also copy the livestock page and paste it into the second box: the first line is enough.',
       HelpStep3: "Click “Entrust to the scribe”: the report is copied, put back in order in the interface language, with the day's result and the recent events. All that remains is to paste it into the game forum; recent events are never recorded.",
     },
   }
 
-  it.each(['fr', 'en'])('%s : titre, but, vue d’ensemble et étapes mot pour mot', (lang) => {
+  it.each(['fr', 'en'])('%s : titre, but et étapes 1 à 3 mot pour mot ; vue d’ensemble présente', (lang) => {
+    expect(norm(finance(lang).HelpOverview ?? '').length).toBeGreaterThan(0)
     const f = finance(lang)
     expect(Object.fromEntries(Object.keys(help[lang]).map(k => [k, norm(f[k])]))).toEqual(help[lang])
   })
 
-  it.each(['fr', 'en'])('%s : exactement trois étapes au lot 1 (l’étape du registre revient au lot 2)', (lang) => {
+  it.each(['fr', 'en'])('%s : exactement quatre étapes au lot 2 (l’étape du registre est revenue)', (lang) => {
     const f = finance(lang)
     const steps = Object.keys(f).filter(k => /^HelpStep\d+$/.test(k))
-    // Témoin : les trois étapes existent bien.
-    expect(steps.sort()).toEqual(['HelpStep1', 'HelpStep2', 'HelpStep3'])
-    expect(f.HelpStep4).toBeUndefined()
+    expect(steps.sort()).toEqual(['HelpStep1', 'HelpStep2', 'HelpStep3', 'HelpStep4'])
+    expect(f.HelpStep5).toBeUndefined()
   })
 })
 
@@ -241,11 +240,16 @@ describe('Règle 7 — chroniques', () => {
       fr: "Nouveau coffre pour les finances : le Bilan financier remet en ordre les comptes d'un jour du bureau du bailli, calcule le résultat du jour, et le scribe en dresse l'état.",
       en: "New chest for finances: the Financial Report puts back in order a day's accounts from the Sheriff's office, works out the day's result, and the scribe draws up the statement.",
     },
+    // Lot 2 : texte validé par Greg au mot près (échange 45 C, 46).
+    'finance-register-record': {
+      scope: 'private',
+      type: 'feature',
+      fr: 'Le bailli peut inscrire le bilan du jour au Registre financier, que le dirigeant peut consulter : les comptes jour après jour, la courbe de la trésorerie et les bilans de mi-mandat et de fin de mandat.',
+      en: "The Sheriff can record the day's report in the Financial Register, which the leader can consult: the accounts day by day, the treasury curve and the mid-term and end-of-term reports.",
+    },
   }
-  // La chronique de l'inscription (« Le bailli peut inscrire… ») attend le lot 2 (Greg, 18/12/2026, échange 39).
-  it('finance-register-record n\'est pas publiée au lot 1', () => {
-    expect(entry('finance-report')).toBeTruthy() // le témoin
-    expect(entry('finance-register-record')).toBeUndefined()
+  it('finance-register-record est publiée au lot 2, une seule fois', () => {
+    expect(whatsNew.filter(e => e.id === 'finance-register-record')).toHaveLength(1)
   })
 
   it.each(Object.keys(expected))('%s : portée, type et textes fr et en', (id) => {
