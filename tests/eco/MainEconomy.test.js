@@ -20,12 +20,17 @@ const en = readLocale('en')
 // `scopes` : ce que l'API des inventaires répond (niveaux ouverts au personnage) ; sans ville ni province, pas de Registre des stocks.
 const NO_SCOPES = { success: true, personal: { id: 7, can_write: true }, city: null, province: null }
 
-async function mountPage(locale = 'fr', scopes = NO_SCOPES) {
+// `finance` : ce que GET characters/{id}/finance répond ; sans `read` ni mandat passé, pas de Registre financier.
+const NO_FINANCE = { success: true, province: null, can_record: false, read: null, past_mandates: [] }
+
+async function mountPage(locale = 'fr', scopes = NO_SCOPES, finance = NO_FINANCE) {
   setActivePinia(createPinia())
   http.get.mockImplementation(url => Promise.resolve({
     data: url.endsWith('inventory-scopes')
       ? scopes
-      : { success: true, read: { id: 1, name: 'Artois' }, write: null, prices: { write: null, read: null } },
+      : url.endsWith('/finance')
+        ? finance
+        : { success: true, read: { id: 1, name: 'Artois' }, write: null, prices: { write: null, read: null } },
   }))
   const i18n = createI18n({ legacy: false, locale, messages: { fr, en } })
   const wrapper = mount(MainEconomy, {
@@ -75,17 +80,32 @@ describe('MainEconomy — menu', () => {
     expect(leader.find('[data-testid="stock-registry-link"]').exists()).toBe(true)
   })
 
-  // Registre grisé au lot 1 (Greg, 18/12/2026) : trois étapes, sans « Inscrire au registre ».
-  it('l\'aide « i » du Bilan financier ouvre ses trois étapes, et dit « Confier au scribe » par son nom', async () => {
+  // Registre ouvert au lot 2 : quatre étapes, la dernière pour le bailli (« Inscrire au registre »).
+  it('l\'aide « i » du Bilan financier ouvre ses quatre étapes, et dit « Confier au scribe » et « Inscrire au registre » par leur nom', async () => {
     const w = await mountPage()
     const button = w.find('[data-testid="finance-help"]')
     expect(button.attributes('aria-label')).toBe('Comment fonctionne le Bilan financier ?')
     await button.trigger('click')
     const modal = w.findAllComponents({ name: 'HelpModal' }).find(m => m.props('show'))
     expect(modal.props('title')).toBe('Le Bilan financier')
-    expect(modal.props('steps')).toHaveLength(3)
+    expect(modal.props('steps')).toHaveLength(4)
     expect(modal.props('steps')[2]).toContain('« Confier au scribe »')
-    expect(modal.props('steps').join(' ')).not.toContain('« Inscrire au registre »')
+    expect(modal.props('steps')[3]).toContain('« Inscrire au registre »')
+  })
+
+  it('le Registre financier : lien sous Finances pour le bailli ou le dirigeant, et pour un ancien titulaire ; son aide a six étapes', async () => {
+    expect((await mountPage()).find('[data-testid="finance-registry-link"]').exists()).toBe(false)
+
+    const leader = await mountPage('fr', NO_SCOPES, { ...NO_FINANCE, read: { id: 3, name: 'Artois' } })
+    const labels = leader.findAll('a, [data-testid^="menu-group-"]').map(n => n.text())
+    expect(labels.slice(-4)).toEqual(['Finances', 'Livre des naissances', 'Bilan financier', 'Registre financier'])
+    await leader.find('[data-testid="finance-registry-help"]').trigger('click')
+    const modal = leader.findAllComponents({ name: 'HelpModal' }).find(m => m.props('show'))
+    expect(modal.props('title')).toBe('Le Registre financier')
+    expect(modal.props('steps')).toHaveLength(6)
+
+    const former = await mountPage('en', NO_SCOPES, { ...NO_FINANCE, past_mandates: [{ id: 9 }] })
+    expect(former.find('[data-testid="finance-registry-link"]').text()).toBe('Financial Register')
   })
 
   it('l\'aide « i » du Registre des stocks ouvre ses cinq étapes (comme les autres liens du menu)', async () => {

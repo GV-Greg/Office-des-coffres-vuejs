@@ -15,8 +15,6 @@ import { readLocale } from '../helpers/readLocale'
 */
 vi.mock('notivue', () => ({ push: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }))
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn(), post: vi.fn() } }))
-// Le registre est fermé au lot 1 (Greg, 18/12/2026) : ses règles s'éprouvent interrupteur ouvert (état fermé : financeRegistryClosed.test.js).
-vi.mock('../../src/modules/financeRegistry.js', () => ({ REGISTRY_OPEN: true }))
 
 // ─── Collages inventés ───────────────────────────────────────────────────────
 const DAYS = { fr: ['Mercredi 4 Mars 1474', 'Vendredi 6 Mars 1474'], en: ['Wednesday 4 March 1474', 'Friday 6 March 1474'] }

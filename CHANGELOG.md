@@ -8,6 +8,19 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-19] — Registre financier : « Inscrire au registre » ouvert, et la page du Registre
+
+### Added
+- **Registre financier** (`/app/eco/finances/registre`, avec un compte) : le bailli et le dirigeant relisent les jours inscrits, sur la mise en page du Registre des mines. Le jour montré (◀ ▶, jour par jour dans le mandat, jours vides compris ; d'un jour inscrit au précédent avant le mandat) : comptes par section avec la veille et l'écart, résultat, trésorerie, naissances du jour, et « Confier au scribe » ; ses trois tableaux côte à côte sur un grand écran, et le nombre de jours du mandat sans inscription à gauche de l'export. Dessous, les deux bilans du mandat en deux colonnes, la courbe de la trésorerie et la liste repliée des jours inscrits. La courbe : un trait doré, un trait gris au-dessus des jours sans inscription, une bulle à chaque bout ; survol avec repère, clic (ou flèches et Entrée) pour ouvrir un jour, « Agrandir » pour une grande fenêtre avec trois périodes (30 derniers jours, mandat, tout le registre). Bilans de mi-mandat et de fin de mandat (somme des jours inscrits, couverture dite, ventes d'animaux et naissances de la période), exportables dans la langue de l'interface. Un ancien bailli ou dirigeant relit son mandat en lecture seule. Jamais un auteur. Lien et aide « i » dans le menu (Finances), carte d'accueil, pour qui peut lire.
+- Chronique `finance-register-record` (texte validé par Greg).
+
+### Changed
+- **Bilan financier** : « Inscrire au registre » s'ouvre ; l'interrupteur `REGISTRY_OPEN`, son test et la phrase « L'inscription au registre ouvrira prochainement. » sont retirés (Greg). L'aide « i » retrouve sa vue d'ensemble avec le registre et une quatrième étape pour le bailli. `RegistryUnavailable` ne dit plus que le bilan « reste lisible ».
+- `components/finance/FinanceAccountsCard.vue` sert la page du Registre, sans cadre de carte.
+- Bilans du mandat : la ligne « Ventes d'animaux » reste, à 0,00 écus, quand la période n'a aucune vente (écran et export, Greg).
+- **La Salle des comptes** prend toute la largeur : une colonne par carte, trois au plus par groupe, les groupes sur une rangée, pour que la barre des modules reste visible sans défiler quels que soient les postes (disposition `trio` de `ModuleHomeCards.vue`). Textes des cartes du Bilan des mines, du Bilan des stocks, de la Balance des stocks, du Bilan financier et du Registre financier réécrits dans le ton du jeu, sans « Collez » (Greg).
+- Coffre d'ouverture centré sur la page, aussi sur le Registre des mines.
+
 ## [2026-12-18] — Bilan financier : le bilan d'un jour, et le Registre financier du bailli
 
 ### Added

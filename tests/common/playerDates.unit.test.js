@@ -16,6 +16,7 @@ describe('playerDates — un calendrier par champ', () => {
       customs_requested_at: 'real', customs_in_office_from: 'real', customs_last_report_at: 'real', customs_lapses_at: 'real', // douaniers : actes de l'Office
       grid_drawn_at: 'real', grid_closed_at: 'real', // Grille des lots : gestes faits sur le site
       finance_report_day: 'game', finance_first_day: 'game', finance_recorded_at: 'real', // Bilan financier : jour d'un bilan et du mandat ; moment d'une inscription
+      finance_mandate_from: 'game', finance_mandate_until: 'game', // Registre financier : bornes d'un mandat passé
       processed_at: 'real', revoked_at: 'real',
     })
   })

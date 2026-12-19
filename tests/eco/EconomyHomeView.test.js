@@ -46,18 +46,23 @@ describe('EconomyHomeView — groupes de cartes', () => {
     expect(mountHome({ locale: 'en', stockRegistry: true }).find('[data-testid="card-inventoryRegistry"]').text()).toContain('Stock Registry')
   })
 
-  it('une seule carte = une seule colonne ; deux cartes ou plus = deux colonnes ; les groupes côte à côte, larges de leurs colonnes', () => {
+  // Greg, 19/12/2026 : une colonne par carte, trois au plus, pour que les groupes tiennent sur une rangée de toute la largeur.
+  it('une colonne par carte, trois au plus ; les groupes côte à côte, larges de leurs colonnes', () => {
     const w = mountHome()
     const mines = w.find('[data-testid="economy-home-cards-mines"]')
     const inventories = w.find('[data-testid="economy-home-cards-inventories"]')
     expect(mines.classes()).toContain('grid-cols-1')
     expect(mines.classes()).not.toContain('tablet:grid-cols-2') // une seule carte : une seule colonne
     expect(inventories.classes()).toContain('tablet:grid-cols-2')
-    expect(inventories.classes()).not.toContain('desktop:grid-cols-3')
+    expect(inventories.classes()).not.toContain('laptop:grid-cols-3')
     // largeur proportionnelle aux colonnes : 1 pour Mines, 2 pour Inventaires
-    expect(w.find('[data-testid="economy-group-mines"]').attributes('style')).toContain('flex: 1 1 15rem')
-    expect(w.find('[data-testid="economy-group-inventories"]').attributes('style')).toContain('flex: 2 1 30rem')
-    // avec le registre (mines : 2 cartes), le groupe Mines passe lui aussi à deux colonnes
+    expect(w.find('[data-testid="economy-group-mines"]').attributes('style')).toContain('flex: 1 1 13rem')
+    expect(w.find('[data-testid="economy-group-inventories"]').attributes('style')).toContain('flex: 2 1 26rem')
+    // avec le Registre des stocks (Inventaires : 3 cartes), le groupe passe à trois colonnes
+    const withStocks = mountHome({ stockRegistry: true })
+    expect(withStocks.find('[data-testid="economy-home-cards-inventories"]').classes()).toContain('laptop:grid-cols-3')
+    expect(withStocks.find('[data-testid="economy-group-inventories"]').attributes('style')).toContain('flex: 3 1 39rem')
+    // avec le registre des mines (Mines : 2 cartes), le groupe Mines passe à deux colonnes
     const withRegistry = mountHome({ read: true })
     expect(withRegistry.find('[data-testid="economy-home-cards-mines"]').classes()).toContain('tablet:grid-cols-2')
   })

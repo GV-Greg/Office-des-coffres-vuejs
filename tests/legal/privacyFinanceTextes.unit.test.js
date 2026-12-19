@@ -124,13 +124,13 @@ describe('« Vos données, outil par outil » — Bilan financier et Registre fi
 })
 
 describe('Aide « i » du Bilan financier', () => {
-  // Lot 1, registre grisé (Greg, 18/12/2026, échange 37) : trois étapes, l’étape 4 (le registre) revient au lot 2.
-  it.each(['fr', 'en'])('%s : titre, but, vue d’ensemble et trois étapes — pas de quatrième', (lang) => {
+  // Lot 2, registre ouvert (échange 45, 46) : quatre étapes, la quatrième pour le bailli.
+  it.each(['fr', 'en'])('%s : titre, but, vue d’ensemble et quatre étapes — pas de cinquième', (lang) => {
     const f = finance(lang)
-    for (const key of ['HelpTitle', 'HelpPurpose', 'HelpOverview', 'HelpStep1', 'HelpStep2', 'HelpStep3']) {
+    for (const key of ['HelpTitle', 'HelpPurpose', 'HelpOverview', 'HelpStep1', 'HelpStep2', 'HelpStep3', 'HelpStep4']) {
       expect(filled(f[key]), key).toBe(true)
     }
-    expect(f.HelpStep4).toBeUndefined()
+    expect(f.HelpStep5).toBeUndefined()
   })
 
   it('EN : à l’étape 3, le bouton porte le libellé anglais du site', () => {
@@ -146,11 +146,11 @@ describe('Aide « i » du Bilan financier', () => {
     expect(f.HelpStep3).toContain(f.ExportButton)
   })
 
-  it.each(['fr', 'en'])('%s : ni la vue d’ensemble ni les étapes ne promettent l’inscription au registre', (lang) => {
+  it.each(['fr', 'en'])('%s : la quatrième étape nomme les deux boutons par leur libellé, et le registre', (lang) => {
     const f = finance(lang)
-    const help = [f.HelpOverview, f.HelpStep1, f.HelpStep2, f.HelpStep3].join(' ')
-    expect(help).not.toContain(f.RegistryRecord)
-    expect(help).not.toMatch(lang === 'fr' ? /Registre financier/ : /Financial Register/)
+    expect(f.HelpStep4).toContain(f.RegistryRecord)
+    expect(f.HelpStep4).toContain(f.ExportButton)
+    expect(f.HelpOverview).toMatch(lang === 'fr' ? /Registre financier/ : /Financial Register/)
   })
 })
 
@@ -198,12 +198,13 @@ describe('Chroniques — Bilan financier et Registre financier', () => {
     expect(filled(e.en)).toBe(true)
   })
 
-  // Registre grisé au lot 1 (Greg, 18/12/2026, échange 39) : la chronique de l’inscription attend le lot 2.
-  it('finance-register-record attend le lot 2 ; finance-report est unique et datée', () => {
-    expect(entry('finance-report')).toBeTruthy() // le témoin
-    expect(entry('finance-register-record')).toBeUndefined()
-    expect(whatsNew.filter(e => e.id === 'finance-report')).toHaveLength(1)
-    expect(entry('finance-report').date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  // Lot 2 : la chronique de l’inscription est publiée, pour les joueurs avec un compte.
+  it('finance-register-record et finance-report : uniques et datées ; l’inscription est réservée aux joueurs avec un compte', () => {
+    for (const id of ['finance-report', 'finance-register-record']) {
+      expect(whatsNew.filter(e => e.id === id)).toHaveLength(1)
+      expect(entry(id).date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    }
+    expect(entry('finance-register-record').scope).toBe('private')
   })
 
   it('aucune chronique ne parle du forum', () => {

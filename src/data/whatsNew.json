@@ -158,5 +158,13 @@
     "type": "feature",
     "fr": "Nouveau coffre pour les finances : le Bilan financier remet en ordre les comptes d'un jour du bureau du bailli, calcule le résultat du jour, et le scribe en dresse l'état.",
     "en": "New chest for finances: the Financial Report puts back in order a day's accounts from the Sheriff's office, works out the day's result, and the scribe draws up the statement."
+  },
+  {
+    "id": "finance-register-record",
+    "date": "2026-12-18",
+    "scope": "private",
+    "type": "feature",
+    "fr": "Le bailli peut inscrire le bilan du jour au Registre financier, que le dirigeant peut consulter : les comptes jour après jour, la courbe de la trésorerie et les bilans de mi-mandat et de fin de mandat.",
+    "en": "The Sheriff can record the day's report in the Financial Register, which the leader can consult: the accounts day by day, the treasury curve and the mid-term and end-of-term reports."
   }
 ]

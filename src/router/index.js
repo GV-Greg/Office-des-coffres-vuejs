@@ -230,6 +230,14 @@ const router = createRouter({
           component: () => import('@/views/modules/economy/EconomyFinanceReport.vue'),
         },
         {
+          // Le Registre financier (lot 2) : les jours inscrits par le bailli, lus par lui et le dirigeant ; un ancien titulaire relit son
+          // mandat. Connecté ; le droit de lecture vient du serveur (GET characters/{id}/finance), le lien du menu le suit.
+          path: 'finances/registre',
+          name: 'economy-finance-registry',
+          component: () => import('@/views/modules/economy/EconomyFinanceRegistry.vue'),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
+        {
           // La Balance des stocks : compare deux inventaires collés (fil inventaire-comparaison). Public, ne stocke rien.
           path: 'balance',
           name: 'economy-inventory-balance',

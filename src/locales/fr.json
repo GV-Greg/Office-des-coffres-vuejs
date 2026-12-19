@@ -681,15 +681,15 @@
     "Cards": {
       "mines": {
         "Name": "Bilan des mines",
-        "Description": "Collez le relevé hebdomadaire de vos mines : l'Office en dresse le bilan et prépare le compte rendu de la semaine."
+        "Description": "Confiez au scribe le relevé de la semaine : l'Office dresse le bilan de vos mines et en rédige le compte rendu."
       },
       "inventory": {
         "Name": "Bilan des stocks",
-        "Description": "Collez un inventaire pour le classer par catégorie, le trier et en rédiger l'état pour vos marchands."
+        "Description": "Confiez votre inventaire au scribe et rangez chaque denrée dans une catégorie, afin d'avoir un bilan propre."
       },
       "balance": {
         "Name": "Balance des stocks",
-        "Description": "Posez votre nouvel inventaire sur les balances : l'Office pèse ce qui a gagné, perdu ou disparu par rapport à un ancien inventaire."
+        "Description": "Posez votre nouvel inventaire sur les balances : l'Office pèse ce qui a gagné, perdu ou disparu depuis l'ancien."
       },
       "inventoryRegistry": {
         "Name": "Registre des stocks",

@@ -9,6 +9,7 @@
   import { useAuthStore } from '@/stores/authStore'
   import useMineAccess from '@/use/useMineAccess'
   import { useInventoryStore } from '@/stores/inventoryStore'
+  import useFinance from '@/use/useFinance'
 
   const { t } = useI18n()
   const authStore = useAuthStore()
@@ -21,7 +22,9 @@
   const showBirthsHelp = ref(false)
   const birthsHelpSteps = computed(() => [1, 2, 3, 4].map(n => t(`EconomyBirths.HelpStep${n}`)))
   const showFinanceHelp = ref(false)
-  const financeHelpSteps = computed(() => [1, 2, 3].map(n => t(`EconomyFinance.HelpStep${n}`)))
+  const financeHelpSteps = computed(() => [1, 2, 3, 4].map(n => t(`EconomyFinance.HelpStep${n}`)))
+  const showFinanceRegistryHelp = ref(false)
+  const financeRegistryHelpSteps = computed(() => [1, 2, 3, 4, 5, 6].map(n => t(`EconomyFinanceRegistry.HelpStep${n}`)))
   const inventoryHelpSteps = computed(() => [...[1, 2, 3, 4, 5].map(n => t(`EconomyInventory.HelpStep${n}`)), t('EconomyReserves.Help')])
   const balanceHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyBalance.HelpStep${n}`)))
   const stockRegistryHelpSteps = computed(() => [1, 2, 3, 4, 5].map(n => t(`EconomyInventoryRegistry.HelpStep${n}`)))
@@ -46,13 +49,19 @@
   watch(() => (authStore.isLoggedIn ? authStore.activeCharacter?.id : null), id => { if (id) inventoryStore.loadScopes() }, { immediate: true })
   const canReadStockRegistry = computed(() => inventoryStore.serverMode && !!(inventoryStore.scopes?.city || inventoryStore.scopes?.province))
 
+  // Registre financier (lot 2) : le lien n'apparaît qu'au bailli et au dirigeant, ou à un ancien titulaire — la règle vient de l'API
+  // (GET characters/{id}/finance : `read`, `past_mandates`), la même ressource partagée que la page du Bilan financier.
+  const { rights: financeRights, ready: financeReady } = useFinance(() => (authStore.isLoggedIn ? authStore.activeCharacter?.id ?? null : null))
+  const canReadFinanceRegistry = computed(() => !!financeRights.value?.read || (financeRights.value?.past_mandates?.length ?? 0) > 0)
+
   // Le menu et l'accueil attendent TOUS les droits : sinon un lien ou une carte surgit après les autres.
-  const menuReady = computed(() => ready.value && inventoryStore.scopesReady)
+  const menuReady = computed(() => ready.value && inventoryStore.scopesReady && financeReady.value)
 
   // EconomyHomeView injecte ces valeurs pour éviter un double appel API (même pattern qu'Animation).
   provide('economyAccess', access)
   provide('economyAccessReady', menuReady)
   provide('economyStockRegistryAccess', canReadStockRegistry)
+  provide('economyFinanceRegistryAccess', canReadFinanceRegistry)
 </script>
 
 <template>
@@ -182,6 +191,23 @@
             <v-icon name="fa-info-circle" scale="0.9" />
           </button>
         </div>
+
+        <div v-if="canReadFinanceRegistry" class="inline-flex items-center gap-1.5 mt-2">
+          <RouterLink :to="{ name: 'economy-finance-registry' }" class="inline-flex items-center font-bold text-yellow-700" data-testid="finance-registry-link">
+            <v-icon name="gi-chest" scale="2" class="mr-1"/>
+            {{ t('EconomyFinanceRegistry.MenuLink') }}
+          </RouterLink>
+          <button
+            type="button"
+            @click="showFinanceRegistryHelp = true"
+            class="help-btn text-slate-600 dark:text-slate-600 hover:text-yellow-600 dark:hover:text-yellow-500"
+            :aria-label="t('EconomyFinanceRegistry.HelpButton')"
+            :title="t('EconomyFinanceRegistry.HelpButton')"
+            data-testid="finance-registry-help"
+          >
+            <v-icon name="fa-info-circle" scale="0.9" />
+          </button>
+        </div>
       </ModuleMenu>
       <div class="w-full laptop:w-auto laptop:flex-1 laptop:min-w-0 mt-2 laptop:mt-0 laptop:ml-2 p-1">
         <InnerPageLoader accent="gold"><RouterView /></InnerPageLoader>
@@ -241,6 +267,15 @@
       :overview="t('EconomyFinance.HelpOverview')"
       :steps="financeHelpSteps"
       @close="showFinanceHelp = false"
+    />
+
+    <HelpModal
+      :show="showFinanceRegistryHelp"
+      :title="t('EconomyFinanceRegistry.HelpTitle')"
+      :purpose="t('EconomyFinanceRegistry.HelpPurpose')"
+      :overview="t('EconomyFinanceRegistry.HelpOverview')"
+      :steps="financeRegistryHelpSteps"
+      @close="showFinanceRegistryHelp = false"
     />
 
     <HelpModal
