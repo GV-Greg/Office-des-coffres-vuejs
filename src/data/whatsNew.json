@@ -166,5 +166,13 @@
     "type": "feature",
     "fr": "Le bailli peut inscrire le bilan du jour au Registre financier, que le dirigeant peut consulter : les comptes jour après jour, la courbe de la trésorerie et les bilans de mi-mandat et de fin de mandat.",
     "en": "The Sheriff can record the day's report in the Financial Register, which the leader can consult: the accounts day by day, the treasury curve and the mid-term and end-of-term reports."
+  },
+  {
+    "id": "economy-birth-multiplier",
+    "date": "2026-12-19",
+    "scope": "public",
+    "type": "improvement",
+    "fr": "Livre des naissances : plus de limite à 4 naissances ! Choisissez combien de fois l'opération est répétée, jusqu'à dix, et le bailli sait d'un coup combien de sacs préparer pour mettre les bêtes à la disposition des éleveurs.",
+    "en": "Birth Register: no more 4-birth limit! Choose how many times the operation is repeated, up to ten, and the Sheriff knows at once how many sacks to prepare to make the animals available to breeders."
   }
 ]
