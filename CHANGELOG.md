@@ -8,6 +8,11 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-19] — Chronique du multiplicateur du Livre des naissances
+
+### Added
+- Entrée `economy-birth-multiplier` au registre des améliorations (`src/data/whatsNew.json`, publique) : « plus de limite à 4 naissances ». Annoncée sur Discord au déploiement.
+
 ## [2026-12-19] — Livre des naissances : le multiplicateur, et la ligne qui s'ouvre
 
 ### Added
