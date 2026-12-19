@@ -667,7 +667,7 @@ describe('Règle 8 — l\'export (« Confier au scribe »)', () => {
     expect(body).toContain('Veille : 200,00 écus · écart : +200,00 écus')
     expect(body).toContain('701 Vente de blé : 600,00 (veille : 500,00, écart : +100,00)')
     expect(body).toContain('[b]Les naissances du jour[/b]')
-    expect(body).toContain('Vache × 2 : 30 écus')
+    expect(body).toContain('2 vaches : 30 écus')
   })
 
   it('bailli, mais la lecture du jour échoue : l\'export part sans veille ni naissances', async () => {

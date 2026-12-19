@@ -9,6 +9,10 @@
 export const MAX_BATCH = 4
 export const BATCH_SIZES = Object.freeze(Array.from({ length: MAX_BATCH }, (_, i) => i + 1))
 
+/** Le multiplicateur : une même opération répétée le même jour, de × 1 à × MAX_TIMES. Chaque opération garde son propre arrondi. */
+export const MAX_TIMES = 10
+export const TIMES = Object.freeze(Array.from({ length: MAX_TIMES }, (_, i) => i + 1))
+
 const LARGE = { maize: [45, 4], wheat: [3, 1] }
 const MEDIUM = { maize: [35, 4], wheat: [7, 3] }
 
