@@ -115,8 +115,9 @@ describe('le calculateur, avec un poste', () => {
     await flushPromises()
 
     expect(http.post).toHaveBeenCalledWith('characters/7/livestock/births',
-      { born_on: '2026-11-27', species: 'pig', ingredient: 'wheat', quantity: 3, taken: 5, wasted: 0 }, expect.anything())
-    expect(find(w, 'births-record-done').exists()).toBe(true)
+      { born_on: '2026-11-27', species: 'pig', ingredient: 'wheat', quantity: 3, times: 1, taken: 5, wasted: 0 }, expect.anything())
+    // La confirmation est l'alerte seule : plus de « Inscrite. » à côté du bouton (Greg, 19/12/2026).
+    expect(find(w, 'births-record-done').exists()).toBe(false)
     // La réponse simulée date la naissance du 20/11 : le registre s'y place.
     expect(find(w, 'births-day').text()).toBe('20/11/1474')
   })
@@ -145,7 +146,7 @@ describe('le registre des naissances, un jour à la fois', () => {
     await find(w, 'births-older').trigger('click')
 
     expect(find(w, 'births-day').text()).toBe('20/11/1474')
-    expect(find(w, 'births-row').text()).toContain('Cochon × 3')
+    expect(find(w, 'births-row').text()).toContain('3 cochons')
     expect(find(w, 'births-total').text()).toBe('50 écus')
     expect(find(w, 'births-total-animals').text()).toBe('3 animaux nés')
     expect(find(w, 'births-unpriced').exists()).toBe(false)

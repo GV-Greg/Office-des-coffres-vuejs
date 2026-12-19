@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { push } from 'notivue'
 import { apiMessage } from '@/stores/mandateStore'
 import { formatFieldDate } from '@/modules/playerDates'
-import { FEEDS, feedSetForDay, birthValue, summarizeBirths, ecusChoice } from '@/modules/livestock'
+import { FEEDS, feedSetForDay, birthTotals, birthLabel, birthValue, summarizeBirths, ecusChoice } from '@/modules/livestock'
 import AccessLoader from '@/components/loading/AccessLoader.vue'
 import ReportCard from '@/components/customs/ReportCard.vue'
 
@@ -64,11 +64,29 @@ const newer = computed(() => days.value[position.value + 1] ?? null)
 watch(shown, value => {
   if (value && !day.value) day.value = today.value ?? days.value[days.value.length - 1] ?? value.window?.to ?? null
 }, { immediate: true })
-// Une naissance qu'on vient d'inscrire se montre : le registre va à son jour.
+// Une naissance qu'on vient d'inscrire se montre : le registre va à son jour, sa ligne s'ouvre puis l'éclat doré s'éteint
+// (tailwind.config.js, `birth-open` et `birth-glow`). UNE fois : quitter le jour puis y revenir ne rejoue rien. Pendant
+// l'ouverture, la ligne est inerte (son bouton « Retirer » ne prend pas le focus avant d'être visible). Sans mouvement
+// demandé par le système, rien n'est joué ni rendu inerte.
+const opening = ref(null)
+const glowing = ref(null)
+let playingDay = null // le jour où l'animation joue
+const moves = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 watch(() => {
   const fresh = births.value.find(b => b.id === props.freshId)
   return fresh ? `${fresh.id}|${fresh.born_on}` : ''
-}, key => { if (key) day.value = key.split('|')[1] })
+}, key => {
+  if (!key) return
+  const [id, bornOn] = key.split('|')
+  day.value = bornOn
+  if (moves()) { opening.value = Number(id); glowing.value = Number(id); playingDay = bornOn }
+})
+// Quitter le jour pendant l'animation l'arrête pour de bon (la ligne démontée ne dit jamais qu'elle a fini).
+watch(day, value => { if (value !== playingDay) { opening.value = null; glowing.value = null } })
+function animationEnded(event) {
+  if (event.animationName === 'birth-open') opening.value = null
+  if (event.animationName === 'birth-glow') glowing.value = null
+}
 watch(day, () => { confirming.value = null })
 
 const dayBirths = computed(() => births.value.filter(b => b.born_on === day.value))
@@ -80,7 +98,9 @@ const num = value => value.toLocaleString(locale.value, { maximumFractionDigits:
 const birthDay = value => formatFieldDate('livestock_birth_day', value, locale.value)
 const priceDay = value => formatFieldDate('livestock_price_from', value, locale.value)
 const mandateDay = (field, value) => formatFieldDate(field, value, locale.value)
-const speciesName = key => t(`EconomyBirths.Species.${key}`)
+// Une ligne par inscription, en totaux : « 12 vaches », jamais le détail du multiplicateur.
+const totals = birth => birthTotals(birth)
+const countLabel = birth => birthLabel(birth, t)
 const unit = key => t(`EconomyBirths.Units.${key}`)
 const ecus = amount => t('EconomyBirths.History.Ecus', { amount: num(amount) }, ecusChoice(amount, locale.value))
 const value = birth => birthValue(birth, prices.value)
@@ -104,7 +124,7 @@ async function remove(birth) {
 <template>
   <!-- La même carte que le calculateur : la date entre ◀ ▶, un tableau à en-tête de la signature avec sa ligne Total, et au bas
        les prix du jour. Corps clair dans les deux thèmes : couleurs posées en `dark:` (règle globale `.dark p`). -->
-  <ReportCard :title="t('EconomyBirths.History.CardTitle')" tone="gold" fill testid="births-ledger">
+  <ReportCard :title="t('EconomyBirths.History.CardTitle')" tone="gold" fill :level="2" testid="births-ledger">
     <div v-if="pastMandates.length" class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <label class="flex min-w-0 items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-800">
         {{ t('EconomyBirths.History.Mandate') }}
@@ -146,26 +166,41 @@ async function remove(birth) {
         </thead>
         <tbody class="tabular-nums">
           <template v-for="birth in dayBirths" :key="birth.id">
-            <tr class="ledger-row" :class="{ 'is-fresh': birth.id === freshId }" data-testid="births-row">
-              <td class="whitespace-nowrap !py-2 font-bold">{{ speciesName(birth.species) }} × {{ birth.quantity }}</td>
-              <td class="!py-2">
-                {{ num(birth.taken) }} {{ unit(birth.ingredient) }}
-                <span v-if="birth.wasted > 0" class="block text-xs text-slate-600">{{ t('EconomyBirths.Lost', { waste: num(birth.wasted) }) }}</span>
+            <!-- Chaque cellule porte une grille d'une rangée : c'est elle qui s'ouvre (une ligne de tableau ne s'anime pas en hauteur). -->
+            <tr
+              class="ledger-row"
+              :class="{ 'motion-safe:animate-birth-glow': glowing === birth.id }"
+              :inert="opening === birth.id || undefined"
+              data-testid="births-row"
+              @animationend="animationEnded"
+            >
+              <td class="whitespace-nowrap !py-2 font-bold">
+                <div class="ledger-cell" :class="{ 'motion-safe:animate-birth-open': opening === birth.id }"><div class="min-h-0" :class="{ 'overflow-hidden': opening === birth.id }">{{ countLabel(birth) }}</div></div>
               </td>
-              <td class="whitespace-nowrap !py-2 text-right font-bold">{{ value(birth) === null ? t('EconomyBirths.History.Unpriced') : ecus(value(birth)) }}</td>
+              <td class="!py-2">
+                <div class="ledger-cell" :class="{ 'motion-safe:animate-birth-open': opening === birth.id }"><div class="min-h-0" :class="{ 'overflow-hidden': opening === birth.id }">
+                  {{ num(totals(birth).taken) }} {{ unit(birth.ingredient) }}
+                  <span v-if="totals(birth).wasted > 0" class="block text-xs text-slate-600">{{ t('EconomyBirths.Lost', { waste: num(totals(birth).wasted) }) }}</span>
+                </div></div>
+              </td>
+              <td class="whitespace-nowrap !py-2 text-right font-bold">
+                <div class="ledger-cell" :class="{ 'motion-safe:animate-birth-open': opening === birth.id }"><div class="min-h-0" :class="{ 'overflow-hidden': opening === birth.id }">{{ value(birth) === null ? t('EconomyBirths.History.Unpriced') : ecus(value(birth)) }}</div></div>
+              </td>
               <td class="w-px !py-1 text-right">
+                <div class="ledger-cell" :class="{ 'motion-safe:animate-birth-open': opening === birth.id }"><div class="min-h-0" :class="{ 'overflow-hidden': opening === birth.id }">
                 <button
                   v-if="birth.can_withdraw"
                   type="button"
                   class="odc-btn odc-btn--soft odc-btn--rect odc-btn--icon odc-btn--sm odc--red"
                   :disabled="confirming === birth.id"
-                  :aria-label="t('EconomyBirths.History.WithdrawLabel', { species: speciesName(birth.species), n: birth.quantity })"
+                  :aria-label="t('EconomyBirths.History.WithdrawLabel', { label: countLabel(birth) })"
                   :title="t('EconomyBirths.History.Withdraw')"
                   data-testid="births-withdraw"
                   @click="confirming = birth.id"
                 >
                   <v-icon name="fa-trash-alt" scale="0.9" aria-hidden="true" />
                 </button>
+                </div></div>
               </td>
             </tr>
             <tr v-if="confirming === birth.id" class="ledger-row">
@@ -215,7 +250,7 @@ async function remove(birth) {
   .ledger-row { border-bottom: 1px solid #e7d7c1; }
   .ledger-row:hover { background-color: #ffffff; }
   .ledger-total { background: linear-gradient(180deg, #a16207 0%, #713f12 100%); color: #ffffff; }
-  /* La naissance qu'on vient d'inscrire : un éclat doré, une fois (charte §8). */
-  .is-fresh { animation: fresh 2.4s ease 1 both; }
-  @keyframes fresh { 0%, 40% { background-color: #e9d5b5; } 100% { background-color: transparent; } }
+  /* La grille d'une rangée de chaque cellule : à sa hauteur au repos ; l'ouverture d'une naissance neuve l'anime de 0fr à 1fr
+     (tailwind.config.js, `birth-open`). */
+  .ledger-cell { display: grid; grid-template-rows: 1fr; }
 </style>

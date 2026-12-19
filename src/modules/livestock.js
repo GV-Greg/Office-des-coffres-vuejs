@@ -23,10 +23,30 @@ export function feedSetForDay(sets, day) {
 /** Prix d'une unité de nourriture ce jour-là, ou null si aucun n'est inscrit. */
 export const feedPrice = (sets, day, feed) => feedSetForDay(sets, day)?.prices?.[feed] ?? null
 
+/**
+ * Les totaux d'une inscription : `quantity`, `taken` et `wasted` valent pour UNE opération du jeu, `times` dit combien de fois elle
+ * a été faite ce jour-là (absent sur les lignes d'avant le multiplicateur : × 1). 🔴 Tout total de naissances passe par ici.
+ * @returns {{ animals: number, taken: number, wasted: number }}
+ */
+export function birthTotals(birth) {
+  const times = birth.times ?? 1
+  return {
+    animals: birth.quantity * times,
+    taken: birth.taken * times,
+    wasted: Math.round(birth.wasted * times * 100) / 100,
+  }
+}
+
+/** Le libellé d'une inscription, en totaux et accordé : « 12 vaches », « 1 ruche » (livre, Registre financier, exports). */
+export function birthLabel(birth, t) {
+  const n = birthTotals(birth).animals
+  return t(`EconomyBirths.Count.${birth.species}`, { n }, n)
+}
+
 /** Ce qu'une naissance a coûté en écus (nourriture prise × prix du jour), ou null sans prix. */
 export function birthValue(birth, sets) {
   const price = feedPrice(sets, birth.born_on, birth.ingredient)
-  return price === null ? null : Math.round(birth.taken * price * 100) / 100
+  return price === null ? null : Math.round(birthTotals(birth).taken * price * 100) / 100
 }
 
 /**
@@ -40,8 +60,9 @@ export function summarizeBirths(births, sets) {
     const row = bySpecies.get(birth.species)
       ?? { species: birth.species, animals: 0, feeds: {}, cost: 0, unpriced: 0 }
     const value = birthValue(birth, sets)
-    row.animals += birth.quantity
-    row.feeds[birth.ingredient] = (row.feeds[birth.ingredient] ?? 0) + birth.taken
+    const totals = birthTotals(birth)
+    row.animals += totals.animals
+    row.feeds[birth.ingredient] = (row.feeds[birth.ingredient] ?? 0) + totals.taken
     if (value === null) row.unpriced += 1
     else row.cost = Math.round((row.cost + value) * 100) / 100
     bySpecies.set(birth.species, row)

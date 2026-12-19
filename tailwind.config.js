@@ -104,6 +104,10 @@ export default {
         'level-from-right': 'level-from-right .45s ease-out 1 both',
         'level-from-left': 'level-from-left .45s ease-out 1 both',
         'level-halo': 'level-halo 1.8s ease-out 1 both',
+        // La naissance qu'on vient d'inscrire (BirthLedger, 19/12/2026, forme choisie par Greg) : sa ligne s'ouvre en fondu, puis
+        // l'éclat doré s'éteint. Une fois, derrière `motion-safe:`. Durées acceptées par Greg à l'écran (0,4 s et 2,4 s).
+        'birth-open': 'birth-open .4s ease-out 1 both',
+        'birth-glow': 'birth-glow 2.4s ease .4s 1 both',
       },
       keyframes: {
         'character-name': {
@@ -125,6 +129,15 @@ export default {
         'character-halo': {
           from: { boxShadow: '0 0 0 4px rgba(167,139,250,.75), 0 0 18px 4px rgba(139,92,246,.8)' },
           to: { boxShadow: '0 0 0 4px rgba(167,139,250,0), 0 0 18px 4px rgba(139,92,246,0)' },
+        },
+        // Hauteur réelle du contenu, sans valeur devinée : la grille passe d'une rangée nulle (0fr) à sa hauteur (1fr).
+        'birth-open': {
+          from: { gridTemplateRows: '0fr', opacity: '0' },
+          to: { gridTemplateRows: '1fr', opacity: '1' },
+        },
+        'birth-glow': {
+          '0%, 40%': { backgroundColor: '#e9d5b5' },
+          '100%': { backgroundColor: 'transparent' },
         },
       },
     },

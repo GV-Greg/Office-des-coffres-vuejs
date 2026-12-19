@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { parseFinanceReport, parseLivestock, sectionMismatches, resultMismatch, toRegisterReport } from '@/modules/financeParser'
 import { compareWithPrevious } from '@/modules/financeCompare'
 import { financeToBBcode } from '@/modules/financeBBcode'
-import { birthValue, summarizeBirths, ecusChoice } from '@/modules/livestock'
+import { birthValue, birthLabel as labelOfBirth, summarizeBirths, ecusChoice } from '@/modules/livestock'
 import { formatFieldDate } from '@/modules/playerDates'
 import useFinance from '@/use/useFinance'
 import ChestLoader from '@/components/loading/ChestLoader.vue'
@@ -97,7 +97,7 @@ const birthCost = birth => {
   const value = birthValue(birth, context.value?.prices ?? [])
   return value === null ? t('EconomyBirths.History.Unpriced') : ecus(value)
 }
-const birthLabel = birth => `${t(`EconomyBirths.Species.${birth.species}`)} × ${birth.quantity}`
+const birthLabel = birth => labelOfBirth(birth, t)
 
 // ─── Inscription ─────────────────────────────────────────────────────────────
 const recording = ref(false)

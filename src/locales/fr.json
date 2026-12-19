@@ -961,15 +961,24 @@
     "HelpPurpose": "Le Livre des naissances calcule ce que coûtent les animaux avant de les faire naître en jeu.",
     "HelpOverview": "Le jeu prend un nombre entier de sacs, de brins ou de baies, arrondi au supérieur : ce qui dépasse est perdu. Sans poste de bailli, rien n'est enregistré.",
     "HelpStep1": "Choisissez l'espèce, puis ce qui la nourrit : un seul ingrédient à la fois.",
-    "HelpStep2": "Choisissez le nombre d'animaux, de 1 à 4.",
+    "HelpStep2": "Choisissez le nombre d'animaux, de 1 à 4, puis combien de fois vous faites cette naissance le même jour (de × 1 à × 10). Chaque fois coûte ce que coûte un lot.",
+    "TimesLabel": "Nombre de fois",
+    "Total": "Au total : {births}, {taken} {unit}",
+    "Count": {
+      "cow": "{n} vache | {n} vaches",
+      "goat": "{n} chèvre | {n} chèvres",
+      "sheep": "{n} mouton | {n} moutons",
+      "ewe": "{n} brebis | {n} brebis",
+      "pig": "{n} cochon | {n} cochons",
+      "bees": "{n} ruche | {n} ruches"
+    },
     "HelpStep3": "Lisez ce qu'il faut prévoir, et comparez les quatre lots. Le sac dessiné est le dernier que vous ouvrez : sa partie hachurée est perdue.",
     "NotConfigured": "Aucune espèce animale n'est configurée pour la province : {province}.",
     "Configure": "Définir les espèces dans Mon bureau",
     "Record": {
       "Day": "Née le",
-      "Save": "Inscrire la naissance",
+      "Save": "Enregistrer la naissance",
       "Saved": "Naissance inscrite au Livre.",
-      "Done": "Inscrite.",
       "NoPrice": "Aucun prix de la nourriture à cette date."
     },
     "History": {
@@ -990,7 +999,7 @@
       "Withdrawn": "Naissance retirée du Livre.",
       "Cancel": "Annuler",
       "Confirm": "Confirmer",
-      "WithdrawLabel": "Retirer la naissance : {species} × {n}",
+      "WithdrawLabel": "Retirer la naissance : {label}",
       "DayTitle": "Naissances du",
       "Older": "Jour précédent",
       "Newer": "Jour suivant",
@@ -1002,7 +1011,7 @@
       "Total": "Total",
       "CardTitle": "Registre des naissances"
     },
-    "HelpStep4": "Bailli en poste : « Inscrire la naissance » l'ajoute au registre de la province, sur la même page ; elle s'y retire le jour même. Les espèces et les prix de la nourriture se règlent dans Mon bureau.",
+    "HelpStep4": "Bailli en poste : « Enregistrer la naissance » l'ajoute au registre de la province, sur la même page ; elle s'y retire le jour même. Les espèces et les prix de la nourriture se règlent dans Mon bureau.",
     "CalculatorTitle": "Préparer une naissance",
     "PriceMany": "Payé par l'éleveur : {total} ({n} × {price})",
     "FoodCost": "Coût : {real} {unit} à {price} l'unité, soit {total}",

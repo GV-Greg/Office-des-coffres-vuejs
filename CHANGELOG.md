@@ -8,6 +8,19 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-19] — Livre des naissances : le multiplicateur, et la ligne qui s'ouvre
+
+### Added
+- **Multiplicateur** : liste « Nombre de fois » (× 1 à × 10) à côté de la date « Née le », ou seule au bas de la carte sans inscription (aussi sans compte). Le lot reste calculé par opération, comme dans le jeu, puis tout est multiplié : ligne « Au total : 12 naissances, 135 sacs de maïs », perte, prix payé par l'éleveur et coût de la nourriture. À × 1, la page est celle d'avant. L'inscription envoie les valeurs d'une opération et `times`.
+- **Animation de naissance** : la ligne qu'on vient d'inscrire s'ouvre en haut de son jour (0,4 s), puis l'éclat doré s'éteint (2,4 s) ; une fois, jamais au retour sur le jour, ligne inerte pendant l'ouverture, derrière `motion-safe:` (`birth-open`, `birth-glow` dans `tailwind.config.js`). L'ancien éclat, qui se rejouait, est retiré.
+- `birthTotals` et `birthLabel` (`modules/livestock.js`) : seuls calculs des totaux et du libellé d'une naissance. Une ligne sans `times` vaut × 1.
+
+### Changed
+- **Livre, Registre financier, Bilan financier et leurs exports** : une ligne par inscription, en totaux et accordée (« 12 vaches », « 1 ruche » ; EN « 12 cows », « 1 beehive »), anciennes lignes comprises ; totaux d'animaux et de nourriture multipliés.
+- Bouton « Enregistrer la naissance » (EN « Save the birth »), vert, icône `fa-save` au lieu de la plume ; « Inscrite. » retiré à côté du bouton (l'alerte suffit). Aide (étapes 2 et 4) mise à jour.
+- Contraste de « rien de perdu » porté au-dessus de 4,5:1 (`#166534` sur la case, `#f0fdf4` sur la case choisie).
+- `ReportCard` prend un niveau de titre (`level`, 3 par défaut) : les deux cartes du Livre des naissances passent en `h2`, même apparence.
+
 ## [2026-12-19] — Registre financier : « Inscrire au registre » ouvert, et la page du Registre
 
 ### Added

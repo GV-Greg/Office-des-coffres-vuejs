@@ -8,7 +8,7 @@
   import { SECTIONS, dayResult } from '@/modules/financeParser'
   import { compareWithPrevious, formatCents, formatGameDay } from '@/modules/financeCompare'
   import { financeToBBcode, financePeriodToBBcode } from '@/modules/financeBBcode'
-  import { summarizeBirths, birthValue, ecusChoice } from '@/modules/livestock'
+  import { summarizeBirths, birthValue, birthLabel as labelOfBirth, ecusChoice } from '@/modules/livestock'
   import {
     shiftDay, daysBetween, viewOf, daysWithoutInscription, latestDay, reportOf, mandateBilans, treasurySeries, neighbourDay, animalSales,
   } from '@/modules/financeRegistryReading'
@@ -140,7 +140,7 @@
     const value = birthValue(birth, prices)
     return value === null ? t('EconomyBirths.History.Unpriced') : ecus(value)
   }
-  const birthLabel = birth => `${t(`EconomyBirths.Species.${birth.species}`)} × ${birth.quantity}`
+  const birthLabel = birth => labelOfBirth(birth, t)
 
   const canGoPrevious = computed(() => !!shown.value && !!neighbourDay(registry.value, shown.value, -1))
   const canGoNext = computed(() => !!shown.value && !!neighbourDay(registry.value, shown.value, 1))

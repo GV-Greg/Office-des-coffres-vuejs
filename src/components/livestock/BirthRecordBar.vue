@@ -1,28 +1,27 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { push } from 'notivue'
 import { apiMessage } from '@/stores/mandateStore'
 import { toGameDateIso, toRealDateIso } from '@/modules/gameCalendar'
+import BirthTimesSelect from '@/components/livestock/BirthTimesSelect.vue'
 
 /*
-  « Inscrire la naissance » : le lot choisi dans le calculateur, pour un jour du mandat (aujourd'hui par défaut). Montré au seul
+  « Enregistrer la naissance » : le lot choisi dans le calculateur, pour un jour du mandat (aujourd'hui par défaut). Montré au seul
   bailli en poste (`can_record`). La date se lit et se saisit en année du JEU ; l'API reçoit la date réelle.
   ⚠️ Aucune règle côté site : la plage proposée et les refus viennent du serveur.
 */
 const props = defineProps({
   book: { type: Object, required: true },
-  birth: { type: Object, required: true }, // { species, ingredient, quantity, taken, wasted }
+  birth: { type: Object, required: true }, // { species, ingredient, quantity, times, taken, wasted } : une opération, faite `times` fois
   record: { type: Function, required: true },
 })
 const emit = defineEmits(['recorded'])
 const { t, locale } = useI18n()
 
 const day = defineModel('day', { type: String, required: true }) // le jour de la naissance (date réelle), partagé avec le calculateur
+const times = defineModel('times', { type: Number, required: true }) // le multiplicateur, partagé avec le calculateur
 const sending = ref(false)
-const sealed = ref(false)
-// Quatre sources, comparées une à une : un simple rafraîchissement de la page n'efface pas la confirmation.
-watch([() => props.birth.species, () => props.birth.ingredient, () => props.birth.quantity, day], () => { sealed.value = false })
 
 const gameDay = computed({
   get: () => toGameDateIso(day.value),
@@ -33,7 +32,7 @@ async function submit() {
   sending.value = true
   try {
     const recorded = await props.record({ born_on: day.value, ...props.birth })
-    sealed.value = true
+    // La confirmation est l'alerte seule (en haut à droite) : rien n'est écrit à côté du bouton (Greg, 19/12/2026).
     push.success(t('EconomyBirths.Record.Saved'))
     emit('recorded', recorded?.id ?? null)
   } catch (error) {
@@ -58,13 +57,9 @@ async function submit() {
         data-testid="births-record-day"
       />
     </label>
-    <span class="flex items-center gap-3">
-      <span v-if="sealed" class="flex items-center gap-1.5 text-sm font-semibold text-green-900" role="status" data-testid="births-record-done">
-        <v-icon name="fa-check-circle" aria-hidden="true" />{{ t('EconomyBirths.Record.Done') }}
-      </span>
-      <button type="submit" class="odc-btn odc-btn--soft odc-btn--sm odc--green" :disabled="sending || !day" :aria-busy="sending" data-testid="births-record-save">
-        <v-icon name="gi-quill" aria-hidden="true" />{{ t('EconomyBirths.Record.Save') }}
-      </button>
-    </span>
+    <BirthTimesSelect v-model="times" class="mr-auto" />
+    <button type="submit" class="odc-btn odc-btn--soft odc-btn--sm odc--green" :disabled="sending || !day" :aria-busy="sending" data-testid="births-record-save">
+      <v-icon name="fa-save" aria-hidden="true" />{{ t('EconomyBirths.Record.Save') }}
+    </button>
   </form>
 </template>

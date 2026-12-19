@@ -961,15 +961,24 @@
     "HelpPurpose": "The Birth Register works out what animals cost before you have them born in the game.",
     "HelpOverview": "The game takes a whole number of sacks, sprigs or berries, rounded up: anything left over is lost. Without the Sheriff’s office, nothing is recorded.",
     "HelpStep1": "Choose the species, then what feeds it: one ingredient at a time.",
-    "HelpStep2": "Choose the number of animals, from 1 to 4.",
+    "HelpStep2": "Choose the number of animals, from 1 to 4, then how many times you make this birth on the same day (× 1 to × 10). Each time costs what one batch costs.",
+    "TimesLabel": "Number of times",
+    "Total": "In all: {births}, {taken} {unit}",
+    "Count": {
+      "cow": "{n} cow | {n} cows",
+      "goat": "{n} goat | {n} goats",
+      "sheep": "{n} sheep | {n} sheep",
+      "ewe": "{n} ewe | {n} ewes",
+      "pig": "{n} pig | {n} pigs",
+      "bees": "{n} beehive | {n} beehives"
+    },
     "HelpStep3": "Read what to set aside, and compare the four batches. The sack drawn is the last one you open: its hatched part is lost.",
     "NotConfigured": "No animal species is set up for the province: {province}.",
     "Configure": "Set the species in My desk",
     "Record": {
       "Day": "Born on",
-      "Save": "Record the birth",
+      "Save": "Save the birth",
       "Saved": "Birth recorded in the Register.",
-      "Done": "Recorded.",
       "NoPrice": "No food price on this date."
     },
     "History": {
@@ -990,7 +999,7 @@
       "Withdrawn": "Birth withdrawn from the Register.",
       "Cancel": "Cancel",
       "Confirm": "Confirm",
-      "WithdrawLabel": "Withdraw the birth: {species} × {n}",
+      "WithdrawLabel": "Withdraw the birth: {label}",
       "DayTitle": "Births of",
       "Older": "Previous day",
       "Newer": "Next day",
@@ -1002,7 +1011,7 @@
       "Total": "Total",
       "CardTitle": "Births recorded"
     },
-    "HelpStep4": "Sheriff in office: “Record the birth” adds it to the province’s register, on the same page; it can be withdrawn there the same day. Species and food prices are set in My desk.",
+    "HelpStep4": "Sheriff in office: “Save the birth” adds it to the province’s register, on the same page; it can be withdrawn there the same day. Species and food prices are set in My desk.",
     "CalculatorTitle": "Prepare a birth",
     "PriceMany": "Paid by the breeder: {total} ({n} × {price})",
     "FoodCost": "Cost: {real} {unit} at {price} each, {total}",

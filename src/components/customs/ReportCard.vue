@@ -11,6 +11,9 @@
     tone: { type: String, default: 'rose' }, // rose | blue | teal | violet | gold | muted
     fill: { type: Boolean, default: false }, // prend toute la hauteur de sa colonne : deux cartes voisines s'alignent
     testid: { type: String, default: '' },
+    // Niveau du titre : 3 sous un intertitre de page (Registre de douane) ; 2 quand la carte suit directement le titre de la
+    // page (Livre des naissances), pour ne pas sauter de niveau. Même apparence à tous les niveaux.
+    level: { type: Number, default: 3, validator: v => [2, 3].includes(v) },
   })
 </script>
 
@@ -18,7 +21,7 @@
   <section class="report-panel" :class="{ 'flex h-full flex-col': fill }" :data-tone="tone" :data-testid="testid || undefined">
     <header class="report-plate flex items-center gap-2 px-3 py-1.5">
       <span class="report-dot shrink-0" aria-hidden="true"></span>
-      <h3 class="report-title !m-0 text-sm font-bold">{{ title }}</h3>
+      <component :is="`h${level}`" class="report-title !m-0 text-left text-sm font-bold">{{ title }}</component>
     </header>
     <div class="report-body px-3 py-3" :class="{ 'flex flex-1 flex-col': fill }">
       <slot />

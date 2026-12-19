@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore'
 import useLivestock from '@/use/useLivestock'
 import BirthLedger from '@/components/livestock/BirthLedger.vue'
 import BirthRecordBar from '@/components/livestock/BirthRecordBar.vue'
+import BirthTimesSelect from '@/components/livestock/BirthTimesSelect.vue'
 import ChestLoader from '@/components/loading/ChestLoader.vue'
 import ReportCard from '@/components/customs/ReportCard.vue'
 
@@ -37,6 +38,7 @@ const offered = computed(() => (province.value ? SPECIES.filter(s => book.value.
 const species = ref(SPECIES[0].key)
 const ingredient = ref(ingredientsOf(SPECIES[0].key)[0])
 const quantity = ref(1)
+const times = ref(1) // le multiplicateur : la même opération, plusieurs fois le même jour
 
 const ingredients = computed(() => ingredientsOf(species.value))
 
@@ -54,11 +56,21 @@ watch(offered, list => {
 const batches = computed(() => BATCH_SIZES.map(n => ({ n, ...birthCost(species.value, ingredient.value, n) })))
 const result = computed(() => batches.value[quantity.value - 1])
 const price = computed(() => speciesByKey(species.value).price)
+// Le lot choisi, fait `times` fois : chaque opération garde son arrondi, puis tout est multiplié.
+const total = computed(() => ({
+  animals: quantity.value * times.value,
+  taken: result.value.real * times.value,
+  waste: Math.round(result.value.waste * times.value * 100) / 100,
+}))
 
 const num = value => value.toLocaleString(locale.value, { maximumFractionDigits: 2 })
 const unit = computed(() => t(`EconomyBirths.Units.${ingredient.value}`))
-// Ce qui se perd est toujours inférieur à un : l'unité s'y écrit au singulier (les ruches ne perdent jamais rien).
-const wastedUnit = computed(() => t(`EconomyBirths.UnitsOne.${ingredient.value}`))
+// Une opération perd moins d'un sac (unité au singulier) ; multipliée, la perte peut en faire plusieurs (les ruches ne perdent
+// jamais rien). Singulier sous 2 en français, jusqu'à 1 en anglais.
+const wastedUnit = computed(() => {
+  const one = locale.value === 'fr' ? total.value.waste < 2 : total.value.waste <= 1
+  return t(`EconomyBirths.${one ? 'UnitsOne' : 'Units'}.${ingredient.value}`)
+})
 const choice = active => (active ? 'odc--gold' : 'odc--slate')
 
 // Ce que le lot coûte au comté : la nourriture PRISE (des unités entières, ce qui dépasse est perdu) au prix de la province, ce
@@ -73,7 +85,7 @@ const ecus = amount => t('EconomyBirths.History.Ecus', { amount: num(amount) }, 
 const costLine = computed(() => (unitPrice.value === null
   ? t('EconomyBirths.Record.NoPrice')
   : t('EconomyBirths.FoodCost', {
-    real: num(result.value.real), unit: t(`EconomyBirths.UnitsShort.${ingredient.value}`), price: ecus(unitPrice.value), total: ecus(Math.round(result.value.real * unitPrice.value * 100) / 100),
+    real: num(total.value.taken), unit: t(`EconomyBirths.UnitsShort.${ingredient.value}`), price: ecus(unitPrice.value), total: ecus(Math.round(total.value.taken * unitPrice.value * 100) / 100),
   })))
 
 // Le sac : de la gueule (y = 22) au fond (y = 86) ; il se remplit par le bas de ce qui sert du dernier sac pris.
@@ -93,7 +105,7 @@ const level = waste => 22 + 64 * waste
     <!-- Connecté : on attend de savoir quelles espèces montrer, plutôt que d'en retirer sous les yeux. -->
     <ChestLoader :loading="!ready" accent="gold" @retry="reload">
     <div class="mt-3 grid grid-cols-1 gap-6" :class="{ 'desktop:grid-cols-[minmax(0,8fr)_minmax(0,7fr)]': canReadHistory }">
-    <ReportCard :title="t('EconomyBirths.CalculatorTitle')" tone="gold" fill class="min-w-0">
+    <ReportCard :title="t('EconomyBirths.CalculatorTitle')" tone="gold" fill :level="2" class="min-w-0">
     <!-- La province n'a réglé aucune espèce : pas de calculateur, le chemin pour les régler. -->
     <div v-if="!offered.length" class="flex flex-col items-start gap-3" data-testid="births-not-configured">
       <p class="!m-0 text-sm text-slate-700 dark:text-slate-700">{{ t('EconomyBirths.NotConfigured', { province: province.name }) }}</p>
@@ -188,13 +200,16 @@ const level = waste => 22 + 64 * waste
       <!-- Le lot choisi : ce qui se perd, ce qu'il coûte, ce qu'il rapporte. -->
       <div class="pt-1 pb-1.5" aria-live="polite" data-testid="births-result">
         <div class="min-w-0 py-2.5">
+          <p v-if="times > 1" class="!m-0 pb-1 text-center text-base font-bold text-slate-800 dark:text-slate-800" data-testid="births-times-total">
+            {{ t('EconomyBirths.Total', { births: t('EconomyBirths.Births', { n: total.animals }, total.animals), taken: num(total.taken), unit }) }}
+          </p>
           <span
             v-if="result.waste > 0"
             class="flex items-center justify-center gap-1.5 text-center text-sm font-bold text-red-700"
             data-testid="births-waste"
           >
             <v-icon name="fa-exclamation-triangle" class="shrink-0" aria-hidden="true" />
-            {{ t('EconomyBirths.Waste', { waste: num(result.waste), unit: wastedUnit, n: quantity }, quantity) }}
+            {{ t('EconomyBirths.Waste', { waste: num(total.waste), unit: wastedUnit, n: total.animals }, total.animals) }}
           </span>
           <span v-else class="flex items-center justify-center gap-1.5 text-sm font-semibold text-green-900" data-testid="births-no-waste">
             <v-icon name="fa-check" class="shrink-0" aria-hidden="true" />{{ t('EconomyBirths.NoWaste') }}
@@ -202,18 +217,23 @@ const level = waste => 22 + 64 * waste
         </div>
         <div class="mt-1 flex flex-wrap gap-x-5 text-xs text-slate-600">
           <span v-if="province" class="block" data-testid="births-cost">{{ costLine }}</span>
-          <span class="ml-auto block" data-testid="births-price">{{ quantity > 1 ? t('EconomyBirths.PriceMany', { total: ecus(price * quantity), n: quantity, price }) : t('EconomyBirths.Price', { total: ecus(price) }) }}</span>
+          <span class="ml-auto block" data-testid="births-price">{{ total.animals > 1 ? t('EconomyBirths.PriceMany', { total: ecus(price * total.animals), n: total.animals, price }) : t('EconomyBirths.Price', { total: ecus(price) }) }}</span>
         </div>
       </div>
 
       <BirthRecordBar
         v-if="book?.can_record"
         v-model:day="recordDay"
+        v-model:times="times"
         :book="book"
-        :birth="{ species, ingredient, quantity, taken: result.real, wasted: result.waste }"
+        :birth="{ species, ingredient, quantity, times, taken: result.real, wasted: result.waste }"
         :record="record"
         @recorded="onRecorded"
       />
+      <!-- Sans inscription (sans compte ou sans poste) : le multiplicateur seul, à la place de la barre d'inscription. -->
+      <div v-else class="-mx-3 -mb-3 mt-auto flex min-h-[3.5rem] items-center rounded-b-lg border-t border-slate-200 bg-slate-50 px-3 py-2">
+        <BirthTimesSelect v-model="times" />
+      </div>
     </template>
     </ReportCard>
 
@@ -240,7 +260,7 @@ const level = waste => 22 + 64 * waste
   .birth-lot:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 #a16207, 0 2px 4px -2px rgb(69 26 3 / 0.45); }
   .lot-unit { color: #854d0e; }
   .lot-lost { color: #b91c1c; }
-  .lot-kept { color: #15803d; }
+  .lot-kept { color: #166534; } /* green-800 : ≈ 6,2:1 sur le crème #f5efe6 (#15803d n'y faisait que 4,4) */
   .sack-line { stroke: #000000; }
   .birth-lot[aria-pressed='true'] { background: linear-gradient(180deg, #a16207 0%, #713f12 100%); border-color: #713f12; color: #ffffff; }
   /* La case choisie reste enfoncée. */
@@ -248,7 +268,7 @@ const level = waste => 22 + 64 * waste
   .birth-lot[aria-pressed='true']:hover { transform: translateY(3px); filter: none; box-shadow: inset 0 3px 8px rgb(69 26 3 / 0.55), 0 1px 0 #713f12; }
   .birth-lot[aria-pressed='true'] .lot-unit,
   .birth-lot[aria-pressed='true'] .lot-lost { color: #ffffff; }
-  .birth-lot[aria-pressed='true'] .lot-kept { color: #bbf7d0; }
+  .birth-lot[aria-pressed='true'] .lot-kept { color: #f0fdf4; } /* ≈ 4,8:1 sur #15803d, l'arrêt clair du vert choisi (#bbf7d0 : 4,15) */
   /* Rien de perdu : la case est cernée de vert, tranche comprise, choisie ou non. */
   .birth-lot.birth-lot--whole { border: 2px solid #16a34a; }
   .birth-lot--whole:not([aria-pressed='true']) { box-shadow: inset 0 1px 0 #ffffff, 0 4px 0 #15803d, 0 7px 10px -4px rgb(69 26 3 / 0.45); }
