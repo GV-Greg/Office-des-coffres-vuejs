@@ -5,6 +5,7 @@
   import ChestLoader from '@/components/loading/ChestLoader.vue'
   import DecodeCodeVisual from '@/components/anim/DecodeCodeVisual.vue'
   import RewardsGridVisual from '@/components/anim/RewardsGridVisual.vue'
+  import CarrouselVisual from '@/components/anim/CarrouselVisual.vue'
 
   /*
     Accueil du module Animation : un titre centré, puis une carte par ACTIVITÉ ouverte, avec son nom et son descriptif. Le serveur dit
@@ -17,7 +18,7 @@
   const ready = inject('animationTypesReady', ref(true)) // la liste des types n'est pas encore connue : le coffre s'ouvre
 
   // clé de type (serveur) → page de l'activité. Une clé que le site ne connaît pas n'est pas affichée.
-  const ACTIVITIES = { decode: 'animation-decode', rewards: 'animation-rewards' }
+  const ACTIVITIES = { decode: 'animation-decode', rewards: 'animation-rewards', carrousel: 'animation-carrousel' }
 
   const items = computed(() => (openTypes?.value ?? [])
     .filter(key => ACTIVITIES[key])
@@ -53,6 +54,10 @@
       <!-- Visuel propre à « Grille des lots » : mini-grille 3×3 avec quelques cases réclamées. Décoratif. -->
       <template #visual-rewards>
         <RewardsGridVisual />
+      </template>
+      <!-- Visuel propre au Carrousel : le trophée dans sa case. Décoratif. -->
+      <template #visual-carrousel>
+        <CarrouselVisual />
       </template>
     </ModuleHomeCards>
     </ChestLoader>

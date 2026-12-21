@@ -40,6 +40,10 @@
       "rewards": {
         "Name": "Prize Grid",
         "Description": "Run a lottery as a numbered grid. Fill the cells with your prizes, draw positions at random, then invite your community to claim the cells they chose — the organiser reveals what each cell contains."
+      },
+      "carrousel": {
+        "Name": "Carousel",
+        "Description": "Organise a competition of one or several events: choose among races, duels or feats of prowess. You are its Host, and the Office helps you organise it and guides you at every step, until the most valiant are proclaimed."
       }
     },
     "GridStatus": {

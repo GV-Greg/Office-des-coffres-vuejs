@@ -8,6 +8,18 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-21] — Le Carrousel : la compétition (éteint à la mise en ligne)
+
+### Added
+- **Le Carrousel**, troisième activité de la Salle des Jeux, montrée seulement quand l'Office l'ouvre (`GET anim/activity-types`) et seulement avec un compte (`ACCOUNT_ONLY` dans `MainAnimation`, pour le menu comme pour l'accueil) : lien du menu et carte de l'accueil nommés « Carrousel », sans article, comme le titre de la page d'entrée (`Carrousel.Title`) ; visuel au trophée dans une case sombre à bord sarcelle, comme les cases de Décode et de la Grille (`gi-trophy`, ajoutée à `icons/app.js`).
+- **Quatre pages**, à l'allure de Décode le code et de la Grille des lots (`CarrouselHero`) : l'entrée et les compétitions du personnage (`/app/anim/carrousel` ; fermée sans compte comme les autres pages réservées : renvoi à la connexion), « Ouvrir une compétition » (`…/nouvelle`), « Gérer ma compétition » (`…/mes-competitions/:id` : page partagée, copie du lien, clore ou rouvrir dans l'encadré ; « Modifier » et « Supprimer » côte à côte dans la présentation, la suppression avec confirmation) et la page partagée (`/public/activite/carrousel/:slug`, lisible sans compte dès la création).
+- **Lieu à trois niveaux** (`CarrouselPlaceField`) : royaume, province, ville, proposés d'après la ville du personnage ; on peut s'arrêter au royaume ou à la province. **Décor** en texte brut (2 000 caractères), retours à la ligne gardés.
+- **Textes propres** : `locales/carrousel.fr.json` et `carrousel.en.json`, chargés avec les seules pages du Carrousel (`carrouselPage`, `loadCarrouselMessages`) ; garde-fou de frontière dans `i18n-parity.unit.test.js`. Seuls le nom et le descriptif de l'activité sont dans `animation.*.json`.
+- `use/useCarrousel.js` (appels), `modules/carrouselPlace.js` (lignes du lieu), dates `competition_created_at` et `competition_closed_at` (année réelle).
+
+### Changed
+- `SlugField` accepte le type `carrousel` (route `anim/carrousel-slug`, avec le jeton) ; `animHeroes.js` déclare l'encadré du Carrousel.
+
 ## [2026-12-19] — Chronique du multiplicateur du Livre des naissances
 
 ### Added

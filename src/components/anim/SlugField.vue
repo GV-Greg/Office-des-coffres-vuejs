@@ -3,6 +3,7 @@
   import useAnimKind from '@/use/useAnimKind'
   import useDecodeActivities from '@/use/useDecodeActivities'
   import useRewardsGrid from '@/use/useRewardsGrid'
+  import useCarrousel from '@/use/useCarrousel'
 
   /*
     L'adresse d'une activité d'Animation. Proposée à partir du nom, modifiable, jamais modifiée en silence : l'utilisateur voit
@@ -17,14 +18,17 @@
     modelValue: { type: String, default: '' },
     delay: { type: Number, default: 300 }, // anti-rebond de la frappe ; 0 = immédiat (tests)
     idPrefix: { type: String, default: 'slug' },
-    activityType: { type: String, default: 'decode', validator: v => ['decode', 'rewards'].includes(v) },
+    activityType: { type: String, default: 'decode', validator: v => ['decode', 'rewards', 'carrousel'].includes(v) },
   })
   const emit = defineEmits(['update:modelValue', 'state'])
 
-  const { kt } = useAnimKind(props.activityType)
+  // Le Carrousel n'a pas de textes propres pour l'adresse : il lit les textes communs, ceux de Décode le code.
+  const { kt } = useAnimKind(props.activityType === 'carrousel' ? 'decode' : props.activityType)
   const decodeApi = useDecodeActivities()
   const rewardsApi = useRewardsGrid()
-  const slugFn = computed(() => props.activityType === 'rewards' ? rewardsApi.slug : decodeApi.slug)
+  const carrouselApi = useCarrousel()
+  const SLUG_APIS = new Map([['decode', decodeApi], ['rewards', rewardsApi], ['carrousel', carrouselApi]])
+  const slugFn = computed(() => (SLUG_APIS.get(props.activityType) ?? decodeApi).slug)
 
   const edited = ref(false) // l'utilisateur a corrigé l'adresse à la main
   const status = ref({ valid: false, taken: false, min: 3, max: 20, checked: false })

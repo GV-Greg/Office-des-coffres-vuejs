@@ -62,6 +62,9 @@ export const DATE_FIELDS = Object.freeze({
   // Grille des lots (liste de l'accueil) : tirage et clôture sont des gestes faits sur le site, en année RÉELLE.
   grid_drawn_at: 'real',
   grid_closed_at: 'real',
+  // Le Carrousel : la création et la clôture d'une compétition sont des gestes faits sur le site, en année RÉELLE.
+  competition_created_at: 'real',
+  competition_closed_at: 'real',
   // Gestes de l'Office
   processed_at: 'real',
   revoked_at: 'real',
