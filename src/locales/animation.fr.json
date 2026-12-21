@@ -40,6 +40,10 @@
       "rewards": {
         "Name": "Grille des lots",
         "Description": "Organisez un tirage au sort sous forme de grille numérotée. Remplissez les cases avec vos lots, tirez les positions au sort, puis invitez votre communauté à réclamer les cases qu'elle a choisies — l'organisateur révèle le contenu de chacune."
+      },
+      "carrousel": {
+        "Name": "Carrousel",
+        "Description": "Organisez une compétition en une ou plusieurs épreuves : choisissez entre courses, duels ou prouesses. Vous en êtes le Tenant et l'Office vous aide dans l'organisation et vous guide à chaque étape, jusqu'à proclamer les plus vaillants."
       }
     },
     "GridStatus": {

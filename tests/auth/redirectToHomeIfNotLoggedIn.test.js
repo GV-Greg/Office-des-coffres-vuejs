@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { redirectToHomeIfNotLoggedIn } from '../../src/router/index.js'
+import router, { redirectToHomeIfNotLoggedIn } from '../../src/router/index.js'
 import { useAuthStore } from '../../src/stores/authStore'
 
 // Mock api.js (importé par authStore.js)
@@ -66,5 +66,17 @@ describe('redirectToHomeIfNotLoggedIn', () => {
 
     expect(push.error).toHaveBeenCalled()
     expect(next).toHaveBeenCalledWith({ name: 'login' })
+  })
+
+  // Le Carrousel n'a aucun mode sans compte : ses trois pages d'application sont fermées au visiteur, l'entrée comprise.
+  // La page partagée, elle, reste ouverte à tous.
+  it('les pages du Carrousel sont fermées sans compte ; sa page partagée ne l\'est pas', () => {
+    const guardOf = name => router.getRoutes().find(route => route.name === name)?.beforeEnter
+
+    for (const name of ['animation-carrousel', 'animation-carrousel-new', 'animation-carrousel-competition']) {
+      expect(guardOf(name), name).toBe(redirectToHomeIfNotLoggedIn)
+    }
+    expect(guardOf('animation-carrousel-public')).toBeUndefined()
+    expect(router.getRoutes().some(route => route.name === 'animation-carrousel-public')).toBe(true)
   })
 })

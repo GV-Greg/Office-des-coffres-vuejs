@@ -9,7 +9,8 @@ import { http } from '../../src/api.js'
 // Les gestes d'une activité (organiser, retrouver la sienne, mes activités) vivent sur la page de l'activité.
 
 vi.mock('../../src/api.js', () => ({ http: { get: vi.fn() } }))
-vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => ({ isLoggedIn: true, getToken: 'jeton' }) }))
+const auth = vi.hoisted(() => ({ isLoggedIn: true, getToken: 'jeton' }))
+vi.mock('../../src/stores/authStore', () => ({ useAuthStore: () => auth }))
 
 const fr = readLocale('fr')
 const en = readLocale('en')
@@ -28,7 +29,10 @@ async function mountPage({ types = ['decode'], locale = 'fr', fail = false } = {
   return wrapper
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  auth.isLoggedIn = true
+})
 
 describe('MainAnimation — menu', () => {
   it('liste le type ouvert avec son nom tiré des locales', async () => {
@@ -85,5 +89,23 @@ describe('MainAnimation — menu', () => {
 
     expect(w.find('[data-testid="provided"]').text()).toBe('decode,grid')
     expect(http.get).toHaveBeenCalledTimes(1)
+  })
+
+  // Le Carrousel se tient avec un compte seulement : caché au visiteur sans compte, au menu comme dans la liste passée à l'accueil.
+  it('avec un compte : le Carrousel ouvert paraît au menu et dans la liste passée à la page', async () => {
+    const w = await mountPage({ types: ['decode', 'rewards', 'carrousel'] })
+
+    expect(w.find('[data-testid="anim-type-carrousel"]').attributes('data-to')).toContain('animation-carrousel')
+    expect(w.find('[data-testid="provided"]').text()).toBe('decode,rewards,carrousel')
+  })
+
+  it('sans compte : le Carrousel est caché, les activités jouables sans compte restent', async () => {
+    auth.isLoggedIn = false
+    const w = await mountPage({ types: ['decode', 'rewards', 'carrousel'] })
+
+    expect(w.find('[data-testid="anim-type-carrousel"]').exists()).toBe(false)
+    expect(w.find('[data-testid="anim-type-decode"]').exists()).toBe(true)
+    expect(w.find('[data-testid="anim-type-rewards"]').exists()).toBe(true)
+    expect(w.find('[data-testid="provided"]').text()).toBe('decode,rewards')
   })
 })

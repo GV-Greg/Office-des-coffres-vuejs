@@ -44,6 +44,12 @@ const animationLoaders = new Map([
   ['en', () => import('../locales/animation.en.json')],
 ])
 
+// Textes du Carrousel (le bloc `Carrousel`), un fichier par langue, chargés avec ses seules pages : voir plus bas, « Carrousel ».
+const carrouselLoaders = new Map([
+  ['fr', () => import('../locales/carrousel.fr.json')],
+  ['en', () => import('../locales/carrousel.en.json')],
+])
+
 // Textes du module Sécurité nés après le 13/12/2026 (le bloc `SecurityWatch`), sur le même modèle : voir plus bas, « Sécurité ».
 const securityLoaders = new Map([
   ['fr', () => import('../locales/security.fr.json')],
@@ -75,6 +81,7 @@ const i18n = createI18n({
 const loaded = new Set([DEFAULT_LOCALE])
 const legalLoaded = new Set()
 const animationLoaded = new Set()
+const carrouselLoaded = new Set()
 const securityLoaded = new Set()
 const economyLoaded = new Set()
 const deskLoaded = new Set()
@@ -166,6 +173,21 @@ export function loadAnimationMessages(locale) {
 }
 
 /*
+  Carrousel — textes chargés à la demande (21/12/2026).
+
+  Le Carrousel a son propre fichier (`carrousel.<langue>.json`, bloc `Carrousel`), chargé avec ses seules pages : la route les charge AVANT
+  d'afficher une page du Carrousel (`carrouselPage` dans `router/index.js`), avec ceux de l'Animation, dont ces pages lisent aussi le nom
+  de l'activité et la coquille de la page partagée.
+
+  ⚠️ Un texte `Carrousel.*` ne se lit que dans les pages et composants du Carrousel montés par elles seules (gardé par
+  `tests/enforcement/i18n-parity.unit.test.js`). Le nom et le descriptif de l'activité, lus par le menu et l'accueil d'Animation, sont
+  dans `animation.<langue>.json` (bloc `Types`, entrée `carrousel`).
+*/
+export function loadCarrouselMessages(locale) {
+  return loadForPage((language) => loadBlock('Textes du Carrousel', carrouselLoaders, carrouselLoaded, language), locale)
+}
+
+/*
   Sécurité — textes chargés à la demande (14/12/2026).
 
   Les textes du module nés AVANT cette date (`Security`, `SecurityCustoms`, `SecurityCustomsTable`) sont encore dans
@@ -237,6 +259,7 @@ async function applyLocale(locale) {
     if (legalLoaded.size > 0) await loadLegalMessages(target)
     // Même règle pour une page d'Animation déjà ouverte.
     if (animationLoaded.size > 0) await loadAnimationMessages(target)
+    if (carrouselLoaded.size > 0) await loadCarrouselMessages(target)
     // Et pour une page de Sécurité.
     if (securityLoaded.size > 0) await loadSecurityMessages(target)
     if (economyLoaded.size > 0) await loadEconomyMessages(target)

@@ -6,6 +6,7 @@
   import ModuleMenu from '@/components/ModuleMenu.vue'
   import InnerPageLoader from '@/components/loading/InnerPageLoader.vue'
   import useDecodeActivities from '@/use/useDecodeActivities'
+  import { useAuthStore } from '@/stores/authStore'
 
   /*
     Module Animation (à jour : tour 12). Coquille du module : un menu à gauche et la page à droite.
@@ -20,11 +21,17 @@
   */
   const { t } = useI18n()
   const api = useDecodeActivities()
+  const authStore = useAuthStore()
 
   // clé de type (serveur) → route de la page de l'activité. Une clé inconnue du site n'est pas affichée.
-  const TYPE_ROUTES = { decode: 'animation-decode', rewards: 'animation-rewards' }
+  const TYPE_ROUTES = { decode: 'animation-decode', rewards: 'animation-rewards', carrousel: 'animation-carrousel' }
 
-  const types = ref([])
+  // Les activités tenues AVEC UN COMPTE seulement : cachées au visiteur sans compte, au menu comme à l'accueil (retouche de Greg,
+  // 21/12/2026). Affichage seul : le routeur ferme leurs pages, et le serveur refuse leurs gestes.
+  const ACCOUNT_ONLY = ['carrousel']
+
+  const serverTypes = ref([])
+  const types = computed(() => (authStore.isLoggedIn ? serverTypes.value : serverTypes.value.filter(key => !ACCOUNT_ONLY.includes(key))))
   const links = computed(() => types.value.filter(key => TYPE_ROUTES[key]).map(key => ({ key, route: TYPE_ROUTES[key] })))
   const typesReady = ref(false)
   provide('animationTypes', types)
@@ -32,9 +39,9 @@
 
   onMounted(async () => {
     try {
-      types.value = await api.types()
+      serverTypes.value = await api.types()
     } catch {
-      types.value = [] // sans réponse, on n'affiche pas un type peut-être fermé
+      serverTypes.value = [] // sans réponse, on n'affiche pas un type peut-être fermé
     } finally {
       typesReady.value = true
     }

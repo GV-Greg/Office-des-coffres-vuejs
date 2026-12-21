@@ -79,6 +79,7 @@ import {
   FaChessRook,
   FaFlag,
   FaExpand,
+  GiTrophy,
 } from 'oh-vue-icons/icons'
 
 export default [
@@ -155,4 +156,5 @@ export default [
   FaChessRook,
   FaFlag,
   FaExpand,
+  GiTrophy,
 ]

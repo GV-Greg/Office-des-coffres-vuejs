@@ -7,7 +7,7 @@ import { push } from 'notivue'
 import useNavigationLoading from '@/use/useNavigationLoading'
 import { portalFor, moduleOf } from '@/modules/navigationPortal'
 import { recoverFromChunkFailure, closedDoor } from '@/modules/chunkReload'
-import i18n, { loadLegalMessages, loadAnimationMessages, loadSecurityMessages, loadEconomyMessages, loadDeskMessages, localeReady } from '@/i18n/index'
+import i18n, { loadLegalMessages, loadAnimationMessages, loadCarrouselMessages, loadSecurityMessages, loadEconomyMessages, loadDeskMessages, localeReady } from '@/i18n/index'
 import { loadAppIcons } from '@/icons/loadAppIcons'
 
 // Page légale : la vue ET ses textes (chargés à la demande, voir src/i18n/index.js) arrivent ensemble. Promise.all laisse
@@ -19,6 +19,9 @@ const legalPage = (view) => () => Promise.all([view(), loadLegalMessages()]).the
 // (`MainAnimation`, parent de toutes les pages `/app/anim/*`) et sur les deux pages publiques : aucune page d'Animation ne
 // s'affiche sans ses textes.
 const animationPage = (view) => () => Promise.all([view(), loadAnimationMessages()]).then(([module]) => module)
+// Page du Carrousel : ses propres textes (`carrousel.<langue>.json`), chargés avec ses seules pages, plus ceux de l'Animation (le nom de
+// l'activité, la coquille de la page partagée). Posé sur chacune de ses pages, la page partagée comprise.
+const carrouselPage = (view) => () => Promise.all([view(), loadAnimationMessages(), loadCarrouselMessages()]).then(([module]) => module)
 
 // Page de Sécurité : même principe (`security.<langue>.json`), posé sur le cadre du module (`MainSecurity`, parent de toutes les
 // pages `/app/secu/*`).
@@ -411,7 +414,37 @@ const router = createRouter({
           path: 'grille/ma-grille',
           redirect: { name: 'animation-rewards' },
         },
+        // ── Le Carrousel ──────────────────────────────────────────────────────────────────────────
+        {
+          // Entrée du Carrousel : les compétitions du personnage. Le Carrousel n'a aucun mode sans compte : fermée au visiteur
+          // comme les autres pages réservées (renvoi à la connexion, « Accès refusé »), retouche de Greg du 21/12/2026.
+          path: 'carrousel',
+          name: 'animation-carrousel',
+          component: carrouselPage(() => import('@/views/modules/animation/CarrouselEntryView.vue')),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
+        {
+          // Ouvrir une compétition : une page à part.
+          path: 'carrousel/nouvelle',
+          name: 'animation-carrousel-new',
+          component: carrouselPage(() => import('@/views/modules/animation/CarrouselNewPage.vue')),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
+        {
+          // Gérer UNE compétition : présentation, modification, clôture, réouverture, suppression.
+          path: 'carrousel/mes-competitions/:id(\\d+)',
+          name: 'animation-carrousel-competition',
+          component: carrouselPage(() => import('@/views/modules/animation/CarrouselCompetitionPage.vue')),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
       ],
+    },
+    {
+      // Page partagée d'une compétition du Carrousel : lisible sans compte, dès la création.
+      path: '/public/activite/carrousel/:slug',
+      name: 'animation-carrousel-public',
+      component: carrouselPage(() => import('@/views/modules/animation/CarrouselPublicView.vue')),
+      meta: { public: true, noFooter: true, module: null },
     },
     {
       // Page à PARTAGER avec la communauté (le lien de l'export BBCode, D8) : `/public/` pour ce qui se partage, `/app/` pour les pages

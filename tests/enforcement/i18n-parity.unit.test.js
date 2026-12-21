@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale, readSecurityLocale, readEconomyLocale, readDeskLocale } from '../helpers/readLocale.js'
+import { readLocale, readMainLocale, readLegalLocale, readAnimationLocale, readCarrouselLocale, readSecurityLocale, readEconomyLocale, readDeskLocale } from '../helpers/readLocale.js'
 import { entryFiles } from '../helpers/entryGraph.js'
 
 /*
@@ -56,6 +56,7 @@ describe('Parité des locales FR / EN', () => {
       ['fr.json', readMainLocale('fr')], ['en.json', readMainLocale('en')],
       ['legal.fr.json', readLegalLocale('fr')], ['legal.en.json', readLegalLocale('en')],
       ['animation.fr.json', readAnimationLocale('fr')], ['animation.en.json', readAnimationLocale('en')],
+      ['carrousel.fr.json', readCarrouselLocale('fr')], ['carrousel.en.json', readCarrouselLocale('en')],
       ['security.fr.json', readSecurityLocale('fr')], ['security.en.json', readSecurityLocale('en')],
       ['economy.fr.json', readEconomyLocale('fr')], ['economy.en.json', readEconomyLocale('en')],
       ['desk.fr.json', readDeskLocale('fr')], ['desk.en.json', readDeskLocale('en')],
@@ -147,6 +148,54 @@ describe('Textes d\'Animation chargés à la demande — le découpage tient', (
     for (const vue of ['MainAnimation', 'DecodePublicView', 'RewardsGridPublicView']) {
       expect(routeur).toContain(`animationPage(() => import('@/views/modules/animation/${vue}.vue'))`)
     }
+  })
+})
+
+describe('Textes du Carrousel chargés avec ses seules pages — la frontière tient', () => {
+  const src = resolve(localesDir, '..')
+  const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return fichiers(join(dossier, e.name))
+    return /\.(vue|js)$/.test(e.name) ? [join(dossier, e.name)] : []
+  })
+  const contenus = fichiers(src).map((f) => [f.slice(src.length + 1), readFileSync(f, 'utf-8')])
+  // Les pages du Carrousel (derrière `carrouselPage`) et les composants qu'elles seules montent.
+  const ZONE = /^(views\/modules\/animation\/Carrousel|components\/anim\/Carrousel)\w*\.vue$/
+  const LIT_CARROUSEL = /['"`]Carrousel\.[A-Za-z0-9_.]*['"`$]/
+  const PAGES = ['CarrouselEntryView', 'CarrouselNewPage', 'CarrouselCompetitionPage', 'CarrouselPublicView']
+
+  it.each(['fr', 'en'])('%s : le fichier du Carrousel ne contient que son bloc, absent du fichier principal et de celui d\'Animation', (lang) => {
+    expect(Object.keys(readCarrouselLocale(lang))).toEqual(['Carrousel'])
+    expect(Object.keys(readMainLocale(lang))).not.toContain('Carrousel')
+    expect(Object.keys(readAnimationLocale(lang).Animation)).not.toContain('Carrousel')
+  })
+
+  it.each(['fr', 'en'])('%s : l\'Animation ne porte du Carrousel que le nom et le descriptif de l\'activité', (lang) => {
+    const cles = flatten(readAnimationLocale(lang)).filter((k) => /carrousel/i.test(k)).sort()
+    expect(cles).toEqual(['Animation.Types.carrousel.Description', 'Animation.Types.carrousel.Name'])
+  })
+
+  it('aucun texte Carrousel.* n\'est lu hors des pages et des composants du Carrousel', () => {
+    // Lu ailleurs, il s'afficherait en clé brute tant qu'aucune page du Carrousel n'a été ouverte.
+    const lecteurs = contenus.filter(([, code]) => LIT_CARROUSEL.test(code)).map(([nom]) => nom)
+    expect(lecteurs.length, 'le motif ne trouve plus aucun lecteur : test à revoir').toBeGreaterThan(0)
+    expect(lecteurs.filter((nom) => !ZONE.test(nom))).toEqual([])
+  })
+
+  it('un composant qui lit ces textes n\'est monté que par une page ou un composant du Carrousel', () => {
+    // L'encadré et le trophée, eux, sont montés ailleurs (accueil d'Animation, `animHeroes.js`) : ils ne lisent donc aucun texte du Carrousel.
+    const lecteurs = contenus.filter(([nom, code]) => ZONE.test(nom) && LIT_CARROUSEL.test(code)).map(([nom]) => nom)
+    for (const lecteur of lecteurs) {
+      const fichier = lecteur.split('/').pop()
+      const importeurs = contenus.filter(([, code]) => code.includes(`/${fichier}'`)).map(([nom]) => nom)
+      expect(importeurs.filter((nom) => !ZONE.test(nom) && nom !== 'router/index.js'), `${lecteur} est monté hors du Carrousel`).toEqual([])
+    }
+    for (const partage of ['components/anim/CarrouselHero.vue', 'components/anim/CarrouselVisual.vue']) expect(lecteurs).not.toContain(partage)
+  })
+
+  it('le routeur enveloppe les quatre pages du Carrousel, la page partagée comprise', () => {
+    const routeur = readFileSync(join(src, 'router/index.js'), 'utf-8')
+    for (const vue of PAGES) expect(routeur).toContain(`carrouselPage(() => import('@/views/modules/animation/${vue}.vue'))`)
+    expect(routeur).toMatch(/const carrouselPage = .*loadAnimationMessages\(\), loadCarrouselMessages\(\)/)
   })
 })
 
