@@ -437,6 +437,13 @@ const router = createRouter({
           component: carrouselPage(() => import('@/views/modules/animation/CarrouselCompetitionPage.vue')),
           beforeEnter: redirectToHomeIfNotLoggedIn,
         },
+        {
+          // Ajouter une épreuve à une compétition : une page à part, avec la frise des étapes.
+          path: 'carrousel/mes-competitions/:id(\\d+)/epreuves/nouvelle',
+          name: 'animation-carrousel-event-new',
+          component: carrouselPage(() => import('@/views/modules/animation/CarrouselEventNewPage.vue')),
+          beforeEnter: redirectToHomeIfNotLoggedIn,
+        },
       ],
     },
     {

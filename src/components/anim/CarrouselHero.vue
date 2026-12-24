@@ -16,13 +16,24 @@
     visualTestid: { type: String, default: 'carrousel-hero-visual' },
     statusTestid: { type: String, default: 'carrousel-status' },
     closedTestid: { type: String, default: 'carrousel-closed' },
+    // Une seule ligne : « Retour », trophée, titre et sous-titre. Ni pastille d'état, ni avis, ni actions à droite.
+    compact: { type: Boolean, default: false },
   })
 </script>
 
 <template>
-  <header class="relative overflow-hidden rounded-2xl border border-teal-700 px-5 py-6 tablet:px-8 tablet:py-8 text-white dark:text-white bg-slate-900 shadow-lg" :style="{ backgroundImage: 'radial-gradient(ellipse at 15% 50%, rgba(13,148,136,.5), transparent 60%)' }">
+  <header class="relative overflow-hidden rounded-2xl border border-teal-700 text-white dark:text-white bg-slate-900 shadow-lg" :class="compact ? 'px-4 py-3' : 'px-5 py-6 tablet:px-8 tablet:py-8'" :style="{ backgroundImage: 'radial-gradient(ellipse at 15% 50%, rgba(13,148,136,.5), transparent 60%)' }">
+    <!-- Sur grand écran : « Retour », trophée et sous-titre à gauche, le titre au centre de la largeur, le tout sur une ligne. -->
+    <div v-if="compact" class="grid items-center gap-x-4 gap-y-2 desktop:grid-cols-[1fr_auto_1fr]">
+      <div class="flex min-w-0 items-center gap-4">
+        <slot name="back" />
+        <CarrouselVisual size="small" :data-testid="visualTestid" />
+        <span v-if="subtitle" class="min-w-0 break-words text-2xl font-bold text-teal-200 dark:text-teal-200">{{ subtitle }}</span>
+      </div>
+      <h1 class="!m-0 page-title break-words text-white dark:text-white" :data-testid="titleTestid">{{ title }}</h1>
+    </div>
     <!-- Avec des actions à droite ou un « Retour » à gauche (grand écran), le titre se centre dans la place qui reste. -->
-    <div class="flex flex-col items-center text-center" :class="[$slots.back ? 'desktop:pl-32' : '', $slots.default ? 'desktop:pr-[26rem]' : ($slots.back ? 'desktop:pr-32' : '')]">
+    <div v-else class="flex flex-col items-center text-center" :class="[$slots.back ? 'desktop:pl-32' : '', $slots.default ? 'desktop:pr-[26rem]' : ($slots.back ? 'desktop:pr-32' : '')]">
       <div v-if="$slots.back" class="mb-4 self-start desktop:mb-0 desktop:absolute desktop:left-8 desktop:top-1/2 desktop:-translate-y-1/2"><slot name="back" /></div>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <CarrouselVisual size="title" :data-testid="visualTestid" />

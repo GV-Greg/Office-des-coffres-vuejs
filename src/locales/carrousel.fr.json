@@ -85,6 +85,66 @@
       "NotYours": "Cette compétition n'est pas inscrite au nom de {character}.",
       "NoCharacter": "Une compétition est confiée à un personnage : présentez-en un à l'Office."
     },
+    "Steps": {
+      "Label": "Étapes",
+      "Type": "Type",
+      "Options": "Options",
+      "Rules": "Règlement",
+      "Done": "faite",
+      "Current": "en cours",
+      "Upcoming": "à venir"
+    },
+    "Event": {
+      "Add": "Ajouter une épreuve",
+      "Confirm": "Confirmer",
+      "Title": "Ajouter une épreuve",
+      "TypeQuestion": "Quel type d'épreuve ?",
+      "NoType": "Aucun type d'épreuve n'est ouvert pour le moment.",
+      "NoCharacter": "Choisissez d'abord un personnage : une compétition appartient à un personnage.",
+      "Closed": "Cette compétition est close : aucune épreuve ne peut y être ajoutée.",
+      "SheetShown": "Fiche affichée : {type}.",
+      "SettingsSoon": "Les réglages de ce type arrivent avec une prochaine mise à jour. Rien n'est encore enregistré.",
+      "Sheet": {
+        "Gesture": "À chaque tour",
+        "Counts": "Ce qui compte",
+        "Winner": "Qui gagne",
+        "Competitors": "Les concurrents"
+      },
+      "Types": {
+        "course": {
+          "Name": "Course",
+          "Summary": "Tous les concurrents avancent sur un même parcours. Le premier arrivé gagne.",
+          "Gesture": "Chacun avance sur le parcours.",
+          "Counts": "La position de chacun.",
+          "Winner": "Le premier arrivé.",
+          "Competitors": "Tous ensemble, sur un même parcours."
+        },
+        "duel": {
+          "Name": "Duel",
+          "Summary": "Un contre un. À chaque tour, un échange. Le premier qui atteint le compte gagne.",
+          "Gesture": "Les deux concurrents font un échange.",
+          "Counts": "L'issue de chaque échange.",
+          "Winner": "Le premier qui atteint le compte.",
+          "Competitors": "Un contre un, face à face."
+        },
+        "prouesse": {
+          "Name": "Prouesse",
+          "Summary": "Chacun passe à son tour, seul, devant le même défi. La meilleure marque gagne.",
+          "Gesture": "Le concurrent dont c'est le tour fait son essai.",
+          "Counts": "La marque de chacun.",
+          "Winner": "La meilleure marque.",
+          "Competitors": "Chacun à son tour, seul."
+        },
+        "melee": {
+          "Name": "Mêlée",
+          "Summary": "Tous sur le même champ. À chaque tour, des paires s'affrontent\u00a0; celui qui tombe sort. Le dernier debout gagne.",
+          "Gesture": "Les concurrents sont appariés et chaque paire fait un échange.",
+          "Counts": "Qui reste en jeu.",
+          "Winner": "Le dernier debout, ou le camp qui prend le capitaine adverse.",
+          "Competitors": "Tous ensemble, sur un même champ."
+        }
+      }
+    },
     "Public": {
       "NotFound": "Cette compétition n'existe pas.",
       "Host": "Tenant : {name}",

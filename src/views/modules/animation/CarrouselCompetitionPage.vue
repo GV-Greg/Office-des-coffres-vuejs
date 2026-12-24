@@ -1,6 +1,6 @@
 <script setup>
   import { ref, computed, watch } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
+  import { useRoute, useRouter, RouterLink } from 'vue-router'
   import { useI18n } from 'vue-i18n'
   import { push } from 'notivue'
   import { useAuthStore } from '@/stores/authStore'
@@ -33,19 +33,22 @@
   const competition = ref(null)
   const loading = ref(false)
   const error = ref('')
+  const eventTypes = ref([]) // types d'épreuve ouverts : sans aucun, pas de bouton « Ajouter une épreuve »
   let turn = 0 // changement de personnage ou de compétition en cours de lecture : la réponse précédente est ignorée
 
   async function load() {
     const current = ++turn
     competition.value = null
+    eventTypes.value = []
     error.value = ''
     editing.value = false
     loading.value = !!character.value
     if (!character.value) return
     try {
-      const list = await api.list(character.value.id)
+      const [list, open] = await Promise.all([api.list(character.value.id), api.eventTypes()])
       if (current !== turn) return
       competition.value = list.find(c => String(c.id) === String(route.params.id)) ?? null
+      eventTypes.value = open
     } catch (e) {
       if (current !== turn) return
       error.value = apiMessage(e, locale.value, t('Auth.Errors.NetworkError'))
@@ -209,8 +212,13 @@
 
           <!-- Les épreuves : rien à ce jour. -->
           <section class="rounded-xl border border-slate-300 bg-white p-5" data-testid="carrousel-events">
-            <h2 class="!mt-0 text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-teal-700 to-green-600">{{ t('Carrousel.Page.Events') }}</h2>
-            <span class="block text-sm text-slate-700 dark:text-slate-700">{{ t('Carrousel.Page.EventsSoon') }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="!m-0 text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-teal-700 to-green-600">{{ t('Carrousel.Page.Events') }}</h2>
+              <RouterLink v-if="!isClosed && eventTypes.length" :to="{ name: 'animation-carrousel-event-new', params: { id: competition.id } }" class="odc-btn odc-btn--soft odc-btn--sm odc--green" data-testid="carrousel-add-event">
+                <v-icon name="fa-plus" aria-hidden="true" />{{ t('Carrousel.Event.Add') }}
+              </RouterLink>
+            </div>
+            <span class="mt-4 block text-sm text-slate-700 dark:text-slate-700">{{ t('Carrousel.Page.EventsSoon') }}</span>
           </section>
         </div>
 
