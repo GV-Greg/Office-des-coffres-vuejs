@@ -80,6 +80,13 @@ import {
   FaFlag,
   FaExpand,
   GiTrophy,
+  GiHorseHead,
+  GiCrossedSwords,
+  GiArcheryTarget,
+  GiShieldBash,
+  FaBullseye,
+  FaTrophy,
+  FaUsers,
 } from 'oh-vue-icons/icons'
 
 export default [
@@ -157,4 +164,11 @@ export default [
   FaFlag,
   FaExpand,
   GiTrophy,
+  GiHorseHead,
+  GiCrossedSwords,
+  GiArcheryTarget,
+  GiShieldBash,
+  FaBullseye,
+  FaTrophy,
+  FaUsers,
 ]

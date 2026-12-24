@@ -37,6 +37,7 @@ const competition = (over = {}) => ({
 const map = { kingdoms: [{ id: 1, kingdom_name: 'Kingdom of France', provinces: [{ id: 2, province_name: 'Artois', cities: [{ id: 3, city_name: 'Arras' }, { id: 5, city_name: 'Béthune' }] }] }] }
 const serverWith = (competitions) => http.get.mockImplementation(async (url) => {
   if (url === 'map') return { data: map }
+  if (url === 'anim/carrousel-event-types') return { data: { success: true, types: [] } }
   if (url === 'anim/carrousel-slug') return { data: { proposal: 'joutes', slug: 'joutes', valid: true, taken: false, min: 3, max: 20 } }
   return { data: { success: true, competitions } }
 })

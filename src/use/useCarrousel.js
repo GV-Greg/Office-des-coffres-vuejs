@@ -25,6 +25,11 @@ export default function useCarrousel() {
       const { data } = await http.get('anim/carrousel-slug', { params, ...auth() })
       return data
     },
+    /** Types d'épreuve ouverts, dans l'ordre d'affichage ; aucun si le Carrousel est éteint. */
+    async eventTypes() {
+      const { data } = await http.get('anim/carrousel-event-types', auth())
+      return data.types
+    },
     async list(characterId) {
       const { data } = await http.get(`characters/${characterId}/carrousel-competitions`, auth())
       return data.competitions

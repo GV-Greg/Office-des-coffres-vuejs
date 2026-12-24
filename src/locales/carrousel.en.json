@@ -85,6 +85,66 @@
       "NotYours": "This competition is not registered in {character}'s name.",
       "NoCharacter": "A competition is entrusted to a character: present one to the Office."
     },
+    "Steps": {
+      "Label": "Steps",
+      "Type": "Type",
+      "Options": "Options",
+      "Rules": "Rules",
+      "Done": "done",
+      "Current": "current",
+      "Upcoming": "to come"
+    },
+    "Event": {
+      "Add": "Add an event",
+      "Confirm": "Confirm",
+      "Title": "Add an event",
+      "TypeQuestion": "What kind of event?",
+      "NoType": "No kind of event is open for now.",
+      "NoCharacter": "Choose a character first: a competition belongs to a character.",
+      "Closed": "This competition is closed: reopen it to add an event.",
+      "SheetShown": "Sheet shown: {type}.",
+      "SettingsSoon": "The settings for this kind of event are coming in a future update. Nothing is saved yet.",
+      "Sheet": {
+        "Gesture": "Each turn",
+        "Counts": "What counts",
+        "Winner": "Who wins",
+        "Competitors": "Competitors"
+      },
+      "Types": {
+        "course": {
+          "Name": "Race",
+          "Summary": "All competitors advance along the same track. The first to arrive wins.",
+          "Gesture": "Everyone advances along the track.",
+          "Counts": "Each competitor's position.",
+          "Winner": "The first to arrive.",
+          "Competitors": "All together, on the same track."
+        },
+        "duel": {
+          "Name": "Duel",
+          "Summary": "Two sides face to face. Each turn, one exchange. The first to reach the score wins.",
+          "Gesture": "The two sides make an exchange.",
+          "Counts": "The outcome of each exchange.",
+          "Winner": "The first to reach the score.",
+          "Competitors": "Two sides, face to face."
+        },
+        "prouesse": {
+          "Name": "Feat",
+          "Summary": "Each in turn, alone, faces the same challenge. The best mark wins.",
+          "Gesture": "The competitor whose turn it is makes an attempt.",
+          "Counts": "Each competitor's mark.",
+          "Winner": "The best mark.",
+          "Competitors": "Each in turn, alone."
+        },
+        "melee": {
+          "Name": "Melee",
+          "Summary": "All on the same field. Each turn, pairs clash; whoever falls is out. The last one standing wins.",
+          "Gesture": "Competitors are paired and each pair makes an exchange.",
+          "Counts": "Who is still in play.",
+          "Winner": "The last one standing, or the side that takes the opposing captain.",
+          "Competitors": "All together, on the same field."
+        }
+      }
+    },
     "Public": {
       "NotFound": "This competition does not exist.",
       "Host": "Host: {name}",

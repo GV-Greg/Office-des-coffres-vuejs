@@ -8,6 +8,11 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-24] — Le Carrousel : les quatre types d'épreuve (éteints)
+
+### Added
+- **« Ajouter une épreuve »** sur la page de la compétition, quand elle est ouverte et qu'un type est ouvert : page à part, frise des étapes (Type, Options, Règlement), choix parmi course, duel, prouesse et mêlée, fiche du type, « Confirmer » vers l'étape des options. Rien n'est encore enregistré.
+
 ## [2026-12-21] — Le Carrousel : la compétition (éteint à la mise en ligne)
 
 ### Added
