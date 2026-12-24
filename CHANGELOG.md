@@ -13,6 +13,11 @@ workspace ; ce fichier n'en retient que le résumé daté.
 ### Added
 - **« Ajouter une épreuve »** sur la page de la compétition, quand elle est ouverte et qu'un type est ouvert : page à part, frise des étapes (Type, Options, Règlement), choix parmi course, duel, prouesse et mêlée, fiche du type, « Confirmer » vers l'étape des options. Rien n'est encore enregistré. Ouverte sur une compétition close ou sans type ouvert, la page montre l'écran de refus.
 
+## [2026-12-24] — `axios` 1.23.0 (avis de sécurité de gravité haute)
+
+### Security
+- `axios` mis à jour dans le verrou (GHSA-6746-99mh-37fc) ; aucun autre changement.
+
 ## [2026-12-21] — Le Carrousel : la compétition (éteint à la mise en ligne)
 
 ### Added
