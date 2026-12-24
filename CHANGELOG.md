@@ -8,6 +8,11 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-24] — `axios` 1.23.0 (avis de sécurité de gravité haute)
+
+### Security
+- `axios` mis à jour dans le verrou (GHSA-6746-99mh-37fc) ; aucun autre changement.
+
 ## [2026-12-21] — Le Carrousel : la compétition (éteint à la mise en ligne)
 
 ### Added
