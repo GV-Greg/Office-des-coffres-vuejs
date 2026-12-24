@@ -101,7 +101,7 @@
       "TypeQuestion": "What kind of event?",
       "NoType": "No kind of event is open for now.",
       "NoCharacter": "Choose a character first: a competition belongs to a character.",
-      "Closed": "This competition is closed: reopen it to add an event.",
+      "Closed": "This competition is closed: no event can be added to it.",
       "SheetShown": "Sheet shown: {type}.",
       "SettingsSoon": "The settings for this kind of event are coming in a future update. Nothing is saved yet.",
       "Sheet": {
@@ -121,11 +121,11 @@
         },
         "duel": {
           "Name": "Duel",
-          "Summary": "Two sides face to face. Each turn, one exchange. The first to reach the score wins.",
-          "Gesture": "The two sides make an exchange.",
+          "Summary": "One against one. Each turn, one exchange. The first to reach the score wins.",
+          "Gesture": "The two competitors make an exchange.",
           "Counts": "The outcome of each exchange.",
           "Winner": "The first to reach the score.",
-          "Competitors": "Two sides, face to face."
+          "Competitors": "One against one, face to face."
         },
         "prouesse": {
           "Name": "Feat",

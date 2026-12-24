@@ -10,6 +10,7 @@
   import CarrouselEventTypeChoice from '@/components/anim/CarrouselEventTypeChoice.vue'
   import { EVENT_TYPE_ICONS } from '@/components/anim/carrouselEventIcons'
   import ChestLoader from '@/components/loading/ChestLoader.vue'
+  import AccessDenied from '@/components/loading/AccessDenied.vue'
 
   /*
     « Ajouter une épreuve » à une compétition : une page à part, avec la frise des étapes. Après le choix du type, sa fiche et
@@ -90,8 +91,8 @@
     <ChestLoader :loading="loading" :error="error" accent="teal" error-testid="carrousel-event-error" @retry="load">
       <span v-if="!character" class="block py-10 text-center text-slate-700 dark:text-slate-700" data-testid="carrousel-event-no-character">{{ t('Carrousel.Event.NoCharacter') }}</span>
       <span v-else-if="!competition" class="block py-10 text-center text-slate-700 dark:text-slate-700" data-testid="carrousel-event-not-yours">{{ t('Carrousel.Page.NotYours', { character: character.pseudo }) }}</span>
-      <span v-else-if="isClosed" class="block py-10 text-center text-slate-700 dark:text-slate-700" data-testid="carrousel-event-closed">{{ t('Carrousel.Event.Closed') }}</span>
-      <span v-else-if="!types.length" class="block py-10 text-center text-slate-700 dark:text-slate-700" data-testid="carrousel-event-none">{{ t('Carrousel.Event.NoType') }}</span>
+      <AccessDenied v-else-if="isClosed" :message="t('Carrousel.Event.Closed')" testid="carrousel-event-closed" />
+      <AccessDenied v-else-if="!types.length" :message="t('Carrousel.Event.NoType')" testid="carrousel-event-none" />
 
       <!-- Deux colonnes : la frise et les types à gauche, la fiche du type choisi à droite. La page tient à l'écran avec le menu du bas. -->
       <div v-else class="grid items-start gap-3 desktop:grid-cols-2">

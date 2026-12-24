@@ -101,7 +101,7 @@
       "TypeQuestion": "Quel type d'épreuve ?",
       "NoType": "Aucun type d'épreuve n'est ouvert pour le moment.",
       "NoCharacter": "Choisissez d'abord un personnage : une compétition appartient à un personnage.",
-      "Closed": "Cette compétition est close : rouvrez-la pour lui ajouter une épreuve.",
+      "Closed": "Cette compétition est close : aucune épreuve ne peut y être ajoutée.",
       "SheetShown": "Fiche affichée : {type}.",
       "SettingsSoon": "Les réglages de ce type arrivent avec une prochaine mise à jour. Rien n'est encore enregistré.",
       "Sheet": {
@@ -121,11 +121,11 @@
         },
         "duel": {
           "Name": "Duel",
-          "Summary": "Deux camps face à face. À chaque tour, un échange. Le premier qui atteint le compte gagne.",
-          "Gesture": "Les deux camps font un échange.",
+          "Summary": "Un contre un. À chaque tour, un échange. Le premier qui atteint le compte gagne.",
+          "Gesture": "Les deux concurrents font un échange.",
           "Counts": "L'issue de chaque échange.",
           "Winner": "Le premier qui atteint le compte.",
-          "Competitors": "Deux camps, face à face."
+          "Competitors": "Un contre un, face à face."
         },
         "prouesse": {
           "Name": "Prouesse",
