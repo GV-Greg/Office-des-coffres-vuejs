@@ -8,6 +8,18 @@ versionnage sémantique — chaque merge sur `main` déclenche un déploiement. 
 (raisonnement, incidents, décisions) vit dans `admin/suivi/*.md` et `admin/archives/` à la racine du
 workspace ; ce fichier n'en retient que le résumé daté.
 
+## [2026-12-25] — Le Carrousel : les réglages de la course (éteint)
+
+### Added
+- **Étape « Options » d'une course** : « L'essentiel » (longueur, fin, dé, arrivée, départage), deux thèmes repliés (les concurrents et les équipes ; l'avancée et l'ordre de jeu), réglages interdits grisés avec leur raison, retour aux valeurs de départ, et le **règlement en clair** qui s'écrit à côté.
+- **Étape « Règlement »** : relecture, ce qui reste à compléter avant le lancement, « Confier au scribe » (copie du règlement mis en forme pour le forum, dans la langue de l'interface, avec la compétition, le lieu, le Tenant et le nom de l'épreuve). Rien n'est enregistré.
+- **Icône de la course** : le fanion au vent remplace la tête de cheval (une course n'est pas forcément à cheval).
+- **Nom de l'épreuve** (facultatif) et infobulles sur les couleurs des concurrents et le dé du Carrousel.
+- Le cadre est commun aux types d'épreuve ; la course n'y ajoute qu'un fichier de description et ses textes.
+
+### Fixed
+- Un test des prix des mines échouait à chaque changement d'année : l'année du jeu attendue se calcule désormais depuis l'année en cours.
+
 ## [2026-12-24] — Le Carrousel : les quatre types d'épreuve (éteints)
 
 ### Added

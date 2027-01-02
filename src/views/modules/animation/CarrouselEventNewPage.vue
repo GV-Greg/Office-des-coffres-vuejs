@@ -2,23 +2,32 @@
   import { ref, computed, watch, nextTick } from 'vue'
   import { useRoute, RouterLink } from 'vue-router'
   import { useI18n } from 'vue-i18n'
+  import { push } from 'notivue'
   import { useAuthStore } from '@/stores/authStore'
   import { apiMessage } from '@/stores/mandateStore'
   import useCarrousel from '@/use/useCarrousel'
   import CarrouselHero from '@/components/anim/CarrouselHero.vue'
   import CarrouselSteps from '@/components/anim/CarrouselSteps.vue'
   import CarrouselEventTypeChoice from '@/components/anim/CarrouselEventTypeChoice.vue'
+  import CarrouselOptionsForm from '@/components/anim/CarrouselOptionsForm.vue'
+  import CarrouselRules from '@/components/anim/CarrouselRules.vue'
   import { EVENT_TYPE_ICONS } from '@/components/anim/carrouselEventIcons'
+  import { missingForLaunch, startValues, themeOf } from '@/modules/carrouselOptions'
+  import course from '@/modules/carrouselCourse'
+  import { rulesBBcode } from '@/modules/carrouselBBcode'
+  import { placeLines } from '@/modules/carrouselPlace'
   import ChestLoader from '@/components/loading/ChestLoader.vue'
   import AccessDenied from '@/components/loading/AccessDenied.vue'
 
   /*
     « Ajouter une épreuve » à une compétition : une page à part, avec la frise des étapes. Après le choix du type, sa fiche et
-    « Confirmer », qui mène à l'étape des options : elle n'annonce encore que l'arrivée des réglages, et rien n'est enregistré. On revient
-    au type par la frise, le choix est gardé.
+    « Confirmer », qui mène à l'étape des options, puis à la relecture du règlement. Un type sans description annonce encore l'arrivée
+    de ses réglages. Rien n'est enregistré, ni au serveur ni dans le navigateur : les réglages vivent tant qu'on reste sur la page.
     Textes hors-jeu : à partir d'ici, on parle à l'organisateur.
-    ⚠️ Aucune règle ici : les types ouverts viennent de `useCarrousel`, la compétition de la liste du personnage actif.
+    ⚠️ Les types ouverts viennent de `useCarrousel`, la compétition de la liste du personnage actif.
   */
+  const DESCRIPTIONS = { course }
+
   const { t, locale } = useI18n()
   const route = useRoute()
   const authStore = useAuthStore()
@@ -28,17 +37,65 @@
   const competition = ref(null)
   const types = ref([])
   const chosen = ref('')
-  const step = ref(0) // 0 : le type ; 1 : les options
-  const optionsTitle = ref(null)
+  const step = ref(0) // 0 : le type ; 1 : les options ; 2 : le règlement
+  const stepBox = ref(null)
   const loading = ref(false)
   const error = ref('')
 
+  const saved = ref({}) // valeurs saisies, par type
+  const openTheme = ref(null)
+  const copyState = ref('') // '' ou 'CopyFailed'
+
+  const description = computed(() => DESCRIPTIONS[chosen.value] ?? null)
+  const values = computed({
+    get: () => saved.value[chosen.value] ?? (description.value ? startValues(description.value) : null),
+    set: next => { saved.value = { ...saved.value, [chosen.value]: next } },
+  })
+
+  const settingLabel = key => t(`Carrousel.Options.${chosen.value}.${key}.Label`)
+  const lines = computed(() => (description.value
+    ? description.value.sentences(values.value).map(({ setting, code, params, n }) => {
+      const key = `Carrousel.Options.${chosen.value}.Rules.${code}`
+      return { id: setting, label: settingLabel(setting), text: n === undefined ? t(key, params) : t(key, params, n) }
+    })
+    : []))
+  const eventName = ref('')
+  const missing = computed(() => (description.value ? missingForLaunch(description.value, values.value) : []))
+
   // L'étape change sur place : le focus suit, sur le titre de l'étape ouverte.
-  async function confirm() {
-    step.value = 1
+  async function go(next) {
+    step.value = next
+    copyState.value = ''
     await nextTick()
-    optionsTitle.value?.focus()
+    stepBox.value?.querySelector('[data-focus]')?.focus()
   }
+
+  // Une ligne « à compléter » ramène au réglage, son thème ouvert.
+  async function goTo(key) {
+    openTheme.value = themeOf(description.value, key) ?? openTheme.value
+    await go(1)
+    await nextTick()
+    stepBox.value?.querySelector(`#carrousel-opt-${key}`)?.focus()
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(rulesBBcode({
+        competition: competition.value.name,
+        place: placeLines(competition.value.place, locale.value),
+        host: character.value.pseudo,
+        event: eventName.value.trim() || t(`Carrousel.Event.Types.${chosen.value}.Name`),
+        sentences: lines.value.map(line => line.text),
+        locale: locale.value,
+      }))
+      // Réussie : alerte en haut à droite (retouche de Greg). Refusée : le message reste dans la page.
+      copyState.value = ''
+      push.success(t('Carrousel.Options.Copied'))
+    } catch {
+      copyState.value = 'CopyFailed'
+    }
+  }
+
   let turn = 0 // changement de personnage ou de compétition en cours de lecture : la réponse précédente est ignorée
 
   async function load() {
@@ -47,6 +104,9 @@
     types.value = []
     chosen.value = ''
     step.value = 0
+    saved.value = {}
+    openTheme.value = null
+    eventName.value = ''
     error.value = ''
     loading.value = !!character.value
     if (!character.value) return
@@ -66,7 +126,8 @@
   const back = computed(() => (competition.value
     ? { name: 'animation-carrousel-competition', params: { id: competition.value.id } }
     : { name: 'animation-carrousel' }))
-  const steps = computed(() => ['Type', 'Options', 'Rules'].map(key => ({ key, label: t(`Carrousel.Steps.${key}`) })))
+  const STEP_KEYS = ['Type', 'Options', 'Rules']
+  const steps = computed(() => STEP_KEYS.map(key => ({ key, label: t(`Carrousel.Steps.${key}`) })))
   // Une icône simple par ligne de la fiche, décorative : le libellé reste écrit à côté.
   const SHEET = [
     { key: 'Gesture', icon: 'fa-sync-alt' },
@@ -94,23 +155,89 @@
       <AccessDenied v-else-if="isClosed" :message="t('Carrousel.Event.Closed')" testid="carrousel-event-closed" />
       <AccessDenied v-else-if="!types.length" :message="t('Carrousel.Event.NoType')" testid="carrousel-event-none" />
 
-      <!-- Deux colonnes : la frise et les types à gauche, la fiche du type choisi à droite. La page tient à l'écran avec le menu du bas. -->
-      <div v-else class="grid items-start gap-3 desktop:grid-cols-2">
+      <!-- Deux colonnes : la frise et l'étape à gauche ; à droite la fiche du type, puis le règlement en clair dès les options. -->
+      <div v-else ref="stepBox" class="grid items-start gap-3 desktop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section class="rounded-xl border border-slate-300 bg-white px-5 py-2 desktop:col-start-1 desktop:row-start-1">
-          <CarrouselSteps :steps="steps" :current="step" :completed="step === 0 && !!chosen" @select="step = 0" />
+          <CarrouselSteps :steps="steps" :current="step" :completed="step === 0 && !!chosen" @select="go(STEP_KEYS.indexOf($event))" />
         </section>
 
         <section v-if="step === 0" class="rounded-xl border border-slate-300 bg-white px-4 py-3 desktop:col-start-1 desktop:row-start-2">
           <CarrouselEventTypeChoice v-model="chosen" :types="types" />
         </section>
-        <section v-else class="rounded-xl border border-slate-300 bg-white px-4 py-3 desktop:col-start-1 desktop:row-start-2" data-testid="carrousel-options">
-          <h2 ref="optionsTitle" tabindex="-1" class="!mt-0 !mb-2 text-xl font-extrabold text-teal-800 dark:text-teal-800">{{ t('Carrousel.Steps.Options') }}</h2>
+
+        <div v-else-if="step === 1 && description" class="desktop:col-start-1 desktop:row-start-2" data-testid="carrousel-options">
+          <CarrouselOptionsForm v-model:values="values" v-model:event-name="eventName" v-model:open-theme="openTheme" :description="description">
+            <template #actions>
+              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--teal" data-testid="carrousel-review" @click="go(2)">
+                {{ t('Carrousel.Options.Review') }}<v-icon name="fa-arrow-right" aria-hidden="true" />
+              </button>
+            </template>
+          </CarrouselOptionsForm>
+        </div>
+
+        <section v-else-if="step === 1" class="rounded-xl border border-slate-300 bg-white px-4 py-3 desktop:col-start-1 desktop:row-start-2" data-testid="carrousel-options">
+          <h2 data-focus tabindex="-1" class="!mt-0 !mb-2 text-xl font-extrabold text-teal-800 dark:text-teal-800">{{ t('Carrousel.Steps.Options') }}</h2>
           <span class="block text-sm text-slate-700 dark:text-slate-700">{{ t('Carrousel.Event.SettingsSoon') }}</span>
         </section>
 
+        <!-- La relecture : rien ne s'y règle. -->
+        <div v-else class="grid gap-3 desktop:contents" data-testid="carrousel-review-step">
+          <section class="rounded-xl border border-slate-300 bg-white px-5 py-4 desktop:col-start-1 desktop:row-start-2">
+            <h2 data-focus tabindex="-1" class="!mt-0 !mb-3 text-xl font-extrabold text-teal-800 dark:text-teal-800">{{ t('Carrousel.Options.Rules') }}</h2>
+            <CarrouselRules :lines="lines" />
+          </section>
+
+          <section class="rounded-xl border border-slate-300 bg-white px-5 py-4 desktop:sticky desktop:top-3 desktop:col-start-2 desktop:row-start-2">
+            <div class="mb-4 flex items-center justify-center gap-3">
+              <span class="inline-grid h-11 w-11 flex-none place-items-center rounded-lg border border-teal-600 bg-slate-800 text-teal-300 dark:text-teal-300 shadow-inner" aria-hidden="true">
+                <v-icon :name="EVENT_TYPE_ICONS[chosen]" scale="1.9" />
+              </span>
+              <div>
+                <span class="block text-xl font-extrabold text-teal-800 dark:text-teal-800">{{ t(`Carrousel.Event.Types.${chosen}.Name`) }}</span>
+                <span class="block text-sm text-slate-700 dark:text-slate-700">{{ competition.name }}</span>
+              </div>
+            </div>
+
+            <div v-if="missing.length" class="mb-4 rounded-lg border border-yellow-500 bg-yellow-50 px-3 py-2" data-testid="carrousel-missing">
+              <h3 class="!m-0 !mb-1 text-sm font-extrabold text-teal-800 dark:text-teal-800">{{ t('Carrousel.Options.Missing') }}</h3>
+              <ul class="!m-0 !p-0 list-none">
+                <li v-for="key in missing" :key="key">
+                  <button type="button" class="text-sm font-bold text-teal-800 dark:text-teal-800 underline" :data-testid="`carrousel-missing-${key}`" @click="goTo(key)">{{ settingLabel(key) }}</button>
+                </li>
+              </ul>
+            </div>
+
+            <span class="block text-sm text-slate-700 dark:text-slate-700">{{ t('Carrousel.Options.NotSaved') }}</span>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--slate" data-testid="carrousel-review-back" @click="go(1)">
+                <v-icon name="fa-reply" aria-hidden="true" />{{ t('Carrousel.Options.Back') }}
+              </button>
+              <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--green" data-testid="carrousel-copy" @click="copy">
+                <v-icon name="gi-quill" aria-hidden="true" />{{ t('Carrousel.Options.Copy') }}
+              </button>
+            </div>
+            <span role="status" class="mt-2 block text-right text-sm text-slate-700 dark:text-slate-700" data-testid="carrousel-copy-status">{{ copyState ? t(`Carrousel.Options.${copyState}`) : '' }}</span>
+          </section>
+        </div>
+
+        <!-- Le règlement en clair, collant, qui s'écrit à mesure. -->
+        <aside v-if="step === 1 && description" class="max-h-[70vh] overflow-y-auto rounded-xl border border-slate-300 bg-white px-4 py-3 desktop:sticky desktop:top-3 desktop:col-start-2 desktop:row-span-2 desktop:row-start-1" tabindex="0" :aria-label="t('Carrousel.Options.Rules')" data-testid="carrousel-rules-panel">
+          <div class="mb-2 flex items-center gap-3">
+            <span class="inline-grid h-11 w-11 flex-none place-items-center rounded-lg border border-teal-600 bg-slate-800 text-teal-300 dark:text-teal-300 shadow-inner" aria-hidden="true">
+              <v-icon :name="EVENT_TYPE_ICONS[chosen]" scale="1.9" />
+            </span>
+            <div>
+              <span class="block text-sm text-slate-700 dark:text-slate-700">{{ t(`Carrousel.Event.Types.${chosen}.Name`) }}</span>
+              <h2 class="!m-0 text-xl font-extrabold text-teal-800 dark:text-teal-800">{{ t('Carrousel.Options.Rules') }}</h2>
+            </div>
+          </div>
+          <CarrouselRules :lines="lines" />
+        </aside>
+
         <!-- La fiche, au niveau du conteneur des types, glisse depuis la droite à chaque choix ; `overflow-hidden` évite une barre de
              défilement pendant le mouvement. -->
-        <div class="overflow-hidden desktop:col-start-2 desktop:row-start-2">
+        <div v-else-if="step !== 2" class="overflow-hidden desktop:col-start-2 desktop:row-start-2">
           <!-- Une seule annonce courte par choix ; la fiche elle-même se lit ensuite. -->
           <span role="status" class="sr-only" data-testid="carrousel-sheet-status">{{ chosen ? t('Carrousel.Event.SheetShown', { type: t(`Carrousel.Event.Types.${chosen}.Name`) }) : '' }}</span>
 
@@ -134,7 +261,7 @@
               </dl>
             </section>
               <div v-if="step === 0" class="mt-3 flex justify-center pb-2">
-                <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--green" data-testid="carrousel-type-confirm" @click="confirm">
+                <button type="button" class="odc-btn odc-btn--soft odc-btn--sm odc--green" data-testid="carrousel-type-confirm" @click="go(1)">
                   <v-icon name="fa-check" aria-hidden="true" />{{ t('Carrousel.Event.Confirm') }}
                 </button>
               </div>

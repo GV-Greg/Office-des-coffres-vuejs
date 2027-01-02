@@ -15,8 +15,9 @@ export const SIGNATURES = Object.freeze({
   en: `${BADGE} [size=9][i]Written with the help of the ${LINK}[/i][/size]`,
 })
 
-/** La signature d'un export d'Animation : français seul, comme ses messages. */
+/** La signature d'un export d'Animation : en français, sauf pour un message écrit en anglais (règlement du Carrousel). */
 export const ACTIVITY_SIGNATURE = `${BADGE} [size=9][i]Organisé avec l'aide de l'${LINK}[/i][/size]`
+const ACTIVITY_SIGNATURE_EN = `${BADGE} [size=9][i]Organised with the help of the ${LINK}[/i][/size]`
 
 // Un collage qui porterait la balise fermante sortirait de son cadre.
 const spoiler = raw => `[spoiler][code]${raw.trim().replace(/\[\/(code|spoiler)\]/gi, '(/$1)')}[/code][/spoiler]`
@@ -29,6 +30,6 @@ const spoiler = raw => `[spoiler][code]${raw.trim().replace(/\[\/(code|spoiler)\
  */
 export function signBBcode(bbcode, { sources = [], locale = 'fr', activity = false } = {}) {
   const pastes = sources.filter(raw => typeof raw === 'string' && raw.trim() !== '').map(spoiler)
-  const signature = activity ? ACTIVITY_SIGNATURE : SIGNATURES[locale] ?? SIGNATURES.fr
+  const signature = activity ? (locale === 'en' ? ACTIVITY_SIGNATURE_EN : ACTIVITY_SIGNATURE) : SIGNATURES[locale] ?? SIGNATURES.fr
   return [bbcode.trimEnd(), ...pastes, signature].filter(Boolean).join('\n\n')
 }

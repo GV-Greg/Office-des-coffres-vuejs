@@ -6,6 +6,7 @@ import { readLocale } from '../helpers/readLocale.js'
 import CarrouselCompetitionPage from '../../src/views/modules/animation/CarrouselCompetitionPage.vue'
 import CarrouselEventNewPage from '../../src/views/modules/animation/CarrouselEventNewPage.vue'
 import { http } from '../../src/api.js'
+import { push } from 'notivue'
 
 // Carrousel, lot C1 : « Ajouter une épreuve ». Les types ouverts viennent du serveur ; rien n'est encore enregistré.
 
@@ -164,6 +165,50 @@ describe('Page « Ajouter une épreuve » : le choix et les étapes', () => {
     expect(radios(w).filter(r => r.element.checked).map(r => r.element.value)).toEqual(['prouesse'])
     expect(byId(w, 'carrousel-type-sheet').find('h2').text()).toBe(fr.Carrousel.Event.Types.prouesse.Name)
     expect(byId(w, 'carrousel-type-confirm').exists()).toBe(true)
+  })
+
+  it('course : options, relecture, réglage manquant qui ramène au champ, copie ; les réglages sont gardés', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const w = await mountPage(CarrouselEventNewPage)
+
+    await choose(w, 'course')
+    await confirm(w)
+    expect(byId(w, 'carrousel-rules-panel').exists()).toBe(true)
+    await w.find('#carrousel-opt-length').setValue('40')
+    await byId(w, 'carrousel-review').trigger('click')
+    await flushPromises()
+
+    expect(byId(w, 'carrousel-review-step').exists()).toBe(true)
+    expect(byId(w, 'carrousel-rule-length').text()).toContain('40')
+    expect(byId(w, 'carrousel-missing-tiebreak').exists()).toBe(true)
+
+    await byId(w, 'carrousel-copy').trigger('click')
+    // Les textes français se chargent avant la copie : on attend l'écriture elle-même.
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalled())
+    await flushPromises()
+    // Le message du forum : chaque phrase à l'écran y est une ligne de la liste.
+    const copied = writeText.mock.calls[0][0].split('\n')
+    expect(copied.filter(line => line.startsWith('[*] '))).toEqual(w.findAll('[data-testid="carrousel-rules"] li').map(li => `[*] ${li.text()}`))
+    expect(copied).toContain(`[size=14][b]Épreuve : ${fr.Carrousel.Event.Types.course.Name} - Règlement[/b][/size]`)
+    expect(push.success).toHaveBeenCalledWith(fr.Carrousel.Options.Copied)
+    expect(byId(w, 'carrousel-copy-status').text()).toBe('')
+
+    await byId(w, 'carrousel-missing-tiebreak').trigger('click')
+    await flushPromises()
+    expect(byId(w, 'carrousel-options').exists()).toBe(true)
+    expect(w.find('#carrousel-opt-length').element.value).toBe('40')
+    vi.unstubAllGlobals()
+  })
+
+  it('un type sans réglages garde l\'annonce, sans règlement', async () => {
+    const w = await mountPage(CarrouselEventNewPage)
+    await choose(w, 'duel')
+    await confirm(w)
+
+    expect(byId(w, 'carrousel-options').text()).toContain(fr.Carrousel.Event.SettingsSoon)
+    expect(byId(w, 'carrousel-rules-panel').exists()).toBe(false)
+    expect(byId(w, 'carrousel-review').exists()).toBe(false)
   })
 
   it('tout le parcours n\'écrit rien au serveur', async () => {

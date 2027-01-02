@@ -10,6 +10,7 @@ import EconomyRegistry from '../../src/views/modules/economy/EconomyRegistry.vue
 import MinePricesModal from '../../src/components/mines/MinePricesModal.vue'
 import MineRegistrySave from '../../src/components/mines/MineRegistrySave.vue'
 import EconomyMines from '../../src/views/modules/economy/EconomyMines.vue'
+import { todayIso } from '../../src/modules/mineParser'
 import { http } from '../../src/api.js'
 import { push } from 'notivue'
 import { createPinia, setActivePinia } from 'pinia'
@@ -177,15 +178,21 @@ describe('modale rapide « Prix en vigueur »', () => {
   }
 
   it('la date se lit et se saisit en année du jeu, mais part à l\'API en année réelle', async () => {
-    const w = mountModal([set(1, '2026-05-01')])
+    // Le champ est prérempli à la date du jour : les années se calculent donc depuis l'année en
+    // cours, jamais en dur (le test cassait à chaque nouvel an : 1474 attendu, 1475 affiché le
+    // 01/01/2027). L'année du jeu = l'année réelle - 552 (2026 → 1474), écart écrit ici à la main
+    // pour ne pas vérifier la conversion avec elle-même.
+    const real = Number(todayIso().slice(0, 4))
+    const game = real - 552
+    const w = mountModal([set(1, `${real - 1}-05-01`)])
     await flushPromises()
     const input = w.find('[data-testid="price-date"]')
-    expect(input.element.value).toMatch(/^1474-/) // jamais 2026 à l'écran
-    await input.setValue('1474-05-07')
+    expect(input.element.value).toMatch(new RegExp(`^${game}-`)) // jamais l'année réelle à l'écran
+    await input.setValue(`${game}-01-01`) // le 1er janvier de l'année en cours n'est jamais dans le futur
     await w.find('[data-testid="price-SEL"]').setValue('5')
     await w.find('[data-testid="price-form"]').trigger('submit')
     await flushPromises()
-    expect(http.post.mock.calls[0][1].effective_from).toBe('2026-05-07')
+    expect(http.post.mock.calls[0][1].effective_from).toBe(`${real}-01-01`)
   })
 
   it('affiche les prix actuels pré-remplis et la date du jour', async () => {
