@@ -145,6 +145,163 @@
         }
       }
     },
+    "Options": {
+      "Essential": "L'essentiel",
+      "Name": { "Label": "Nom de l'épreuve (facultatif)" },
+      "Count": "{n} réglage | {n} réglages",
+      "Modified": "modifié",
+      "Reset": "Revenir aux valeurs de départ",
+      "Required": "obligatoire avant le lancement",
+      "Review": "Relire le règlement",
+      "Back": "Modifier les options",
+      "Rules": "Le règlement",
+      "RulesUpdated": "Règlement mis à jour : {setting}.",
+      "Missing": "À compléter avant le lancement",
+      "NotSaved": "Rien n'est encore enregistré : l'enregistrement arrive avec une prochaine mise à jour. Si vous quittez cette page, ces réglages seront perdus.",
+      "Copy": "Confier au scribe",
+      "HelpLabel": "Explication : {setting}",
+      "Copied": "Règlement copié.",
+      "CopyFailed": "La copie n'a pas pu se faire : sélectionnez le texte du règlement et copiez-le à la main.",
+      "Errors": {
+        "Bounds": "Indiquez un nombre entier de {min} à {max}.",
+        "Order": "Le minimum ne peut pas dépasser le maximum.",
+        "Length": "{max} caractères au plus."
+      },
+      "course": {
+        "Themes": {
+          "entrants": "Les concurrents et les équipes",
+          "order": "L'avancée et l'ordre de jeu"
+        },
+        "length": {
+          "Label": "Longueur du parcours",
+          "Unit": "cases"
+        },
+        "finish": {
+          "Label": "Fin de la course",
+          "Options": {
+            "unset": "À choisir",
+            "lastSquare": "La dernière case atteinte",
+            "turns": "Un nombre de tours"
+          }
+        },
+        "turns": {
+          "Label": "Nombre de tours",
+          "Unit": "tours"
+        },
+        "die": {
+          "Label": "Dé d'avancée",
+          "Unit": "faces"
+        },
+        "arrival": {
+          "Label": "Arrivée",
+          "Options": {
+            "unset": "À choisir",
+            "overshoot": "Dépasser suffit",
+            "exact": "Il faut tomber juste"
+          }
+        },
+        "overshoot": {
+          "Label": "En cas de dépassement",
+          "Options": {
+            "unset": "À choisir",
+            "stay": "On reste sur place",
+            "bounce": "On rebondit en arrière"
+          }
+        },
+        "tiebreak": {
+          "Label": "Départage en cas d'égalité",
+          "Help": "Un dé du Carrousel : le Carrousel lance lui-même un dé au hasard pour départager les concurrents à égalité, et montre le résultat. Personne n'a à le lancer.",
+          "Options": {
+            "unset": "À choisir",
+            "shared": "Ex aequo accepté",
+            "registration": "Le numéro d'inscription",
+            "die": "Un dé du Carrousel"
+          }
+        },
+        "count": {
+          "Label": "Nombre de concurrents (facultatif)",
+          "Min": "Minimum",
+          "Max": "Maximum"
+        },
+        "condition": {
+          "Label": "Condition d'inscription (facultative)"
+        },
+        "colours": {
+          "Label": "Couleurs des concurrents",
+          "Help": "Ce qui distingue chaque concurrent : ses couleurs, sa devise ou son cri, écrits en toutes lettres. Aucune image.",
+          "Options": {
+            "unset": "À choisir",
+            "none": "Non demandées",
+            "optional": "Facultatives",
+            "required": "Demandées à chaque concurrent"
+          }
+        },
+        "resolution": {
+          "Label": "Façon de résoudre un tour",
+          "Options": {
+            "unset": "À choisir",
+            "oneByOne": "Concurrent par concurrent",
+            "allFirst": "Toutes les avancées d'abord"
+          }
+        },
+        "turnOrder": {
+          "Label": "Ordre de passage",
+          "Options": {
+            "unset": "À choisir",
+            "registration": "Par numéro d'inscription",
+            "leading": "Du plus avancé au moins avancé",
+            "trailing": "Du moins avancé au plus avancé",
+            "drawn": "Tiré par le Carrousel à chaque tour"
+          }
+        },
+        "tie": {
+          "Label": "Égalité dans l'ordre de passage",
+          "Help": "Sert quand l'ordre choisi ne sépare pas deux concurrents. Un dé du Carrousel : le Carrousel lance lui-même un dé au hasard, à chaque tour. Personne n'a à le lancer.",
+          "Options": {
+            "unset": "À choisir",
+            "registration": "Le numéro d'inscription",
+            "die": "Un dé du Carrousel"
+          }
+        },
+        "Reasons": {
+          "NoTurnOrder": "Sans objet : toutes les avancées se font d'abord, il n'y a pas d'ordre de passage.",
+          "NeverTied": "Sans objet : l'ordre choisi ne laisse jamais deux concurrents à égalité."
+        },
+        "Rules": {
+          "Length": "Le parcours compte {n} cases.",
+          "LengthMissing": "La longueur du parcours reste à indiquer.",
+          "Die": "À chaque tour, chaque concurrent avance d'un dé à {n} faces.",
+          "DieMissing": "Le dé d'avancée reste à indiquer.",
+          "LastSquare": "La course s'arrête dès qu'un concurrent atteint la dernière case.",
+          "Turns": "La course se joue en {n} tour. Le plus avancé gagne. | La course se joue en {n} tours. Le plus avancé gagne.",
+          "TurnsMissing": "Le nombre de tours reste à indiquer.",
+          "Overshoot": "Dépasser la dernière case suffit.",
+          "ExactStay": "Il faut tomber juste sur la dernière case : un concurrent qui la dépasserait reste sur place.",
+          "ExactBounce": "Il faut tomber juste sur la dernière case : un concurrent qui la dépasserait rebondit en arrière.",
+          "OneByOne": "Les concurrents jouent l'un après l'autre.",
+          "AllFirst": "Tous les concurrents avancent d'abord, puis le tour est résolu.",
+          "OrderRegistration": "L'ordre de passage suit le numéro d'inscription.",
+          "OrderLeading": "À chaque tour, on passe du plus avancé au moins avancé.",
+          "OrderTrailing": "À chaque tour, on passe du moins avancé au plus avancé.",
+          "OrderDrawn": "L'ordre de passage est tiré par le Carrousel à chaque tour.",
+          "TieRegistration": "Si deux concurrents sont à égalité dans cet ordre, le numéro d'inscription les départage.",
+          "TieDie": "Si deux concurrents sont à égalité dans cet ordre, un dé du Carrousel les départage.",
+          "CountOpen": "Le nombre de concurrents sera connu à la clôture des inscriptions.",
+          "CountRange": "De {min} à {max} concurrents.",
+          "CountMax": "{max} concurrents au plus.",
+          "CountMin": "L'épreuve se joue à partir de {min} concurrents.",
+          "CountMissing": "Le nombre de concurrents reste à indiquer.",
+          "Condition": "Condition d'inscription : {text}",
+          "ColoursNone": "Aucune couleur n'est demandée aux concurrents.",
+          "ColoursOptional": "Les concurrents peuvent donner leurs couleurs.",
+          "ColoursRequired": "Chaque concurrent donne ses couleurs.",
+          "TiebreakOpen": "Le départage en cas d'égalité reste à choisir.",
+          "TiebreakShared": "En cas d'égalité, les ex aequo sont acceptés.",
+          "TiebreakRegistration": "En cas d'égalité, le numéro d'inscription départage.",
+          "TiebreakDie": "En cas d'égalité, un dé du Carrousel départage."
+        }
+      }
+    },
     "Public": {
       "NotFound": "Cette compétition n'existe pas.",
       "Host": "Tenant : {name}",

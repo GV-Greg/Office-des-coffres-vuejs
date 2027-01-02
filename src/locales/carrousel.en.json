@@ -145,6 +145,163 @@
         }
       }
     },
+    "Options": {
+      "Name": { "Label": "Event name (optional)" },
+      "Essential":"The essentials",
+      "Count": "{n} setting | {n} settings",
+      "Modified": "changed",
+      "Reset": "Back to the starting values",
+      "Required": "required before the start",
+      "Review": "Read the rules over",
+      "Back": "Change the options",
+      "Rules": "The rules",
+      "RulesUpdated": "Rules updated: {setting}.",
+      "Missing": "To fill in before the start",
+      "NotSaved": "Nothing is saved yet: saving comes in a future update. If you leave this page, these settings will be lost.",
+      "Copy": "Entrust to the scribe",
+      "HelpLabel": "About: {setting}",
+      "Copied": "Rules copied.",
+      "CopyFailed": "Copying did not work: select the text of the rules and copy it by hand.",
+      "Errors": {
+        "Bounds": "Enter a whole number from {min} to {max}.",
+        "Order": "The minimum cannot exceed the maximum.",
+        "Length": "{max} characters at most."
+      },
+      "course": {
+        "Themes": {
+          "entrants": "Competitors and teams",
+          "order": "Advancing and turn order"
+        },
+        "length": {
+          "Label": "Length of the track",
+          "Unit": "squares"
+        },
+        "finish": {
+          "Label": "End of the race",
+          "Options": {
+            "unset": "To be chosen",
+            "lastSquare": "The last square is reached",
+            "turns": "A number of turns"
+          }
+        },
+        "turns": {
+          "Label": "Number of turns",
+          "Unit": "turns"
+        },
+        "die": {
+          "Label": "Die for advancing",
+          "Unit": "sides"
+        },
+        "arrival": {
+          "Label": "Finishing",
+          "Options": {
+            "unset": "To be chosen",
+            "overshoot": "Going past is enough",
+            "exact": "The exact square is required"
+          }
+        },
+        "overshoot": {
+          "Label": "When going past",
+          "Options": {
+            "unset": "To be chosen",
+            "stay": "Stay where you are",
+            "bounce": "Bounce back"
+          }
+        },
+        "tiebreak": {
+          "Label": "Tie-break",
+          "Help": "A die rolled by the Carousel: the Carousel itself rolls a random die to separate tied competitors, and shows the result. Nobody has to roll it.",
+          "Options": {
+            "unset": "To be chosen",
+            "shared": "Shared places allowed",
+            "registration": "Registration number",
+            "die": "A die rolled by the Carousel"
+          }
+        },
+        "count": {
+          "Label": "Number of competitors (optional)",
+          "Min": "Minimum",
+          "Max": "Maximum"
+        },
+        "condition": {
+          "Label": "Entry condition (optional)"
+        },
+        "colours": {
+          "Label": "Competitors' colours",
+          "Help": "What sets each competitor apart: colours, motto or battle cry, written in words. No image.",
+          "Options": {
+            "unset": "To be chosen",
+            "none": "Not asked",
+            "optional": "Optional",
+            "required": "Asked of every competitor"
+          }
+        },
+        "resolution": {
+          "Label": "How a turn is resolved",
+          "Options": {
+            "unset": "To be chosen",
+            "oneByOne": "One competitor at a time",
+            "allFirst": "All moves first"
+          }
+        },
+        "turnOrder": {
+          "Label": "Turn order",
+          "Options": {
+            "unset": "To be chosen",
+            "registration": "By registration number",
+            "leading": "From the leader to the last",
+            "trailing": "From the last to the leader",
+            "drawn": "Drawn by the Carousel each turn"
+          }
+        },
+        "tie": {
+          "Label": "Tie in the turn order",
+          "Help": "Used when the chosen order does not separate two competitors. A die rolled by the Carousel: the Carousel itself rolls a random die, each turn. Nobody has to roll it.",
+          "Options": {
+            "unset": "To be chosen",
+            "registration": "Registration number",
+            "die": "A die rolled by the Carousel"
+          }
+        },
+        "Reasons": {
+          "NoTurnOrder": "Not used: all moves are made first, so there is no turn order.",
+          "NeverTied": "Not used: the chosen order never leaves two competitors tied."
+        },
+        "Rules": {
+          "Length": "The track has {n} squares.",
+          "LengthMissing": "The length of the track is still to be given.",
+          "Die": "Each turn, every competitor advances by a {n}-sided die.",
+          "DieMissing": "The die for advancing is still to be given.",
+          "LastSquare": "The race stops as soon as a competitor reaches the last square.",
+          "Turns": "The race lasts {n} turn. The furthest ahead wins. | The race lasts {n} turns. The furthest ahead wins.",
+          "TurnsMissing": "The number of turns is still to be given.",
+          "Overshoot": "Going past the last square is enough.",
+          "ExactStay": "The last square must be reached exactly: a competitor who would go past it stays put.",
+          "ExactBounce": "The last square must be reached exactly: a competitor who would go past it bounces back.",
+          "OneByOne": "Competitors play one after another.",
+          "AllFirst": "All competitors advance first, then the turn is resolved.",
+          "OrderRegistration": "The turn order follows the registration number.",
+          "OrderLeading": "Each turn, play goes from the leader to the last.",
+          "OrderTrailing": "Each turn, play goes from the last to the leader.",
+          "OrderDrawn": "The turn order is drawn by the Carousel each turn.",
+          "TieRegistration": "If two competitors are tied in this order, the registration number separates them.",
+          "TieDie": "If two competitors are tied in this order, a die rolled by the Carousel separates them.",
+          "CountOpen": "The number of competitors will be known when registration closes.",
+          "CountRange": "From {min} to {max} competitors.",
+          "CountMax": "{max} competitors at most.",
+          "CountMin": "The event is held from {min} competitors.",
+          "CountMissing": "The number of competitors is still to be given.",
+          "Condition": "Entry condition: {text}",
+          "ColoursNone": "Competitors are not asked for colours.",
+          "ColoursOptional": "Competitors may give their colours.",
+          "ColoursRequired": "Every competitor gives their colours.",
+          "TiebreakOpen": "The tie-break is still to be chosen.",
+          "TiebreakShared": "In case of a tie, shared places are allowed.",
+          "TiebreakRegistration": "In case of a tie, the registration number decides.",
+          "TiebreakDie": "In case of a tie, a die rolled by the Carousel decides."
+        }
+      }
+    },
     "Public": {
       "NotFound": "This competition does not exist.",
       "Host": "Host: {name}",
